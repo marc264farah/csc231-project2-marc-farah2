@@ -17,11 +17,14 @@ MonoBehaviour:
     title: The Dead District
     scenePath: Assets/Scenes/NeonVeilChapter1.unity
     mechanic: Movement, combat and Phase Strike.
+    arrivalPreview: 0
   - id: skyline-transit
     title: Skyline Transit
     scenePath: Assets/Scenes/NeonVeilChapter2.unity
-    mechanic: Moving platforms; introduce safely before timed crossings.
+    mechanic: 'Planned: moving platforms and Energy Parry (timed right-click projectile reflection). Teach safe shots before the Railwarden boss.'
+    arrivalPreview: 1
   - id: outbreak-core
     title: The Outbreak Core
     scenePath: Assets/Scenes/NeonVeilChapter3.unity
     mechanic: Power-routing switches, then a finale combining all mechanics.
+    arrivalPreview: 0

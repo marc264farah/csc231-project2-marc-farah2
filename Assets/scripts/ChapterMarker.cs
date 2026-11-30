@@ -18,9 +18,13 @@ namespace NeonVeil
         [SerializeField] private SpriteRenderer extractionGlow;
 
         private Vector3 gateScale;
+        private float retryExtractionAt;
+        private Collider2D extractionPlayer;
+        private BoxCollider2D markerCollider;
 
         private void Awake()
         {
+            markerCollider = GetComponent<BoxCollider2D>();
             if (kind != MarkerKind.Extraction) return;
             if (extractionGate == null)
                 extractionGate = transform.Find("Painted extraction gate")?.GetComponent<SpriteRenderer>();
@@ -31,6 +35,13 @@ namespace NeonVeil
 
         private void Update()
         {
+            // A resting Rigidbody2D may stop sending trigger-stay messages.
+            if (kind == MarkerKind.Extraction && game.CanPlay && extractionPlayer != null &&
+                markerCollider.bounds.Intersects(extractionPlayer.bounds) && Time.time >= retryExtractionAt)
+            {
+                retryExtractionAt = Time.time + 1f;
+                game.CompleteChapter();
+            }
             if (kind != MarkerKind.Extraction || extractionGate == null || extractionGlow == null)
                 return;
 
@@ -41,6 +52,11 @@ namespace NeonVeil
             extractionGlow.color = unlocked
                 ? new Color(0.18f, 0.90f, 1f, Mathf.Lerp(0.20f, 0.48f, pulse))
                 : new Color(1f, 0.36f, 0.25f, Mathf.Lerp(0.10f, 0.28f, pulse));
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (other == extractionPlayer) extractionPlayer = null;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -59,6 +75,8 @@ namespace NeonVeil
                         ? new Color(0.74f, 1f, 0.84f) : new Color(0.32f, 1f, 0.68f);
                     break;
                 case MarkerKind.Extraction:
+                    extractionPlayer = other;
+                    retryExtractionAt = Time.time + 1f;
                     game.CompleteChapter();
                     break;
             }

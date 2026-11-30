@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -7,7 +8,7 @@ namespace NeonVeil
 {
     public class ChapterGame : MonoBehaviour
     {
-        public enum GameState { Title, Intro, Playing, Paused, Dying, GameOver, Complete, Loading }
+        public enum GameState { Title, Intro, Playing, Paused, Dying, GameOver, Complete, Loading, LevelSelect }
 
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private Subject09Controller player;
@@ -16,6 +17,8 @@ namespace NeonVeil
         [SerializeField] private Transform startPoint;
         [SerializeField, Min(1)] private int requiredDefeats = 7;
 
+        private CampaignFlow campaignFlow;
+        private readonly HashSet<ChapterEnemy> countedEnemies = new HashSet<ChapterEnemy>();
         private InputAction pauseAction;
         private ChapterEnemy[] enemies;
         private SecurityLaser[] lasers;
@@ -43,6 +46,7 @@ namespace NeonVeil
 
         private void Awake()
         {
+            campaignFlow = GetComponent<CampaignFlow>();
             pauseAction = inputActions.FindAction("Game/Pause", true);
             checkpoint = startPoint.position;
             State = GameState.Title;
@@ -55,6 +59,7 @@ namespace NeonVeil
             lasers = FindObjectsByType<SecurityLaser>();
             CellTotal = FindObjectsByType<EnergyCell>().Length;
             ui.Show(State);
+            campaignFlow?.OnChapterReady();
         }
 
         private void OnEnable()
@@ -86,6 +91,7 @@ namespace NeonVeil
         public void BeginLevel()
         {
             if (State != GameState.Intro) return;
+            campaignFlow?.RecordStarted();
             runStartedAt = Time.unscaledTime;
             SetState(GameState.Playing, 1f);
         }
@@ -120,7 +126,8 @@ namespace NeonVeil
             checkpointSection = currentSection;
             checkpointSectionName = currentSectionName;
             checkpointInstruction = currentInstruction;
-            ui.ShowCheckpoint();
+            ui.ShowCheckpoint(number);
+            ui.ShowHint("CHECKPOINT SAVED\nAfter defeat, choose Respawn to continue here.");
         }
 
         public bool CollectCell()
@@ -133,7 +140,7 @@ namespace NeonVeil
 
         public void RecordEnemyDefeat(ChapterEnemy enemy)
         {
-            if (!CanPlay || enemy == null || !enemy.CountsForExtraction) return;
+            if (!CanPlay || enemy == null || !enemy.CountsForExtraction || !countedEnemies.Add(enemy)) return;
             EnemyDefeats++;
         }
 
@@ -180,6 +187,7 @@ namespace NeonVeil
                 return false;
             }
             completedTime = Time.unscaledTime - runStartedAt - totalPausedTime;
+            campaignFlow?.RecordCompletion();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Win);
             SetState(GameState.Complete, 0f);
             return true;
@@ -188,6 +196,7 @@ namespace NeonVeil
         public void RestartChapter()
         {
             if (State == GameState.Loading) return;
+            if (campaignFlow != null) { campaignFlow.RestartLevel(); return; }
             SetState(GameState.Loading, 1f);
             Scene scene = gameObject.scene;
 #if UNITY_EDITOR
@@ -201,9 +210,20 @@ namespace NeonVeil
             SceneManager.LoadSceneAsync(scene.buildIndex, LoadSceneMode.Single);
         }
 
+        public void OpenLevelSelect()
+        {
+            if (State == GameState.Loading || State == GameState.Dying) return;
+            SetState(GameState.LevelSelect, 0f);
+        }
+
+        public void ShowTitle() { SetState(GameState.Title, 0f); }
+        public void EnterLoading() { SetState(GameState.Loading, 1f); }
+
         public void Quit()
         {
-#if UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (campaignFlow != null) campaignFlow.ReturnToTitle();
+#elif UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
             Application.Quit();

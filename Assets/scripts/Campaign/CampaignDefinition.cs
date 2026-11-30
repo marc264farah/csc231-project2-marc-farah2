@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NeonVeil
 {
-    // Stores Inspector data. Scene loading and saved progress are added in Part 2.
+    // Shared Inspector data for the campaign menus and scene transitions.
     [CreateAssetMenu(fileName = "NeonVeilCampaign", menuName = "NEON VEIL/Campaign Definition")]
     public class CampaignDefinition : ScriptableObject
     {
@@ -14,11 +14,13 @@ namespace NeonVeil
             [SerializeField] private string title;
             [SerializeField] private string scenePath;
             [SerializeField, TextArea] private string mechanic;
+            [SerializeField] private bool arrivalPreview;
 
             public string Id => id;
             public string Title => title;
             public string ScenePath => scenePath;
             public string Mechanic => mechanic;
+            public bool ArrivalPreview => arrivalPreview;
 
             public LevelDefinition(string id, string title, string scenePath, string mechanic)
             {

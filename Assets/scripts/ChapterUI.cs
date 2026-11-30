@@ -5,6 +5,8 @@ namespace NeonVeil
 {
     public class ChapterUI : MonoBehaviour
     {
+        [SerializeField] private CampaignMenuUI campaignMenu;
+
         [Header("References")]
         [SerializeField] private ChapterGame game;
         [SerializeField] private Subject09Controller player;
@@ -33,6 +35,8 @@ namespace NeonVeil
         [SerializeField] private Text hudAudioLabel;
         [SerializeField] private Text pauseAudioLabel;
 
+        [SerializeField] private Text tutorialLabel;
+        private float hideHintAt;
         private float hideCheckpointAt;
         private int lastHealth = -1;
         private int lastCells = -1;
@@ -50,6 +54,8 @@ namespace NeonVeil
         private void Update()
         {
             if (!hudPanel.activeSelf) return;
+            if (tutorialLabel != null && Time.time >= hideHintAt)
+                tutorialLabel.transform.parent.gameObject.SetActive(false);
             if (lastHealth != player.CurrentHealth)
             {
                 lastHealth = player.CurrentHealth;
@@ -81,6 +87,7 @@ namespace NeonVeil
 
         public void Show(ChapterGame.GameState state)
         {
+            campaignMenu?.Show(state);
             titlePanel.SetActive(state == ChapterGame.GameState.Title);
             if (introPanel != null) introPanel.SetActive(state == ChapterGame.GameState.Intro);
             hudPanel.SetActive(state == ChapterGame.GameState.Playing || state == ChapterGame.GameState.Dying);
@@ -100,10 +107,19 @@ namespace NeonVeil
             instructionLabel.text = instruction;
         }
 
-        public void ShowCheckpoint()
+        public void ShowCheckpoint(int number = 0)
         {
+            checkpointLabel.text = number > 0 ? $"CHECKPOINT {number}  SAVED" : "CHECKPOINT SAVED";
             checkpointLabel.gameObject.SetActive(true);
             hideCheckpointAt = Time.time + 2.2f;
+        }
+
+        public void ShowHint(string message)
+        {
+            if (tutorialLabel == null) return;
+            tutorialLabel.text = message;
+            tutorialLabel.transform.parent.gameObject.SetActive(true);
+            hideHintAt = Time.time + 5f;
         }
 
         public void SetVolume(float amount)
