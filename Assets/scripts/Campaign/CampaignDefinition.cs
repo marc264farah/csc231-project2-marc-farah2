@@ -36,7 +36,7 @@ namespace NeonVeil
             new LevelDefinition("dead-district", "The Dead District",
                 "Assets/Scenes/NeonVeilChapter1.unity", "Movement, combat and Phase Strike."),
             new LevelDefinition("skyline-transit", "Skyline Transit",
-                "Assets/Scenes/NeonVeilChapter2.unity", "Moving platforms; introduce safely before timed crossings."),
+                "Assets/Scenes/NeonVeilChapter2_Playable.unity", "Moving platforms and Energy Parry; reflect pulses to expose the Railwarden core."),
             new LevelDefinition("outbreak-core", "The Outbreak Core",
                 "Assets/Scenes/NeonVeilChapter3.unity", "Power-routing switches, then a finale combining all mechanics.")
         };

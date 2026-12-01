@@ -6,7 +6,7 @@ namespace NeonVeil
     public class Subject09Presentation : MonoBehaviour
     {
         // These values match the Pose parameter in the Subject 09 Animator Controller.
-        public enum Pose { Idle, Run, Jump, Fall, Hurt, Death, Attack, Phase }
+        public enum Pose { Idle, Run, Jump, Fall, Hurt, Death, Attack, Phase, Parry }
 
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer armor;
@@ -154,6 +154,8 @@ namespace NeonVeil
             activeBlade = arc.gameObject;
             StartCoroutine(AnimateArc(arc));
         }
+
+        public void PlayParry() { if (!dead) ShowAction(Pose.Parry, 0.24f); }
 
         public void PlayPhase()
         {

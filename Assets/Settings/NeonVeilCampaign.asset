@@ -20,9 +20,9 @@ MonoBehaviour:
     arrivalPreview: 0
   - id: skyline-transit
     title: Skyline Transit
-    scenePath: Assets/Scenes/NeonVeilChapter2.unity
-    mechanic: 'Planned: moving platforms and Energy Parry (timed right-click projectile reflection). Teach safe shots before the Railwarden boss.'
-    arrivalPreview: 1
+    scenePath: Assets/Scenes/NeonVeilChapter2_Playable.unity
+    mechanic: 'Moving platforms and Energy Parry: reflect pulses to expose the Railwarden core.'
+    arrivalPreview: 0
   - id: outbreak-core
     title: The Outbreak Core
     scenePath: Assets/Scenes/NeonVeilChapter3.unity

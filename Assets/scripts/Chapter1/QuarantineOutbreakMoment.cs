@@ -51,6 +51,7 @@ namespace NeonVeil
 
             if (Time.time < warningEndsAt)
             {
+                ui.SetPriorityAlert(true);
                 float flash = Mathf.PingPong(Time.time * 5f, 1f);
                 for (int i = 0; i < warningLights.Length; i++)
                     warningLights[i].color = Color.Lerp(normalColors[i],
@@ -72,6 +73,7 @@ namespace NeonVeil
 
         private void ClearWarning()
         {
+            ui.SetPriorityAlert(false);
             for (int i = 0; i < warningLights.Length; i++)
                 warningLights[i].color = normalColors[i];
             if (purgeAlert != null)
@@ -80,6 +82,7 @@ namespace NeonVeil
 
         private void TriggerOutbreak()
         {
+            ui.SetPriorityAlert(true);
             triggered = true;
             armed = false;
             warningEndsAt = Time.time + warningDuration;

@@ -14,6 +14,8 @@ namespace NeonVeil
         private Color normalColor;
         private Coroutine hitFlash;
         private ChapterEnemy enemy;
+        private RailwardenBoss boss;
+        private TransitTurret turret;
 
         public int CurrentHealth => currentHealth;
         public bool IsDefeated => currentHealth <= 0;
@@ -21,6 +23,8 @@ namespace NeonVeil
         private void Awake()
         {
             enemy = GetComponent<ChapterEnemy>();
+            boss = GetComponent<RailwardenBoss>();
+            turret = GetComponent<TransitTurret>();
             currentHealth = maximumHealth;
             if (bodySprite != null) normalColor = bodySprite.color;
             if (healthFill != null) fullHealthScale = healthFill.localScale;
@@ -29,6 +33,7 @@ namespace NeonVeil
         public void TakeDamage(int damage)
         {
             if (IsDefeated || damage <= 0) return;
+            if ((boss != null && !boss.CanBeDamaged) || (turret != null && turret.BlocksNormalDamage)) return;
             currentHealth = Mathf.Max(0, currentHealth - damage);
             if (healthFill != null)
             {
@@ -41,6 +46,8 @@ namespace NeonVeil
             {
                 if (hitFlash != null) StopCoroutine(hitFlash);
                 enemy?.OnDefeated();
+                boss?.OnDefeated();
+                turret?.OnDefeated();
                 GetComponent<Collider2D>().enabled = false;
                 GetComponent<Rigidbody2D>().simulated = false;
                 if (healthFill != null) healthFill.gameObject.SetActive(false);
@@ -49,16 +56,24 @@ namespace NeonVeil
             }
 
             enemy?.OnHit();
+            boss?.OnHit();
             if (bodySprite == null) return;
             if (hitFlash != null) StopCoroutine(hitFlash);
             hitFlash = StartCoroutine(FlashOnHit());
+        }
+
+        public void RestoreHealth()
+        {
+            currentHealth = maximumHealth;
+            if (bodySprite != null) bodySprite.color = Color.white;
+            if (healthFill != null) healthFill.localScale = fullHealthScale;
         }
 
         private IEnumerator Defeat()
         {
             if (bodySprite != null) bodySprite.color = Color.white;
             yield return new WaitForSeconds(0.32f);
-            gameObject.SetActive(false);
+            if (boss == null) gameObject.SetActive(false);
         }
 
         private IEnumerator FlashOnHit()

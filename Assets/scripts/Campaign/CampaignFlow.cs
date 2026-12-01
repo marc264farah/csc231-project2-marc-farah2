@@ -43,7 +43,17 @@ namespace NeonVeil
             LoadLevel(0);
         }
 
-        public void ContinueGame() { LoadLevel(CampaignProgress.ContinueIndex(campaign)); }
+        public int ContinueLevelIndex
+        {
+            get
+            {
+                int index = CampaignProgress.ContinueIndex(campaign);
+                while (index > 0 && !IsAvailable(index)) index--;
+                return index;
+            }
+        }
+
+        public void ContinueGame() { LoadLevel(ContinueLevelIndex); }
 
         public void LoadLevel(int index) { Load(index, EntryScreen.Intro); }
 

@@ -31,6 +31,7 @@ namespace NeonVeil
         private float nextPhase;
         private Coroutine bladeSwing;
 
+        public bool IsAttacking => Time.time < nextBlade;
         public float PhaseRemaining => Mathf.Max(0f, nextPhase - Time.time);
 
         private void Awake()
@@ -41,7 +42,7 @@ namespace NeonVeil
 
         public void TryAttack()
         {
-            if (player.IsDead || player.IsPhasing || Time.time < nextBlade) return;
+            if (GetComponent<EnergyParry>()?.IsBusy == true || player.IsDead || player.IsPhasing || Time.time < nextBlade) return;
             nextBlade = Time.time + bladeDelay;
             damagedEnemies.Clear();
             presentation?.PlayAttack();
@@ -59,7 +60,7 @@ namespace NeonVeil
 
         public void TryPhase()
         {
-            if (Time.time < nextPhase || !player.BeginPhase(phaseSpeed, phaseDuration)) return;
+            if (GetComponent<EnergyParry>()?.IsBusy == true || Time.time < nextPhase || !player.BeginPhase(phaseSpeed, phaseDuration)) return;
             nextPhase = Time.time + phaseCooldown;
             damagedEnemies.Clear();
             presentation?.PlayPhase();
@@ -104,6 +105,7 @@ namespace NeonVeil
 
         public void ResetCombat()
         {
+            GetComponent<EnergyParry>()?.ResetGuard();
             if (bladeSwing != null)
             {
                 StopCoroutine(bladeSwing);

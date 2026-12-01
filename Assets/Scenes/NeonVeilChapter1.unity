@@ -23361,7 +23361,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.42}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -35899,6 +35899,9 @@ MonoBehaviour:
   win: {fileID: 8300000, guid: ce00081f4528ce04b89733826f6bcaf5, type: 3}
   attack: {fileID: 8300000, guid: d9da13b9d641426499502c0ebf59b033, type: 3}
   phase: {fileID: 8300000, guid: 3ef89ba88ebe1114f84e354511a405e5, type: 3}
+  parry: {fileID: 0}
+  shot: {fileID: 0}
+  bossDefeat: {fileID: 0}
   metalImpact: {fileID: 8300000, guid: 9d68eda22eb07e547877604e190f0e94, type: 3}
   collectResonance: {fileID: 8300000, guid: 290cca161835f5948ac224c8df46fdc0, type: 3}
 --- !u!4 &662246293
@@ -69191,6 +69194,11 @@ MonoBehaviour:
   hudAudioLabel: {fileID: 437135570}
   pauseAudioLabel: {fileID: 1386045494}
   tutorialLabel: {fileID: 1194710447}
+  parry: {fileID: 0}
+  parryLabel: {fileID: 0}
+  boss: {fileID: 0}
+  bossPanel: {fileID: 0}
+  bossLabel: {fileID: 0}
 --- !u!224 &1136968980
 RectTransform:
   m_ObjectHideFlags: 0
@@ -75388,6 +75396,9 @@ MonoBehaviour:
   ui: {fileID: 1136968979}
   startPoint: {fileID: 569212151}
   requiredDefeats: 7
+  requiredBoss: {fileID: 0}
+  initialSectionName: 01  AWAKENING
+  initialInstruction: A / D or arrows - Space jump - Left click attack
 --- !u!4 &1224458085
 Transform:
   m_ObjectHideFlags: 0

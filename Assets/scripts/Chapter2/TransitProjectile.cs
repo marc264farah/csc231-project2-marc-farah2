@@ -1,0 +1,89 @@
+using UnityEngine;
+
+namespace NeonVeil
+{
+    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
+    public class TransitProjectile : MonoBehaviour
+    {
+        [SerializeField] private SpriteRenderer visual;
+        private ChapterGame game;
+        private Rigidbody2D body;
+        private Collider2D ownCollider;
+        private Collider2D sourceCollider;
+        private TransitTurret turret;
+        private RailwardenBoss boss;
+        private float expiresAt;
+        private float speed;
+        private int damage;
+        private Vector3 visualScale;
+        public bool IsReflected { get; private set; }
+        public Vector2 Direction { get; private set; }
+
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody2D>();
+            ownCollider = GetComponent<Collider2D>();
+            visualScale = visual.transform.localScale;
+        }
+
+        public void Launch(ChapterGame chapter, Vector2 direction, float shotSpeed, int shotDamage,
+            TransitTurret sourceTurret, RailwardenBoss sourceBoss)
+        {
+            game = chapter;
+            turret = sourceTurret;
+            boss = sourceBoss;
+            sourceCollider = turret != null ? turret.GetComponent<Collider2D>() : boss.GetComponent<Collider2D>();
+            Physics2D.IgnoreCollision(ownCollider, sourceCollider);
+            speed = shotSpeed;
+            damage = shotDamage;
+            expiresAt = Time.time + 6f;
+            SetDirection(direction);
+        }
+
+        private void Update()
+        {
+            if (game == null || !game.CanPlay) return;
+            if (Time.time >= expiresAt) { Destroy(gameObject); return; }
+            visual.color = IsReflected ? new Color(0.45f, 1f, 1f) : new Color(1f, 0.72f, 0.32f);
+            visual.transform.localScale = visualScale * (1f + 0.1f * Mathf.Sin(Time.time * 35f));
+        }
+
+        public void Reflect(Collider2D playerCollider)
+        {
+            IsReflected = true;
+            Physics2D.IgnoreCollision(ownCollider, sourceCollider, false);
+            Physics2D.IgnoreCollision(ownCollider, playerCollider, true);
+            Vector2 target = boss != null ? boss.CorePosition : (Vector2)turret.transform.position + Vector2.up * 0.7f;
+            expiresAt = Time.time + 5f;
+            speed *= 1.3f;
+            SetDirection(target - body.position);
+        }
+
+        private void SetDirection(Vector2 direction)
+        {
+            Direction = direction.normalized;
+            body.linearVelocity = Direction * speed;
+            visual.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg - 90f);
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (game == null || !game.CanPlay) return;
+            var player = other.GetComponent<Subject09Controller>();
+            if (!IsReflected && player != null)
+            {
+                var parry = player.GetComponent<EnergyParry>();
+                if (parry != null && parry.TryReflect(this)) return;
+                player.TakeDamage(damage, transform.position);
+                Destroy(gameObject);
+            }
+            else if (IsReflected && other == sourceCollider)
+            {
+                if (boss != null) boss.ReceiveReflection();
+                else turret.ReceiveReflection();
+                Destroy(gameObject);
+            }
+            else if (other.gameObject.layer == 0 && !other.isTrigger) Destroy(gameObject);
+        }
+    }
+}

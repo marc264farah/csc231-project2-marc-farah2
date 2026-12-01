@@ -36,6 +36,12 @@ namespace NeonVeil
         [SerializeField] private Text pauseAudioLabel;
 
         [SerializeField] private Text tutorialLabel;
+        [SerializeField] private EnergyParry parry;
+        [SerializeField] private Text parryLabel;
+        [SerializeField] private RailwardenBoss boss;
+        [SerializeField] private GameObject bossPanel;
+        [SerializeField] private Text bossLabel;
+        private bool priorityAlert;
         private float hideHintAt;
         private float hideCheckpointAt;
         private int lastHealth = -1;
@@ -54,6 +60,16 @@ namespace NeonVeil
         private void Update()
         {
             if (!hudPanel.activeSelf) return;
+            if (priorityAlert && hideCheckpointAt > Time.time) hideCheckpointAt += Time.deltaTime;
+            checkpointLabel.gameObject.SetActive(!priorityAlert && Time.time < hideCheckpointAt);
+            if (parry != null && parryLabel != null)
+                parryLabel.text = parry.Remaining > 0 ? $"PARRY  {parry.Remaining:0.0}s" : "PARRY  READY";
+            if (boss != null && bossPanel != null)
+            {
+                bossPanel.SetActive(boss.IsActive && !boss.IsDefeated);
+                bossLabel.text = $"RAILWARDEN  {boss.CurrentHealth}/18\n{boss.Status}";
+                defeatLabel.text = boss.IsDefeated ? "RAILWARDEN DISABLED" : "OBJECTIVE: DISABLE RAILWARDEN";
+            }
             if (tutorialLabel != null && Time.time >= hideHintAt)
                 tutorialLabel.transform.parent.gameObject.SetActive(false);
             if (lastHealth != player.CurrentHealth)
@@ -68,7 +84,7 @@ namespace NeonVeil
                 cellLabel.text = $"ENERGY CELLS  {lastCells}/{game.CellTotal}";
             }
 
-            if (defeatLabel != null && lastDefeats != game.EnemyDefeats)
+            if (boss == null && defeatLabel != null && lastDefeats != game.EnemyDefeats)
             {
                 lastDefeats = game.EnemyDefeats;
                 defeatLabel.text = $"ENEMIES  {lastDefeats}/{game.RequiredDefeats}";
@@ -97,7 +113,7 @@ namespace NeonVeil
             if (state == ChapterGame.GameState.Complete)
             {
                 int seconds = Mathf.FloorToInt(game.CompletionTime);
-                resultLabel.text = $"ENEMIES  {game.EnemyDefeats}/{game.RequiredDefeats}    |    CELLS  {game.CellCount}/{game.CellTotal}    |    TIME  {seconds / 60}:{seconds % 60:00}";
+                resultLabel.text = boss != null ? $"RAILWARDEN DISABLED  |  CELLS {game.CellCount}/{game.CellTotal}  |  TIME {seconds / 60}:{seconds % 60:00}" : $"ENEMIES  {game.EnemyDefeats}/{game.RequiredDefeats}    |    CELLS  {game.CellCount}/{game.CellTotal}    |    TIME  {seconds / 60}:{seconds % 60:00}";
             }
         }
 
@@ -110,8 +126,14 @@ namespace NeonVeil
         public void ShowCheckpoint(int number = 0)
         {
             checkpointLabel.text = number > 0 ? $"CHECKPOINT {number}  SAVED" : "CHECKPOINT SAVED";
-            checkpointLabel.gameObject.SetActive(true);
+            checkpointLabel.gameObject.SetActive(!priorityAlert);
             hideCheckpointAt = Time.time + 2.2f;
+        }
+
+        public void SetPriorityAlert(bool active)
+        {
+            priorityAlert = active;
+            checkpointLabel.gameObject.SetActive(!active && Time.time < hideCheckpointAt);
         }
 
         public void ShowHint(string message)

@@ -25,7 +25,7 @@ namespace NeonVeil
         public void Refresh()
         {
             var campaign = flow.Campaign;
-            continueButton.interactable = CampaignProgress.HasProgress && flow.IsAvailable(CampaignProgress.ContinueIndex(campaign));
+            continueButton.interactable = CampaignProgress.HasProgress && flow.IsAvailable(flow.ContinueLevelIndex);
             nextLevelButton.interactable = CampaignProgress.IsUnlocked(campaign, flow.LevelIndex + 1) && flow.IsAvailable(flow.LevelIndex + 1);
             for (int i = 0; i < levelButtons.Length; i++)
             {

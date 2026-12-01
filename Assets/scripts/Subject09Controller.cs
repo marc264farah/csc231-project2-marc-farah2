@@ -46,6 +46,7 @@ namespace NeonVeil
         private float moveInput;
         private float previousVerticalVelocity;
         private bool jumpHeld;
+        private MovingTransitPlatform ridingPlatform;
 
         public bool IsGrounded { get; private set; }
         public int Facing { get; private set; } = 1;
@@ -126,6 +127,8 @@ namespace NeonVeil
                 return;
             }
 
+            if (ridingPlatform != null && IsGrounded)
+                body.position += Vector2.right * ridingPlatform.Delta.x;
             bool wasGrounded = IsGrounded;
             CheckGround();
             if (IsGrounded)
@@ -155,7 +158,9 @@ namespace NeonVeil
             velocity.x = Mathf.MoveTowards(velocity.x, moveInput * moveSpeed, acceleration * Time.fixedDeltaTime);
             if (jumpQueuedUntil >= Time.time && groundedUntil >= Time.time)
             {
-                velocity.y = jumpSpeed;
+                float platformVerticalSpeed = ridingPlatform != null ? ridingPlatform.Delta.y / Time.fixedDeltaTime : 0f;
+                ridingPlatform = null;
+                velocity.y = jumpSpeed + platformVerticalSpeed;
                 jumpQueuedUntil = -1f;
                 groundedUntil = -1f;
                 IsGrounded = false;
@@ -186,9 +191,24 @@ namespace NeonVeil
             IsGrounded = false;
             for (int i = 0; i < count; i++)
             {
-                if (groundHits[i].normal.y > 0.65f && body.linearVelocity.y <= 0.1f)
+                var support = groundHits[i].collider.GetComponent<MovingTransitPlatform>();
+                float supportSpeed = support != null ? support.Delta.y / Time.fixedDeltaTime : 0f;
+                if (groundHits[i].normal.y > 0.65f && body.linearVelocity.y - supportSpeed <= 0.1f)
                     IsGrounded = true;
             }
+        }
+
+        private void OnCollisionStay2D(Collision2D collision)
+        {
+            var platform = collision.collider.GetComponent<MovingTransitPlatform>();
+            if (platform == null) return;
+            foreach (ContactPoint2D contact in collision.contacts)
+                if (contact.normal.y > 0.5f) ridingPlatform = platform;
+        }
+
+        private void OnCollisionExit2D(Collision2D collision)
+        {
+            if (collision.collider.GetComponent<MovingTransitPlatform>() == ridingPlatform) ridingPlatform = null;
         }
 
         public bool BeginPhase(float speed, float duration)
@@ -245,6 +265,7 @@ namespace NeonVeil
 
         private void Die()
         {
+            ridingPlatform = null;
             CurrentHealth = 0;
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
@@ -257,6 +278,7 @@ namespace NeonVeil
 
         public void Revive(Vector2 position)
         {
+            ridingPlatform = null;
             body.position = position;
             transform.position = position;
             body.linearVelocity = Vector2.zero;

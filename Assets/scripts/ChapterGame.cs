@@ -15,7 +15,10 @@ namespace NeonVeil
         [SerializeField] private FollowCamera2D cameraFollow;
         [SerializeField] private ChapterUI ui;
         [SerializeField] private Transform startPoint;
-        [SerializeField, Min(1)] private int requiredDefeats = 7;
+        [SerializeField, Min(0)] private int requiredDefeats = 7;
+        [SerializeField] private RailwardenBoss requiredBoss;
+        [SerializeField] private string initialSectionName = "01  AWAKENING";
+        [SerializeField] private string initialInstruction = "A / D or arrows - Space jump - Left click attack";
 
         private CampaignFlow campaignFlow;
         private readonly HashSet<ChapterEnemy> countedEnemies = new HashSet<ChapterEnemy>();
@@ -40,6 +43,7 @@ namespace NeonVeil
         public int CellTotal { get; private set; }
         public int EnemyDefeats { get; private set; }
         public int RequiredDefeats => requiredDefeats;
+        public bool CanExtract => EnemyDefeats >= requiredDefeats && (requiredBoss == null || requiredBoss.IsDefeated);
         public int CurrentSection => currentSection;
         public int CheckpointNumber { get; private set; }
         public float CompletionTime => completedTime;
@@ -49,6 +53,8 @@ namespace NeonVeil
             campaignFlow = GetComponent<CampaignFlow>();
             pauseAction = inputActions.FindAction("Game/Pause", true);
             checkpoint = startPoint.position;
+            currentSectionName = checkpointSectionName = initialSectionName;
+            currentInstruction = checkpointInstruction = initialInstruction;
             State = GameState.Title;
             Time.timeScale = 0f;
         }
@@ -58,6 +64,7 @@ namespace NeonVeil
             enemies = FindObjectsByType<ChapterEnemy>();
             lasers = FindObjectsByType<SecurityLaser>();
             CellTotal = FindObjectsByType<EnergyCell>().Length;
+            ui.ShowSection(currentSectionName, currentInstruction);
             ui.Show(State);
             campaignFlow?.OnChapterReady();
         }
@@ -168,6 +175,10 @@ namespace NeonVeil
             foreach (SecurityLaser laser in lasers)
                 laser.ResetCycle();
 
+            foreach (TransitProjectile shot in FindObjectsByType<TransitProjectile>()) Destroy(shot.gameObject);
+            foreach (TransitTurret turret in FindObjectsByType<TransitTurret>()) turret.ResetEncounter();
+            foreach (MovingTransitPlatform platform in FindObjectsByType<MovingTransitPlatform>()) platform.ResetPlatform();
+            if (requiredBoss != null) requiredBoss.ResetEncounter();
             player.Revive(checkpoint);
             cameraFollow.SnapToTarget();
             currentSection = checkpointSection;
@@ -180,6 +191,11 @@ namespace NeonVeil
         public bool CompleteChapter()
         {
             if (!CanPlay) return false;
+            if (requiredBoss != null && !requiredBoss.IsDefeated)
+            {
+                ui.ShowHint("TRANSIT LOCKED\nDisable the Railwarden to open the gate.");
+                return false;
+            }
             if (EnemyDefeats < requiredDefeats)
             {
                 int remaining = requiredDefeats - EnemyDefeats;
@@ -192,6 +208,8 @@ namespace NeonVeil
             SetState(GameState.Complete, 0f);
             return true;
         }
+
+        public void ShowObjectiveHint(string message) { ui.ShowHint(message); }
 
         public void RestartChapter()
         {

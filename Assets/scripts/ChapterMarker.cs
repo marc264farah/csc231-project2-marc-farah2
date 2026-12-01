@@ -45,7 +45,7 @@ namespace NeonVeil
             if (kind != MarkerKind.Extraction || extractionGate == null || extractionGlow == null)
                 return;
 
-            bool unlocked = game.EnemyDefeats >= game.RequiredDefeats;
+            bool unlocked = game.CanExtract;
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (unlocked ? 4f : 2.2f));
             extractionGate.transform.localScale = gateScale * (1f + 0.045f * pulse);
             extractionGate.color = unlocked ? new Color(0.70f, 1f, 1f) : new Color(1f, 0.68f, 0.58f);
