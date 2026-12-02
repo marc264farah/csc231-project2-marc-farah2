@@ -520,6 +520,12 @@ namespace NeonVeil.Editor
             root.position = new Vector2(x, 1.6f);
             SpriteRenderer beam = Block(root, "Laser beam", Vector2.zero, new Vector2(0.22f, 3.2f),
                 new Color32(35, 83, 112, 150), sprite, 7);
+            Sprite energyBeam = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Effects/SecurityLaserBeam.png");
+            if (energyBeam != null)
+            {
+                beam.sprite = energyBeam;
+                beam.transform.localScale = new Vector3(0.22f / energyBeam.bounds.size.x, 3.2f / energyBeam.bounds.size.y, 1f);
+            }
             Sprite housing = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Effects/LaserEmitter.png");
             if (housing != null)
             {
@@ -621,8 +627,14 @@ namespace NeonVeil.Editor
         {
             Transform extraction = Group("Extraction beacon", parent);
             extraction.position = new Vector2(x, floor + 1.55f);
-            Block(extraction, "Beacon glow", Vector2.zero, new Vector2(2.5f, 3.15f),
+            Sprite glowArt = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Effects/EnergyPickupBurst.png");
+            var glow = Block(extraction, "Beacon glow", Vector2.zero, new Vector2(2.5f, 3.15f),
                 new Color32(38, 212, 241, 43), sprite, 5);
+            if (glowArt != null)
+            {
+                glow.sprite = glowArt;
+                glow.transform.localScale = Vector3.one * (3.4f / glowArt.bounds.size.y);
+            }
             Sprite gate = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Effects/ExtractionGate.png");
             if (gate != null)
             {

@@ -10,6 +10,7 @@ namespace NeonVeil
         [SerializeField] private TransitProjectile projectilePrefab;
         [SerializeField] private SpriteRenderer visual;
         [SerializeField] private bool training;
+        [SerializeField] private bool reflectionOnly;
         [SerializeField] private float detectionRange = 13f;
         [SerializeField] private float chargeTime = 1.2f;
         [SerializeField] private float interval = 2.6f;
@@ -20,7 +21,7 @@ namespace NeonVeil
         private int facing = -1;
         private Vector3 restPosition;
         private float recoilUntil;
-        public bool BlocksNormalDamage => training && !reflectedDamage;
+        public bool BlocksNormalDamage => (training || reflectionOnly) && !reflectedDamage;
 
         private void Awake() { restPosition = visual.transform.localPosition; health = GetComponent<EnemyHealth>(); nextShot = Time.time + 1.5f; }
         private void Update()

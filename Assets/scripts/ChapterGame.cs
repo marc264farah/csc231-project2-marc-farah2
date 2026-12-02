@@ -17,6 +17,7 @@ namespace NeonVeil
         [SerializeField] private Transform startPoint;
         [SerializeField, Min(0)] private int requiredDefeats = 7;
         [SerializeField] private RailwardenBoss requiredBoss;
+        [SerializeField] private CoreEscape requiredCore;
         [SerializeField] private string initialSectionName = "01  AWAKENING";
         [SerializeField] private string initialInstruction = "A / D or arrows - Space jump - Left click attack";
 
@@ -43,7 +44,7 @@ namespace NeonVeil
         public int CellTotal { get; private set; }
         public int EnemyDefeats { get; private set; }
         public int RequiredDefeats => requiredDefeats;
-        public bool CanExtract => EnemyDefeats >= requiredDefeats && (requiredBoss == null || requiredBoss.IsDefeated);
+        public bool CanExtract => EnemyDefeats >= requiredDefeats && (requiredBoss == null || requiredBoss.IsDefeated) && (requiredCore == null || requiredCore.CanExtract);
         public int CurrentSection => currentSection;
         public int CheckpointNumber { get; private set; }
         public float CompletionTime => completedTime;
@@ -179,6 +180,7 @@ namespace NeonVeil
             foreach (TransitTurret turret in FindObjectsByType<TransitTurret>()) turret.ResetEncounter();
             foreach (MovingTransitPlatform platform in FindObjectsByType<MovingTransitPlatform>()) platform.ResetPlatform();
             if (requiredBoss != null) requiredBoss.ResetEncounter();
+            if (requiredCore != null) requiredCore.ResetEscape();
             player.Revive(checkpoint);
             cameraFollow.SnapToTarget();
             currentSection = checkpointSection;
@@ -191,6 +193,11 @@ namespace NeonVeil
         public bool CompleteChapter()
         {
             if (!CanPlay) return false;
+            if (requiredCore != null && !requiredCore.CanExtract)
+            {
+                ui.ShowHint(requiredCore.ExtractionHint);
+                return false;
+            }
             if (requiredBoss != null && !requiredBoss.IsDefeated)
             {
                 ui.ShowHint("TRANSIT LOCKED\nDisable the Railwarden to open the gate.");

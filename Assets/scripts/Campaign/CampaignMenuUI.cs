@@ -26,7 +26,9 @@ namespace NeonVeil
         {
             var campaign = flow.Campaign;
             continueButton.interactable = CampaignProgress.HasProgress && flow.IsAvailable(flow.ContinueLevelIndex);
-            nextLevelButton.interactable = CampaignProgress.IsUnlocked(campaign, flow.LevelIndex + 1) && flow.IsAvailable(flow.LevelIndex + 1);
+            bool finalChapter = flow.LevelIndex == campaign.LevelCount - 1;
+            nextLevelButton.interactable = finalChapter || (CampaignProgress.IsUnlocked(campaign, flow.LevelIndex + 1) && flow.IsAvailable(flow.LevelIndex + 1));
+            nextLevelButton.GetComponentInChildren<Text>().text = finalChapter ? "Return to title" : "Continue to next chapter";
             for (int i = 0; i < levelButtons.Length; i++)
             {
                 bool unlocked = CampaignProgress.IsUnlocked(campaign, i);
@@ -52,7 +54,11 @@ namespace NeonVeil
         public void LevelOne() { flow.LoadLevel(0); }
         public void LevelTwo() { flow.LoadLevel(1); }
         public void LevelThree() { flow.LoadLevel(2); }
-        public void NextLevel() { flow.NextLevel(); }
+        public void NextLevel()
+        {
+            if (flow.LevelIndex == flow.Campaign.LevelCount - 1) flow.ReturnToTitle();
+            else flow.NextLevel();
+        }
         public void ReturnToTitle() { flow.ReturnToTitle(); }
     }
 }

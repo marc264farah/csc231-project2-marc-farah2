@@ -263,6 +263,11 @@ namespace NeonVeil
             presentation?.PlayHurt();
         }
 
+        public void DefeatFromHazard()
+        {
+            if (game.CanPlay && !IsDead) Die();
+        }
+
         private void Die()
         {
             ridingPlatform = null;

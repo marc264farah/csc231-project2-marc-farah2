@@ -11,9 +11,11 @@ namespace NeonVeil
         [SerializeField, Min(0.1f)] private float warningTime = 0.8f;
         [SerializeField, Min(0.1f)] private float activeTime = 1.25f;
 
+        private bool powered = true;
+        public bool IsPowered => powered;
         private float cycleTime;
         private Vector3 beamScale;
-        public bool IsActive => cycleTime >= safeTime + warningTime;
+        public bool IsActive => powered && cycleTime >= safeTime + warningTime;
 
         private void Awake()
         {
@@ -27,7 +29,7 @@ namespace NeonVeil
 
         private void Update()
         {
-            if (!game.CanPlay) return;
+            if (!game.CanPlay || !powered) return;
             cycleTime = Mathf.Repeat(cycleTime + Time.deltaTime, safeTime + warningTime + activeTime);
             UpdateBeam();
         }
@@ -39,6 +41,13 @@ namespace NeonVeil
             if (player != null) player.TakeDamage(1, transform.position);
         }
 
+        public void SetPowered(bool value)
+        {
+            if (powered == value) return;
+            powered = value;
+            ResetCycle();
+        }
+
         public void ResetCycle()
         {
             cycleTime = 0f;
@@ -47,6 +56,8 @@ namespace NeonVeil
 
         private void UpdateBeam()
         {
+            beam.enabled = powered;
+            if (!powered) return;
             float offset = transform.position.x * 0.37f;
             float flicker = Mathf.Sin(Time.time * 18f + offset) * 0.5f +
                 Mathf.Sin(Time.time * 31f + offset) * 0.25f;

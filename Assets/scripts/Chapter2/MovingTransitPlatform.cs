@@ -11,28 +11,39 @@ namespace NeonVeil
         [SerializeField] private Vector2 end;
         [SerializeField, Min(0.1f)] private float speed = 1.8f;
         private Rigidbody2D body;
-        private float startedAt;
+        private ParticleSystem[] thrusters;
+        private float poweredTime;
+        private bool powered = true;
+        public bool IsPowered => powered;
         public Vector2 Delta { get; private set; }
 
-        private void Awake() { body = GetComponent<Rigidbody2D>(); ResetPlatform(); }
+        private void Awake() { body = GetComponent<Rigidbody2D>(); thrusters = GetComponentsInChildren<ParticleSystem>(); ResetPlatform(); }
 
         private void FixedUpdate()
         {
             Delta = Vector2.zero;
-            if (!game.CanPlay) return;
+            if (!game.CanPlay || !powered) return;
             float distance = Vector2.Distance(start, end);
             if (distance < 0.01f) return;
-            float phase = Mathf.PingPong((Time.time - startedAt) * speed / distance, 1f);
+            poweredTime += Time.fixedDeltaTime;
+            float phase = Mathf.PingPong(poweredTime * speed / distance, 1f);
             Vector2 target = Vector2.Lerp(start, end, phase);
             Delta = target - body.position;
             body.MovePosition(target);
+        }
+
+        public void SetPowered(bool value)
+        {
+            powered = value; Delta = Vector2.zero;
+            if (thrusters == null) thrusters = GetComponentsInChildren<ParticleSystem>();
+            foreach (var thruster in thrusters) { var emission = thruster.emission; emission.enabled = value; }
         }
 
         public void ResetPlatform()
         {
             body.position = start;
             transform.position = start;
-            startedAt = Time.time;
+            poweredTime = 0f;
             Delta = Vector2.zero;
         }
     }

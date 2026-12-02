@@ -172,6 +172,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   visual: {fileID: 1890457444}
   training: 0
+  reflectionOnly: 0
   detectionRange: 13
   chargeTime: 1.2
   interval: 2.6
@@ -290,7 +291,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.5, y: 3.15, z: 1}
+  m_LocalScale: {x: 0.33203128, y: 0.33203128, z: 0.33203128}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 727014880}
@@ -344,7 +345,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1296872883032265781, guid: 331d606fb154e594a901946414c9627e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b7ff2adf6f926264da689c24d748d773, type: 3}
   m_Color: {r: 0.14901961, g: 0.83137256, b: 0.94509804, a: 0.16862746}
   m_FlipX: 0
   m_FlipY: 0
@@ -6013,6 +6014,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   visual: {fileID: 64504145}
   training: 0
+  reflectionOnly: 0
   detectionRange: 13
   chargeTime: 1.2
   interval: 2.6
@@ -9448,7 +9450,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.22, y: 3.2, z: 1}
+  m_LocalScale: {x: 0.1375, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 19729624}
@@ -9502,7 +9504,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1296872883032265781, guid: 331d606fb154e594a901946414c9627e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2da6edae92a73104e9e53485edda6b4d, type: 3}
   m_Color: {r: 0.13725491, g: 0.3254902, b: 0.4392157, a: 0.5882353}
   m_FlipX: 0
   m_FlipY: 0
@@ -15844,7 +15846,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.22, y: 3.2, z: 1}
+  m_LocalScale: {x: 0.1375, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1967933178}
@@ -15898,7 +15900,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1296872883032265781, guid: 331d606fb154e594a901946414c9627e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2da6edae92a73104e9e53485edda6b4d, type: 3}
   m_Color: {r: 0.13725491, g: 0.3254902, b: 0.4392157, a: 0.5882353}
   m_FlipX: 0
   m_FlipY: 0
@@ -21221,7 +21223,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.22, y: 3.2, z: 1}
+  m_LocalScale: {x: 0.1375, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2007115738}
@@ -21275,7 +21277,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1296872883032265781, guid: 331d606fb154e594a901946414c9627e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2da6edae92a73104e9e53485edda6b4d, type: 3}
   m_Color: {r: 0.13725491, g: 0.3254902, b: 0.4392157, a: 0.5882353}
   m_FlipX: 0
   m_FlipY: 0
@@ -26038,6 +26040,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   visual: {fileID: 1410614790}
   training: 0
+  reflectionOnly: 0
   detectionRange: 13
   chargeTime: 1.2
   interval: 2.6
@@ -50860,6 +50863,7 @@ MonoBehaviour:
   parry: {fileID: 770839457}
   parryLabel: {fileID: 907129444}
   boss: {fileID: 1387210942}
+  core: {fileID: 0}
   bossPanel: {fileID: 1944980169}
   bossLabel: {fileID: 1152205772}
 --- !u!224 &1136968980
@@ -55032,6 +55036,7 @@ MonoBehaviour:
   startPoint: {fileID: 569212151}
   requiredDefeats: 0
   requiredBoss: {fileID: 1387210942}
+  requiredCore: {fileID: 0}
   initialSectionName: 01  TRANSFER DECK
   initialInstruction: 'Right click: Energy Parry. Reflect the harmless practice pulse.'
 --- !u!4 &1224458085
@@ -86660,6 +86665,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   visual: {fileID: 1575282589}
   training: 0
+  reflectionOnly: 0
   detectionRange: 13
   chargeTime: 1.2
   interval: 2.6
@@ -101119,6 +101125,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   visual: {fileID: 1845155806}
   training: 1
+  reflectionOnly: 0
   detectionRange: 22
   chargeTime: 1.2
   interval: 2.6

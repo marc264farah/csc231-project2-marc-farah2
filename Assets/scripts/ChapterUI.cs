@@ -39,6 +39,7 @@ namespace NeonVeil
         [SerializeField] private EnergyParry parry;
         [SerializeField] private Text parryLabel;
         [SerializeField] private RailwardenBoss boss;
+        [SerializeField] private CoreEscape core;
         [SerializeField] private GameObject bossPanel;
         [SerializeField] private Text bossLabel;
         private bool priorityAlert;
@@ -64,6 +65,7 @@ namespace NeonVeil
             checkpointLabel.gameObject.SetActive(!priorityAlert && Time.time < hideCheckpointAt);
             if (parry != null && parryLabel != null)
                 parryLabel.text = parry.Remaining > 0 ? $"PARRY  {parry.Remaining:0.0}s" : "PARRY  READY";
+            if (core != null) defeatLabel.text = core.StatusLine;
             if (boss != null && bossPanel != null)
             {
                 bossPanel.SetActive(boss.IsActive && !boss.IsDefeated);
@@ -84,7 +86,7 @@ namespace NeonVeil
                 cellLabel.text = $"ENERGY CELLS  {lastCells}/{game.CellTotal}";
             }
 
-            if (boss == null && defeatLabel != null && lastDefeats != game.EnemyDefeats)
+            if (boss == null && core == null && defeatLabel != null && lastDefeats != game.EnemyDefeats)
             {
                 lastDefeats = game.EnemyDefeats;
                 defeatLabel.text = $"ENEMIES  {lastDefeats}/{game.RequiredDefeats}";
@@ -113,7 +115,7 @@ namespace NeonVeil
             if (state == ChapterGame.GameState.Complete)
             {
                 int seconds = Mathf.FloorToInt(game.CompletionTime);
-                resultLabel.text = boss != null ? $"RAILWARDEN DISABLED  |  CELLS {game.CellCount}/{game.CellTotal}  |  TIME {seconds / 60}:{seconds % 60:00}" : $"ENEMIES  {game.EnemyDefeats}/{game.RequiredDefeats}    |    CELLS  {game.CellCount}/{game.CellTotal}    |    TIME  {seconds / 60}:{seconds % 60:00}";
+                resultLabel.text = core != null ? $"CORE SEALED  |  CELLS {game.CellCount}/{game.CellTotal}  |  TIME {seconds / 60}:{seconds % 60:00}" : boss != null ? $"RAILWARDEN DISABLED  |  CELLS {game.CellCount}/{game.CellTotal}  |  TIME {seconds / 60}:{seconds % 60:00}" : $"ENEMIES  {game.EnemyDefeats}/{game.RequiredDefeats}    |    CELLS  {game.CellCount}/{game.CellTotal}    |    TIME  {seconds / 60}:{seconds % 60:00}";
             }
         }
 

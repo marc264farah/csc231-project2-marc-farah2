@@ -265,6 +265,8 @@ The extraction tower is your only way out.",
                 SerializedProperty property = serialized.FindProperty((string)fields[i]);
                 switch (fields[i + 1])
                 {
+                    case null: property.objectReferenceValue = null; break;
+                    case bool value: property.boolValue = value; break;
                     case Object value: property.objectReferenceValue = value; break;
                     case int value: property.intValue = value; break;
                     case float value: property.floatValue = value; break;
