@@ -85,6 +85,7 @@ namespace NeonVeil
         {
             if (pauseAction.WasPressedThisFrame())
             {
+                if (ui.CloseSettingsOnEscape()) return;
                 if (State == GameState.Playing) Pause();
                 else if (State == GameState.Paused) Resume();
             }
@@ -93,6 +94,7 @@ namespace NeonVeil
         public void StartChapter()
         {
             if (State != GameState.Title) return;
+            NeonAudio.Instance?.ResumeMusicAfterInteraction();
             SetState(GameState.Intro, 0f);
         }
 

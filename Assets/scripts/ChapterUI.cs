@@ -6,6 +6,7 @@ namespace NeonVeil
     public class ChapterUI : MonoBehaviour
     {
         [SerializeField] private CampaignMenuUI campaignMenu;
+        [SerializeField] private CampaignSettingsUI settingsMenu;
 
         [Header("References")]
         [SerializeField] private ChapterGame game;
@@ -64,7 +65,7 @@ namespace NeonVeil
             if (priorityAlert && hideCheckpointAt > Time.time) hideCheckpointAt += Time.deltaTime;
             checkpointLabel.gameObject.SetActive(!priorityAlert && Time.time < hideCheckpointAt);
             if (parry != null && parryLabel != null)
-                parryLabel.text = parry.Remaining > 0 ? $"PARRY  {parry.Remaining:0.0}s" : "PARRY  READY";
+                parryLabel.text = parry.Remaining > 0 ? $"PARRY [RMB] {parry.Remaining:0.0}s" : "PARRY [RMB] READY";
             if (core != null) defeatLabel.text = core.StatusLine;
             if (boss != null && bossPanel != null)
             {
@@ -93,7 +94,7 @@ namespace NeonVeil
             }
 
             float remaining = combat.PhaseRemaining;
-            string phase = remaining > 0f ? $"PHASE  {remaining:0.0}s" : "PHASE  READY";
+            string phase = remaining > 0f ? $"PHASE [SHIFT] {remaining:0.0}s" : "PHASE [SHIFT] READY";
             if (lastPhaseText != phase)
             {
                 lastPhaseText = phase;
@@ -105,6 +106,7 @@ namespace NeonVeil
 
         public void Show(ChapterGame.GameState state)
         {
+            settingsMenu?.HideForStateChange();
             campaignMenu?.Show(state);
             titlePanel.SetActive(state == ChapterGame.GameState.Title);
             if (introPanel != null) introPanel.SetActive(state == ChapterGame.GameState.Intro);
@@ -145,6 +147,8 @@ namespace NeonVeil
             tutorialLabel.transform.parent.gameObject.SetActive(true);
             hideHintAt = Time.time + 5f;
         }
+
+        public bool CloseSettingsOnEscape() { return settingsMenu != null && settingsMenu.CloseOnEscape(); }
 
         public void SetVolume(float amount)
         {

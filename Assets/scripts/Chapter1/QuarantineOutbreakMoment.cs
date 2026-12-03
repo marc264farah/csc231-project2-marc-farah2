@@ -29,6 +29,8 @@ namespace NeonVeil
 
         private void Update()
         {
+            if (alarm != null && NeonAudio.Instance != null)
+                alarm.volume = NeonAudio.Instance.EffectsVolume * 0.45f;
             if (!armed && player.position.x < triggerX - 4f)
                 armed = true;
 
@@ -47,7 +49,7 @@ namespace NeonVeil
             }
 
             if (alarm != null && NeonAudio.Instance != null)
-                alarm.volume = NeonAudio.Instance.Volume * 0.45f;
+                alarm.volume = NeonAudio.Instance.EffectsVolume * 0.45f;
 
             if (Time.time < warningEndsAt)
             {
@@ -96,7 +98,7 @@ namespace NeonVeil
             if (alarm != null)
             {
                 if (NeonAudio.Instance != null)
-                    alarm.volume = NeonAudio.Instance.Volume * 0.45f;
+                    alarm.volume = NeonAudio.Instance.EffectsVolume * 0.45f;
                 alarm.Play();
             }
         }
