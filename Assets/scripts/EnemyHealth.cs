@@ -16,6 +16,7 @@ namespace NeonVeil
         private ChapterEnemy enemy;
         private RailwardenBoss boss;
         private TransitTurret turret;
+        private CampaignEnemy campaignEnemy;
 
         public int CurrentHealth => currentHealth;
         public bool IsDefeated => currentHealth <= 0;
@@ -25,6 +26,7 @@ namespace NeonVeil
             enemy = GetComponent<ChapterEnemy>();
             boss = GetComponent<RailwardenBoss>();
             turret = GetComponent<TransitTurret>();
+            campaignEnemy = GetComponent<CampaignEnemy>();
             currentHealth = maximumHealth;
             if (bodySprite != null) normalColor = bodySprite.color;
             if (healthFill != null) fullHealthScale = healthFill.localScale;
@@ -33,7 +35,7 @@ namespace NeonVeil
         public void TakeDamage(int damage)
         {
             if (IsDefeated || damage <= 0) return;
-            if ((boss != null && !boss.CanBeDamaged) || (turret != null && turret.BlocksNormalDamage)) return;
+            if ((boss != null && !boss.CanBeDamaged) || (turret != null && turret.BlocksNormalDamage) || (campaignEnemy != null && campaignEnemy.BlocksNormalDamage)) return;
             currentHealth = Mathf.Max(0, currentHealth - damage);
             if (healthFill != null)
             {
@@ -48,6 +50,7 @@ namespace NeonVeil
                 enemy?.OnDefeated();
                 boss?.OnDefeated();
                 turret?.OnDefeated();
+                campaignEnemy?.OnDefeated();
                 GetComponent<Collider2D>().enabled = false;
                 GetComponent<Rigidbody2D>().simulated = false;
                 if (healthFill != null) healthFill.gameObject.SetActive(false);
@@ -57,6 +60,7 @@ namespace NeonVeil
 
             enemy?.OnHit();
             boss?.OnHit();
+            campaignEnemy?.OnHit();
             if (bodySprite == null) return;
             if (hitFlash != null) StopCoroutine(hitFlash);
             hitFlash = StartCoroutine(FlashOnHit());

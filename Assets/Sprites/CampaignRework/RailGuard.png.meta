@@ -1,0 +1,698 @@
+fileFormatVersion: 2
+guid: f7a03e6432073d74282665dc5cb14721
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2048574870425717015
+    second: RailGuard_0
+  - first:
+      213: 5757021348176401381
+    second: RailGuard_1
+  - first:
+      213: 2231750716937423879
+    second: RailGuard_2
+  - first:
+      213: -3930869771738045399
+    second: RailGuard_3
+  - first:
+      213: 9060494924190413200
+    second: RailGuard_4
+  - first:
+      213: -4005093793241433750
+    second: RailGuard_5
+  - first:
+      213: -6850717244127405749
+    second: RailGuard_6
+  - first:
+      213: -2400646930191351046
+    second: RailGuard_7
+  - first:
+      213: -7858307709607838929
+    second: RailGuard_8
+  - first:
+      213: -7621399721581851905
+    second: RailGuard_9
+  - first:
+      213: 5064202699573868874
+    second: RailGuard_10
+  - first:
+      213: 5272140777200115158
+    second: RailGuard_11
+  - first:
+      213: 6017411769057422542
+    second: RailGuard_12
+  - first:
+      213: -7475655955807178987
+    second: RailGuard_13
+  - first:
+      213: 2850977912080157241
+    second: RailGuard_14
+  - first:
+      213: 6836844143804729275
+    second: RailGuard_15
+  - first:
+      213: 2745335797898611202
+    second: RailGuard_16
+  - first:
+      213: -8782013405785317875
+    second: RailGuard_17
+  - first:
+      213: 1020102198877722707
+    second: RailGuard_18
+  - first:
+      213: -7340491076259954956
+    second: RailGuard_19
+  - first:
+      213: 7943534955633905991
+    second: RailGuard_20
+  - first:
+      213: 5217819973349960386
+    second: RailGuard_21
+  - first:
+      213: -2912535181307550862
+    second: RailGuard_22
+  - first:
+      213: 7816377886989021625
+    second: RailGuard_23
+  - first:
+      213: 5363047800646300258
+    second: RailGuard_24
+  - first:
+      213: -1912140270434996509
+    second: RailGuard_25
+  - first:
+      213: 8763352116024579165
+    second: RailGuard_26
+  - first:
+      213: -7245052832744504843
+    second: RailGuard_27
+  - first:
+      213: 4792805899736458733
+    second: RailGuard_28
+  - first:
+      213: -6589757187570828112
+    second: RailGuard_29
+  - first:
+      213: -2310860850490030020
+    second: RailGuard_30
+  - first:
+      213: -1304695213696223548
+    second: RailGuard_31
+  - first:
+      213: 8238808264935438846
+    second: RailGuard_32
+  - first:
+      213: 8661045852040982147
+    second: RailGuard_33
+  - first:
+      213: 3240657037534054454
+    second: RailGuard_34
+  - first:
+      213: 3015199018586712884
+    second: RailGuard_35
+  - first:
+      213: -7604420285830177639
+    second: RailGuard_36
+  - first:
+      213: 7230533454978901543
+    second: RailGuard_37
+  - first:
+      213: 6195378847585498777
+    second: RailGuard_38
+  - first:
+      213: 515989947149178593
+    second: RailGuard_39
+  - first:
+      213: -6941797094345528241
+    second: RailGuard_40
+  - first:
+      213: 3878360126494043349
+    second: RailGuard_41
+  - first:
+      213: 8162872506956127488
+    second: RailGuard_42
+  - first:
+      213: -8347154843220656992
+    second: RailGuard_43
+  - first:
+      213: -2739538299733210062
+    second: RailGuard_44
+  - first:
+      213: 3627016675971071166
+    second: RailGuard_45
+  - first:
+      213: -7164562720891174165
+    second: RailGuard_46
+  - first:
+      213: -8229939493264851047
+    second: RailGuard_47
+  - first:
+      213: 1439947483202666164
+    second: RailGuard_48
+  - first:
+      213: 1907692082671192779
+    second: RailGuard_49
+  - first:
+      213: 8711712180774470659
+    second: RailGuard_50
+  - first:
+      213: -5523611505595248098
+    second: RailGuard_51
+  - first:
+      213: 5511677385563826522
+    second: RailGuard_52
+  - first:
+      213: -8311619336259470632
+    second: RailGuard_53
+  - first:
+      213: -8656733581568756581
+    second: RailGuard_54
+  - first:
+      213: 4351818832059992448
+    second: RailGuard_55
+  - first:
+      213: 5917363995963542190
+    second: RailGuard_56
+  - first:
+      213: 4021689845211850382
+    second: RailGuard_57
+  - first:
+      213: -8320097950473931223
+    second: RailGuard_58
+  - first:
+      213: 5007085471136473141
+    second: RailGuard_59
+  - first:
+      213: -5586404312475684886
+    second: RailGuard_60
+  - first:
+      213: 9149157789483084468
+    second: RailGuard_61
+  - first:
+      213: -8844355551115981309
+    second: RailGuard_62
+  - first:
+      213: 2468200795480636974
+    second: RailGuard_63
+  - first:
+      213: 7096616948736568939
+    second: RailGuard_64
+  - first:
+      213: 764580530615837948
+    second: RailGuard_65
+  - first:
+      213: -6354828795055851018
+    second: RailGuard_66
+  - first:
+      213: 3460824406127800002
+    second: RailGuard_67
+  - first:
+      213: -5534562816226401394
+    second: RailGuard_68
+  - first:
+      213: -5966980464935368527
+    second: RailGuard_69
+  - first:
+      213: -3271992317979478742
+    second: RailGuard_70
+  - first:
+      213: -3988468337778062237
+    second: RailGuard_71
+  - first:
+      213: -700687824036136086
+    second: RailGuard_72
+  - first:
+      213: 2281198731886661193
+    second: RailGuard_73
+  - first:
+      213: 9089625245711223687
+    second: RailGuard_74
+  - first:
+      213: -5573236741865230405
+    second: RailGuard_75
+  - first:
+      213: 1736311094670894221
+    second: RailGuard_76
+  - first:
+      213: 5416391900856343060
+    second: RailGuard_77
+  - first:
+      213: 765149474584970825
+    second: RailGuard_78
+  - first:
+      213: 5324582548439195240
+    second: RailGuard_79
+  - first:
+      213: -2880429432549395296
+    second: RailGuard_80
+  - first:
+      213: 2508336222385546762
+    second: RailGuard_81
+  - first:
+      213: -6925673198356577399
+    second: RailGuard_82
+  - first:
+      213: 2941793373384644911
+    second: RailGuard_83
+  - first:
+      213: 154509489564071990
+    second: RailGuard_84
+  - first:
+      213: 3759903972392991147
+    second: RailGuard_85
+  - first:
+      213: -7631927986624273294
+    second: RailGuard_86
+  - first:
+      213: -4637283747321839314
+    second: RailGuard_87
+  - first:
+      213: 7373695010765993090
+    second: RailGuard_88
+  - first:
+      213: 7739884600232036775
+    second: RailGuard_89
+  - first:
+      213: 2954838434558910997
+    second: RailGuard_90
+  - first:
+      213: -2786206486480055035
+    second: RailGuard_91
+  - first:
+      213: 1112854925127430225
+    second: RailGuard_92
+  - first:
+      213: 6403919228793620342
+    second: RailGuard_93
+  - first:
+      213: -1956681567759675022
+    second: RailGuard_94
+  - first:
+      213: -7190262684110632103
+    second: RailGuard_95
+  - first:
+      213: -2158748900301656557
+    second: RailGuard_96
+  - first:
+      213: 6647253365176913789
+    second: RailGuard_97
+  - first:
+      213: -7894767511979851077
+    second: RailGuard_98
+  - first:
+      213: -2023296659017022247
+    second: RailGuard_99
+  - first:
+      213: -6217408214055646103
+    second: RailGuard_100
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: RailGuard_10
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 54
+        width: 238
+        height: 316
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a49bca22689a74640800000000000000
+      internalID: 5064202699573868874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_11
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 52
+        width: 271
+        height: 232
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dd5dd69a186a2940800000000000000
+      internalID: 5272140777200115158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_00
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 887
+        width: 237
+        height: 321
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03c82ffca37885c468d7a737c842a635
+      internalID: -452392968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_01
+      rect:
+        serializedVersion: 2
+        x: 401
+        y: 887
+        width: 135
+        height: 322
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1cc9c17f274e62489cc26e3e5773d7d
+      internalID: -1840083053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_02
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 887
+        width: 252
+        height: 318
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6fe2fd676161644e935500e5867cf49
+      internalID: -406927678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_03
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 887
+        width: 134
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63fbf9ebfcdf9e240bf26500dd5be878
+      internalID: -719973772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_04
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 470
+        width: 227
+        height: 308
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b672c3dbaf7c0044f9ac9695f84c8f28
+      internalID: -606980551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_05
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 469
+        width: 295
+        height: 334
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b08c24fcc5701e949b7b243e28b49a1a
+      internalID: 1262762292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_06
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 470
+        width: 313
+        height: 299
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5478774477405844bb3638ef22448896
+      internalID: 754845219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_07
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 469
+        width: 267
+        height: 305
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5316ea5505d5fa4f8e24ce7cc8fcef9
+      internalID: -1755529867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_08
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 53
+        width: 173
+        height: 328
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b99bf0f78adeecf4280f8e4a603280c8
+      internalID: -1429738381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RailGuard_09
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 53
+        width: 168
+        height: 328
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87cf499aaf524234bb22055b5be26d2f
+      internalID: 895428856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f7afa1103688914418fb926d1c6a9566
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      RailGuard_00: -452392968
+      RailGuard_01: -1840083053
+      RailGuard_02: -406927678
+      RailGuard_03: -719973772
+      RailGuard_04: -606980551
+      RailGuard_05: 1262762292
+      RailGuard_06: 754845219
+      RailGuard_07: -1755529867
+      RailGuard_08: -1429738381
+      RailGuard_09: 895428856
+      RailGuard_10: 5064202699573868874
+      RailGuard_11: 5272140777200115158
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,653 @@
+fileFormatVersion: 2
+guid: e6ca4e84004f43e409d2d9b903f47188
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5271139765956963219
+    second: CarapaceBrute_0
+  - first:
+      213: 2045318498533865578
+    second: CarapaceBrute_1
+  - first:
+      213: 4113327753444692152
+    second: CarapaceBrute_2
+  - first:
+      213: 8158487045934512178
+    second: CarapaceBrute_3
+  - first:
+      213: -1458647624451392431
+    second: CarapaceBrute_4
+  - first:
+      213: -1748627755953601103
+    second: CarapaceBrute_5
+  - first:
+      213: -3052754622615811997
+    second: CarapaceBrute_6
+  - first:
+      213: 2861327867716983578
+    second: CarapaceBrute_7
+  - first:
+      213: -1784121342055623342
+    second: CarapaceBrute_8
+  - first:
+      213: -116750235776218141
+    second: CarapaceBrute_9
+  - first:
+      213: 4035443058053490745
+    second: CarapaceBrute_10
+  - first:
+      213: -5677885031382898857
+    second: CarapaceBrute_11
+  - first:
+      213: -1271845915751176074
+    second: CarapaceBrute_12
+  - first:
+      213: 3862831490548219475
+    second: CarapaceBrute_13
+  - first:
+      213: 9150842610295973746
+    second: CarapaceBrute_14
+  - first:
+      213: -3566542238019507623
+    second: CarapaceBrute_15
+  - first:
+      213: -3251443103628023050
+    second: CarapaceBrute_16
+  - first:
+      213: -1771189657904698634
+    second: CarapaceBrute_17
+  - first:
+      213: -7920406580219806134
+    second: CarapaceBrute_18
+  - first:
+      213: -8078619741841522849
+    second: CarapaceBrute_19
+  - first:
+      213: 6133605092547121193
+    second: CarapaceBrute_20
+  - first:
+      213: 5053699591504084249
+    second: CarapaceBrute_21
+  - first:
+      213: 5019741119685034687
+    second: CarapaceBrute_22
+  - first:
+      213: -2155850565633839545
+    second: CarapaceBrute_23
+  - first:
+      213: 3244178257648069587
+    second: CarapaceBrute_24
+  - first:
+      213: -2381831962284570568
+    second: CarapaceBrute_25
+  - first:
+      213: 722743146688829994
+    second: CarapaceBrute_26
+  - first:
+      213: -5201585234998167782
+    second: CarapaceBrute_27
+  - first:
+      213: 6035177161911603431
+    second: CarapaceBrute_28
+  - first:
+      213: 8416814428515129418
+    second: CarapaceBrute_29
+  - first:
+      213: 916275306138718506
+    second: CarapaceBrute_30
+  - first:
+      213: -2796446053912419494
+    second: CarapaceBrute_31
+  - first:
+      213: 8716669321110729010
+    second: CarapaceBrute_32
+  - first:
+      213: 2862981147449499930
+    second: CarapaceBrute_33
+  - first:
+      213: 4051052601083689382
+    second: CarapaceBrute_34
+  - first:
+      213: 9057706341624001016
+    second: CarapaceBrute_35
+  - first:
+      213: 8601246041491692877
+    second: CarapaceBrute_36
+  - first:
+      213: 3928239777504246103
+    second: CarapaceBrute_37
+  - first:
+      213: -8964457947831307940
+    second: CarapaceBrute_38
+  - first:
+      213: -1721693867510296326
+    second: CarapaceBrute_39
+  - first:
+      213: 364937744460674764
+    second: CarapaceBrute_40
+  - first:
+      213: 1479479124118014676
+    second: CarapaceBrute_41
+  - first:
+      213: -4478230053336357656
+    second: CarapaceBrute_42
+  - first:
+      213: -4454563367908728956
+    second: CarapaceBrute_43
+  - first:
+      213: 1910048779922683529
+    second: CarapaceBrute_44
+  - first:
+      213: -6585053373105627917
+    second: CarapaceBrute_45
+  - first:
+      213: 4132597232497295868
+    second: CarapaceBrute_46
+  - first:
+      213: 4572693296530978542
+    second: CarapaceBrute_47
+  - first:
+      213: 5630733364706475698
+    second: CarapaceBrute_48
+  - first:
+      213: -489452433902830699
+    second: CarapaceBrute_49
+  - first:
+      213: 8513100970756481154
+    second: CarapaceBrute_50
+  - first:
+      213: 7405382772854707202
+    second: CarapaceBrute_51
+  - first:
+      213: 6814547302403974593
+    second: CarapaceBrute_52
+  - first:
+      213: 705045738765058493
+    second: CarapaceBrute_53
+  - first:
+      213: -7416239145445771209
+    second: CarapaceBrute_54
+  - first:
+      213: 1808142470006407813
+    second: CarapaceBrute_55
+  - first:
+      213: -6060877715378219673
+    second: CarapaceBrute_56
+  - first:
+      213: 5776896559791798311
+    second: CarapaceBrute_57
+  - first:
+      213: 5410935657480668982
+    second: CarapaceBrute_58
+  - first:
+      213: -681560148313194629
+    second: CarapaceBrute_59
+  - first:
+      213: -4847920029394782815
+    second: CarapaceBrute_60
+  - first:
+      213: -9065483859069215767
+    second: CarapaceBrute_61
+  - first:
+      213: 5527329378843640634
+    second: CarapaceBrute_62
+  - first:
+      213: -3886649359366702229
+    second: CarapaceBrute_63
+  - first:
+      213: 4541909132386265671
+    second: CarapaceBrute_64
+  - first:
+      213: -2440262929046658699
+    second: CarapaceBrute_65
+  - first:
+      213: 3569220886498930357
+    second: CarapaceBrute_66
+  - first:
+      213: 5674284540757008173
+    second: CarapaceBrute_67
+  - first:
+      213: 7692289357765698403
+    second: CarapaceBrute_68
+  - first:
+      213: 2694230152775388981
+    second: CarapaceBrute_69
+  - first:
+      213: -8375001870761782009
+    second: CarapaceBrute_70
+  - first:
+      213: 3147155954427559929
+    second: CarapaceBrute_71
+  - first:
+      213: 7175748742979105224
+    second: CarapaceBrute_72
+  - first:
+      213: -8867804565200319751
+    second: CarapaceBrute_73
+  - first:
+      213: 2233874894434868394
+    second: CarapaceBrute_74
+  - first:
+      213: 8371639775870044242
+    second: CarapaceBrute_75
+  - first:
+      213: -6434166733771969043
+    second: CarapaceBrute_76
+  - first:
+      213: 2736601390510533432
+    second: CarapaceBrute_77
+  - first:
+      213: 4704546044177388957
+    second: CarapaceBrute_78
+  - first:
+      213: -1273574726309902872
+    second: CarapaceBrute_79
+  - first:
+      213: 2855581414895983187
+    second: CarapaceBrute_80
+  - first:
+      213: 2298260421815951706
+    second: CarapaceBrute_81
+  - first:
+      213: -6516930093324573381
+    second: CarapaceBrute_82
+  - first:
+      213: 1079927438284432951
+    second: CarapaceBrute_83
+  - first:
+      213: 3332840714053405621
+    second: CarapaceBrute_84
+  - first:
+      213: -7811635011553939005
+    second: CarapaceBrute_85
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CarapaceBrute_10
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 46
+        width: 313
+        height: 358
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9382892a416c00830800000000000000
+      internalID: 4035443058053490745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_11
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 48
+        width: 309
+        height: 221
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7572aec85a91431b0800000000000000
+      internalID: -5677885031382898857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_00
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 873
+        width: 233
+        height: 368
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98486e4fc1a1a1b4cbf2f5ddef695749
+      internalID: -2029224149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_01
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 875
+        width: 227
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d32185d4005955643910fd3c1cbba8e8
+      internalID: -313918177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_02
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 873
+        width: 261
+        height: 347
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 773e52edb22507b4483b7c962fd048da
+      internalID: 2113176998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_03
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 874
+        width: 261
+        height: 347
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36c394550832ef841833c51cbbd2997f
+      internalID: 1670305577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_04
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 471
+        width: 289
+        height: 351
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90d8d35382335df44acd15bb64bb146c
+      internalID: -72236865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_05
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 471
+        width: 303
+        height: 335
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af1f504ad5d888949a2dbee717e63e35
+      internalID: 724298483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_06
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 474
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6472d8cdfbc4ef144ae2b9494ae429ba
+      internalID: 1682669729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_07
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 471
+        width: 288
+        height: 321
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1108df57b0eec649a5d9ceac499a01a
+      internalID: -231915278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_08
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 44
+        width: 238
+        height: 353
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4277f281438100b45adb023b6f41314c
+      internalID: -1480665737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CarapaceBrute_09
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 44
+        width: 306
+        height: 354
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec47243685f6de348a9a141ce7ed5c43
+      internalID: 1972458904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 76ed9b3665a13514b8fd8339a71783da
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CarapaceBrute_00: -2029224149
+      CarapaceBrute_01: -313918177
+      CarapaceBrute_02: 2113176998
+      CarapaceBrute_03: 1670305577
+      CarapaceBrute_04: -72236865
+      CarapaceBrute_05: 724298483
+      CarapaceBrute_06: 1682669729
+      CarapaceBrute_07: -231915278
+      CarapaceBrute_08: -1480665737
+      CarapaceBrute_09: 1972458904
+      CarapaceBrute_10: 4035443058053490745
+      CarapaceBrute_11: -5677885031382898857
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

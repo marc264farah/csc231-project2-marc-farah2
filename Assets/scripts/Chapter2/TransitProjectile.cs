@@ -6,6 +6,9 @@ namespace NeonVeil
     public class TransitProjectile : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer visual;
+        [SerializeField] private Sprite[] animationFrames;
+        private CampaignEnemy campaignEnemy;
+        private Color baseTint = new Color(1f, .7f, .25f);
         private ChapterGame game;
         private Rigidbody2D body;
         private Collider2D ownCollider;
@@ -32,7 +35,20 @@ namespace NeonVeil
             game = chapter;
             turret = sourceTurret;
             boss = sourceBoss;
-            sourceCollider = turret != null ? turret.GetComponent<Collider2D>() : boss.GetComponent<Collider2D>();
+            campaignEnemy = null;
+            BeginFlight(chapter, direction, shotSpeed, shotDamage);
+        }
+
+        public void LaunchFromEnemy(ChapterGame chapter, Vector2 direction, float shotSpeed, CampaignEnemy source)
+        {
+            turret = null; boss = null; campaignEnemy = source;
+            BeginFlight(chapter, direction, shotSpeed, 1);
+        }
+
+        private void BeginFlight(ChapterGame chapter, Vector2 direction, float shotSpeed, int shotDamage)
+        {
+            game = chapter;
+            sourceCollider = turret != null ? turret.GetComponent<Collider2D>() : boss != null ? boss.GetComponent<Collider2D>() : campaignEnemy.GetComponent<Collider2D>();
             Physics2D.IgnoreCollision(ownCollider, sourceCollider);
             speed = shotSpeed;
             damage = shotDamage;
@@ -40,11 +56,20 @@ namespace NeonVeil
             SetDirection(direction);
         }
 
+        public void SetAppearance(Sprite[] frames, float width, float height, Color tint)
+        {
+            if (frames == null || frames.Length == 0) return;
+            baseTint = tint; animationFrames = frames; visual.sprite = frames[0];
+            visualScale = new Vector3(width / frames[0].bounds.size.x, height / frames[0].bounds.size.y, 1);
+            visual.transform.localScale = visualScale;
+        }
+
         private void Update()
         {
             if (game == null || !game.CanPlay) return;
             if (Time.time >= expiresAt) { Destroy(gameObject); return; }
-            visual.color = IsReflected ? new Color(0.45f, 1f, 1f) : new Color(1f, 0.72f, 0.32f);
+            if (animationFrames != null && animationFrames.Length > 0) visual.sprite = animationFrames[(int)(Time.time * 16) % animationFrames.Length];
+            visual.color = IsReflected ? new Color(0.45f, 1f, 1f) : baseTint;
             visual.transform.localScale = visualScale * (1f + 0.1f * Mathf.Sin(Time.time * 35f));
         }
 
@@ -53,7 +78,7 @@ namespace NeonVeil
             IsReflected = true;
             Physics2D.IgnoreCollision(ownCollider, sourceCollider, false);
             Physics2D.IgnoreCollision(ownCollider, playerCollider, true);
-            Vector2 target = boss != null ? boss.CorePosition : (Vector2)turret.transform.position + Vector2.up * 0.7f;
+            Vector2 target = boss != null ? boss.CorePosition : turret != null ? (Vector2)turret.transform.position + Vector2.up * .7f : campaignEnemy.ReflectionTarget;
             expiresAt = Time.time + 5f;
             speed *= 1.3f;
             SetDirection(target - body.position);
@@ -63,7 +88,7 @@ namespace NeonVeil
         {
             Direction = direction.normalized;
             body.linearVelocity = Direction * speed;
-            visual.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg - 90f);
+            visual.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(Direction.y, Direction.x) * Mathf.Rad2Deg);
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -80,7 +105,8 @@ namespace NeonVeil
             else if (IsReflected && other == sourceCollider)
             {
                 if (boss != null) boss.ReceiveReflection();
-                else turret.ReceiveReflection();
+                else if (turret != null) turret.ReceiveReflection();
+                else campaignEnemy.ReceiveReflection();
                 Destroy(gameObject);
             }
             else if (other.gameObject.layer == 0 && !other.isTrigger) Destroy(gameObject);

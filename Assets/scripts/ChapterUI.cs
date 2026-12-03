@@ -41,6 +41,8 @@ namespace NeonVeil
         [SerializeField] private Text parryLabel;
         [SerializeField] private RailwardenBoss boss;
         [SerializeField] private CoreEscape core;
+        [SerializeField] private ResonanceBreak resonance;
+        [SerializeField] private Text resonanceLabel;
         [SerializeField] private GameObject bossPanel;
         [SerializeField] private Text bossLabel;
         private bool priorityAlert;
@@ -67,6 +69,8 @@ namespace NeonVeil
             if (parry != null && parryLabel != null)
                 parryLabel.text = parry.Remaining > 0 ? $"PARRY [RMB] {parry.Remaining:0.0}s" : "PARRY [RMB] READY";
             if (core != null) defeatLabel.text = core.StatusLine;
+            if (resonance != null && resonanceLabel != null)
+                resonanceLabel.text = resonance.Charge > 0 ? $"BREAK {Mathf.RoundToInt(resonance.Charge * 100)}%" : resonance.Remaining > 0 ? $"BREAK {resonance.Remaining:0.0}s" : "BREAK [HOLD E] READY";
             if (boss != null && bossPanel != null)
             {
                 bossPanel.SetActive(boss.IsActive && !boss.IsDefeated);

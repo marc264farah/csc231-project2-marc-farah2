@@ -57,7 +57,7 @@ namespace NeonVeil.Editor
             preview.GetComponent<RectTransform>().anchoredPosition = new Vector2(160, 12); preview.GetComponent<RectTransform>().sizeDelta = new Vector2(220, 43);
             preview.GetComponentInChildren<Text>().rectTransform.sizeDelta = new Vector2(210, 40); preview.GetComponentInChildren<Text>().fontSize = 18;
             CampaignSceneSetup.Text(card, "Controls heading", "CONTROLS", 19, new Vector2(0, -54), new Vector2(620, 30));
-            CampaignSceneSetup.Text(card, "Controls", "Move: A/D or arrows    Jump: Space    Attack: Left click\nPhase Strike: Left Shift    Parry: Right click (Chapters 2-3)\nRoute power: E (Chapter 3)    Pause: Esc", 16, new Vector2(0, -113), new Vector2(650, 100));
+            CampaignSceneSetup.Text(card, "Controls", "Move: A/D or arrows    Jump: Space    Attack: Left click\nPhase Strike: Left Shift    Parry: Right click (Chapters 2-3)\nResonance Break: hold E, then release (Chapter 3)\nSeal core: E near console    Pause: Esc", 16, new Vector2(0, -113), new Vector2(650, 100));
             CampaignSceneSetup.Button(card, template, "Back", "Back", -222, settings.Close);
             CampaignSceneSetup.Reference(settings, "ui", ui); CampaignSceneSetup.Reference(settings, "game", game); CampaignSceneSetup.Reference(settings, "panel", panel.gameObject);
             CampaignSceneSetup.Reference(settings, "musicSlider", music); CampaignSceneSetup.Reference(settings, "effectsSlider", effects);

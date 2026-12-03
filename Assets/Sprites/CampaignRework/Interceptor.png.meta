@@ -1,0 +1,653 @@
+fileFormatVersion: 2
+guid: b946b9b8016118c4599dcc4ec486c2fe
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3534242938459774401
+    second: Interceptor_0
+  - first:
+      213: -6552911405262824475
+    second: Interceptor_1
+  - first:
+      213: -2261400899566708377
+    second: Interceptor_2
+  - first:
+      213: 3183914474075607042
+    second: Interceptor_3
+  - first:
+      213: -3520179163159171551
+    second: Interceptor_4
+  - first:
+      213: -831822539439534083
+    second: Interceptor_5
+  - first:
+      213: 5489845509529939333
+    second: Interceptor_6
+  - first:
+      213: 8355654123228705695
+    second: Interceptor_7
+  - first:
+      213: -8033792682892651692
+    second: Interceptor_8
+  - first:
+      213: 7889427573272029632
+    second: Interceptor_9
+  - first:
+      213: 5662952971876890191
+    second: Interceptor_10
+  - first:
+      213: -5982027222184712411
+    second: Interceptor_11
+  - first:
+      213: 5384455038400971479
+    second: Interceptor_12
+  - first:
+      213: 2415420198800385893
+    second: Interceptor_13
+  - first:
+      213: 6007844111596742295
+    second: Interceptor_14
+  - first:
+      213: 4542989929824904681
+    second: Interceptor_15
+  - first:
+      213: 7037477021665556548
+    second: Interceptor_16
+  - first:
+      213: -3983883111230002170
+    second: Interceptor_17
+  - first:
+      213: 6035653248947200551
+    second: Interceptor_18
+  - first:
+      213: -826201699416538412
+    second: Interceptor_19
+  - first:
+      213: 4135724329154124269
+    second: Interceptor_20
+  - first:
+      213: -3658691658577159027
+    second: Interceptor_21
+  - first:
+      213: -2995765497737161779
+    second: Interceptor_22
+  - first:
+      213: -4572396503062516762
+    second: Interceptor_23
+  - first:
+      213: -2502488755015153817
+    second: Interceptor_24
+  - first:
+      213: -831394823347051927
+    second: Interceptor_25
+  - first:
+      213: -5117141650308710114
+    second: Interceptor_26
+  - first:
+      213: 1186411277370278333
+    second: Interceptor_27
+  - first:
+      213: 8248534639946706594
+    second: Interceptor_28
+  - first:
+      213: 3467166071845905740
+    second: Interceptor_29
+  - first:
+      213: 4273735964354728029
+    second: Interceptor_30
+  - first:
+      213: 3148990229580629718
+    second: Interceptor_31
+  - first:
+      213: 8014319365278960780
+    second: Interceptor_32
+  - first:
+      213: -4550856258466294615
+    second: Interceptor_33
+  - first:
+      213: -1192138778509743638
+    second: Interceptor_34
+  - first:
+      213: 2944229951233527608
+    second: Interceptor_35
+  - first:
+      213: 408156247587478776
+    second: Interceptor_36
+  - first:
+      213: 4667263258166383542
+    second: Interceptor_37
+  - first:
+      213: 2249485943646587717
+    second: Interceptor_38
+  - first:
+      213: 3951397334329946995
+    second: Interceptor_39
+  - first:
+      213: 6458627841083785698
+    second: Interceptor_40
+  - first:
+      213: -229983457822417349
+    second: Interceptor_41
+  - first:
+      213: 2178162728996360437
+    second: Interceptor_42
+  - first:
+      213: 5163659468121785402
+    second: Interceptor_43
+  - first:
+      213: 1613696635702739076
+    second: Interceptor_44
+  - first:
+      213: 5649791061458489427
+    second: Interceptor_45
+  - first:
+      213: 3935750116654379950
+    second: Interceptor_46
+  - first:
+      213: -787497878877262470
+    second: Interceptor_47
+  - first:
+      213: -6612832166515064027
+    second: Interceptor_48
+  - first:
+      213: -7263373751314669555
+    second: Interceptor_49
+  - first:
+      213: -7249100407412012433
+    second: Interceptor_50
+  - first:
+      213: -3402175826924859253
+    second: Interceptor_51
+  - first:
+      213: -4831182486274582955
+    second: Interceptor_52
+  - first:
+      213: 4262550257060317223
+    second: Interceptor_53
+  - first:
+      213: 6500347721744366132
+    second: Interceptor_54
+  - first:
+      213: -2077256990868473198
+    second: Interceptor_55
+  - first:
+      213: 6056229586167117126
+    second: Interceptor_56
+  - first:
+      213: 7557134248760664680
+    second: Interceptor_57
+  - first:
+      213: 6238719521805896041
+    second: Interceptor_58
+  - first:
+      213: -1949978566592260012
+    second: Interceptor_59
+  - first:
+      213: -5969309667055902600
+    second: Interceptor_60
+  - first:
+      213: -7150002008765344545
+    second: Interceptor_61
+  - first:
+      213: 8385642479794471985
+    second: Interceptor_62
+  - first:
+      213: 8140275040849341915
+    second: Interceptor_63
+  - first:
+      213: 3339058847188919822
+    second: Interceptor_64
+  - first:
+      213: -6173937376185787487
+    second: Interceptor_65
+  - first:
+      213: -3879716097120115433
+    second: Interceptor_66
+  - first:
+      213: -8793578073677136706
+    second: Interceptor_67
+  - first:
+      213: 2412132708033969119
+    second: Interceptor_68
+  - first:
+      213: 4368916936519419703
+    second: Interceptor_69
+  - first:
+      213: 2925015897821519944
+    second: Interceptor_70
+  - first:
+      213: -7267802553888985860
+    second: Interceptor_71
+  - first:
+      213: 6257115166421762079
+    second: Interceptor_72
+  - first:
+      213: 4553340338676914359
+    second: Interceptor_73
+  - first:
+      213: -6421460367623268983
+    second: Interceptor_74
+  - first:
+      213: -2109411920226239225
+    second: Interceptor_75
+  - first:
+      213: -2686629877866271244
+    second: Interceptor_76
+  - first:
+      213: 7928657387588847900
+    second: Interceptor_77
+  - first:
+      213: 178657001114137093
+    second: Interceptor_78
+  - first:
+      213: -4798590810861895764
+    second: Interceptor_79
+  - first:
+      213: 9030213840757405207
+    second: Interceptor_80
+  - first:
+      213: 7311430312009819253
+    second: Interceptor_81
+  - first:
+      213: -2829294381708245423
+    second: Interceptor_82
+  - first:
+      213: -4716814708791735560
+    second: Interceptor_83
+  - first:
+      213: -4526647204007832993
+    second: Interceptor_84
+  - first:
+      213: -5902763858208068369
+    second: Interceptor_85
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Interceptor_10
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 114
+        width: 265
+        height: 224
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f46f67c69b9d69e40800000000000000
+      internalID: 5662952971876890191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_11
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 116
+        width: 275
+        height: 244
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 527a6f08fe19bfca0800000000000000
+      internalID: -5982027222184712411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_00
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 935
+        width: 268
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08a04fa2b6c6d104f87044df62e0aada
+      internalID: 1352366150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_01
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 937
+        width: 269
+        height: 146
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3f4f390ea636c54da2a0835e551e823
+      internalID: -1210682598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_02
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 939
+        width: 272
+        height: 154
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d156e49fea5814b428fbe084b399bc3f
+      internalID: 1698555630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_03
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 936
+        width: 270
+        height: 146
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 448fe5f0bc50e544689928cadacaf50b
+      internalID: 913782044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_04
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 542
+        width: 270
+        height: 139
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35907eb699059384087200040d717cf1
+      internalID: 133372174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_05
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 543
+        width: 298
+        height: 138
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db245661c844d5a4fb25780bf1dbbb98
+      internalID: 1296567497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_06
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 544
+        width: 307
+        height: 140
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22a9f2094873a7b4998df076cec399ce
+      internalID: -436775457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_07
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 542
+        width: 271
+        height: 139
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88bba54d686abea4a9de31b89a60cf29
+      internalID: -1466037195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_08
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 146
+        width: 268
+        height: 136
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e825bcab9d30af42993cd5c6c6f00c0
+      internalID: -229489460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Interceptor_09
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 146
+        width: 265
+        height: 135
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b0bda0bac52c15488f33a552a67d161
+      internalID: 1937912330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ea11a3080d2f1e24fb2c3d840e8ea690
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Interceptor_00: 1352366150
+      Interceptor_01: -1210682598
+      Interceptor_02: 1698555630
+      Interceptor_03: 913782044
+      Interceptor_04: 133372174
+      Interceptor_05: 1296567497
+      Interceptor_06: -436775457
+      Interceptor_07: -1466037195
+      Interceptor_08: -229489460
+      Interceptor_09: 1937912330
+      Interceptor_10: 5662952971876890191
+      Interceptor_11: -5982027222184712411
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

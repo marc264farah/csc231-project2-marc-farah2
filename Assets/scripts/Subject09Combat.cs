@@ -13,7 +13,7 @@ namespace NeonVeil
 
         [Header("Blade")]
         [SerializeField, Min(1)] private int bladeDamage = 1;
-        [SerializeField, Min(0.1f)] private float bladeReach = 2.4f;
+        [SerializeField, Min(0.1f)] private float bladeReach = 3.4f;
         [SerializeField, Min(0.1f)] private float bladeDelay = 0.42f;
 
         [Header("Phase Strike")]
@@ -106,6 +106,7 @@ namespace NeonVeil
         public void ResetCombat()
         {
             GetComponent<EnergyParry>()?.ResetGuard();
+            GetComponent<ResonanceBreak>()?.ResetCharge();
             if (bladeSwing != null)
             {
                 StopCoroutine(bladeSwing);

@@ -7,6 +7,7 @@ namespace NeonVeil
         [SerializeField] private ChapterGame game;
         [SerializeField] private Subject09Controller player;
         [SerializeField] private CorePowerRouter router;
+        [SerializeField] private ResonanceSeal[] resonanceSeals = new ResonanceSeal[0];
         [SerializeField] private Transform coreConsole;
         [SerializeField] private Collider2D entryBarrier;
         [SerializeField] private SpriteRenderer entryBeam;
@@ -23,11 +24,13 @@ namespace NeonVeil
         {
             get { int count = 0; foreach (var guard in exitGuards) if (guard.IsDefeated) count++; return count; }
         }
-        public bool CanExtract => router.AllRouted && IsSealed && DefeatedGuards == exitGuards.Length;
-        public string StatusLine => !IsSealed ? $"POWER ROUTED {router.RoutedCount}/{router.RelayCount}" :
+        public int BrokenSeals { get { int count = 0; foreach (var seal in resonanceSeals) if (seal.IsBroken) count++; return count; } }
+        public bool CanSeal => resonanceSeals.Length > 0 ? BrokenSeals == resonanceSeals.Length : router != null && router.AllRouted;
+        public bool CanExtract => CanSeal && IsSealed && DefeatedGuards == exitGuards.Length;
+        public string StatusLine => !IsSealed ? $"ALIEN LOCKS {BrokenSeals}/{resonanceSeals.Length}" :
             $"EVAC {Mathf.CeilToInt(remaining) / 60}:{Mathf.CeilToInt(remaining) % 60:00}  |  GUARDS {DefeatedGuards}/{exitGuards.Length}";
-        public string ExtractionHint => !router.AllRouted ? "EXIT LOCKED\nRoute all three power relays." : !IsSealed ?
-            "EXIT LOCKED\nSeal the outbreak core at its console first." : "EXIT SHIELDED\nDefeat the exit guards. Reflect the shielded turret's pulse to disable it.";
+        public string ExtractionHint => !CanSeal ? "EXIT LOCKED\nShatter all three alien locks with a charged Resonance Break." : !IsSealed ?
+            "EXIT LOCKED\nSeal the outbreak core at its console first." : "EXIT SHIELDED\nDefeat the exit guards. Parry the shielded Spore Weaver's glob to rupture it.";
 
         private void Update()
         {
@@ -53,13 +56,13 @@ namespace NeonVeil
         public bool TrySeal()
         {
             if (!game.CanPlay || IsSealed || !IsNearConsole) return false;
-            if (!router.AllRouted) { game.ShowObjectiveHint("CORE OFFLINE\nRoute all three relays before sealing the core."); return false; }
+            if (!CanSeal) { game.ShowObjectiveHint("CORE ENTANGLED\nShatter all three alien locks before sealing the core."); return false; }
             IsSealed = true;
             remaining = escapeTime;
             if (sealingBurst != null) sealingBurst.Play();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Phase);
-            game.SetSection(5, "05  LAST SIGNAL", "Reach the evacuation gate. Defeat its guards and parry the shielded pulse turret.");
-            game.ShowObjectiveHint("CORE SEALED - EVACUATE\nJump the broken route. Phase across the marked gap. Parry the shielded exit turret.");
+            game.SetSection(5, "05  LAST SIGNAL", "Reach the evacuation gate. Defeat its guards and parry the shielded Spore Weaver.");
+            game.ShowObjectiveHint("CORE SEALED - EVACUATE\nJump the broken route. Phase across the marked gap. Parry the shielded Spore Weaver.");
             return true;
         }
 

@@ -21,10 +21,10 @@ MonoBehaviour:
   - id: skyline-transit
     title: Skyline Transit
     scenePath: Assets/Scenes/NeonVeilChapter2_Playable.unity
-    mechanic: 'Moving platforms and Energy Parry: reflect pulses to expose the Railwarden core.'
+    mechanic: Energy Parry, moving transit platforms, Rail Guards and Interceptors.
     arrivalPreview: 0
   - id: outbreak-core
     title: The Outbreak Core
     scenePath: Assets/Scenes/NeonVeilChapter3.unity
-    mechanic: Power-routing switches, then a finale combining all mechanics.
+    mechanic: 'Resonance Break: shatter alien locks and expose Brute armor, then escape the sealed core.'
     arrivalPreview: 0

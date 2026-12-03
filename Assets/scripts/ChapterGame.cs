@@ -175,6 +175,8 @@ namespace NeonVeil
             foreach (ChapterEnemy enemy in enemies)
                 if (enemy != null && !enemy.IsDefeated)
                     enemy.ResetEncounter();
+            foreach (CampaignEnemy enemy in FindObjectsByType<CampaignEnemy>()) enemy.ResetEncounter();
+            foreach (ChapterHazard hazard in FindObjectsByType<ChapterHazard>()) hazard.ResetCycle();
             foreach (SecurityLaser laser in lasers)
                 laser.ResetCycle();
 
