@@ -164,11 +164,11 @@ namespace NeonVeil
 
         private void Patrol(Vector2 toPlayer)
         {
-            float attackRange = kind == EnemyKind.Sentinel ? 2.4f : 2f;
+            float attackRange = kind == EnemyKind.Sentinel ? 3.6f : 2f;
             if (CanSeePlayer(toPlayer, attackRange))
             {
                 Face(toPlayer.x >= 0f ? 1 : -1);
-                SetState(EnemyState.Windup, kind == EnemyKind.Sentinel ? 0.85f : 0.32f);
+                SetState(EnemyState.Windup, kind == EnemyKind.Sentinel ? 0.7f : 0.28f);
                 return;
             }
 
@@ -196,7 +196,7 @@ namespace NeonVeil
         {
             if (Time.time >= stateUntil)
             {
-                SetState(EnemyState.Recover, kind == EnemyKind.Sentinel ? 0.65f : 0.45f);
+                SetState(EnemyState.Recover, kind == EnemyKind.Sentinel ? 0.55f : 0.38f);
                 return;
             }
 
@@ -206,7 +206,7 @@ namespace NeonVeil
                 if (toPlayer.x * facing > 1.25f) Move(7.5f);
                 else body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
             }
-            float reach = kind == EnemyKind.Sentinel ? 3.1f : 1.4f;
+            float reach = kind == EnemyKind.Sentinel ? 4.2f : 1.4f;
             if (!struck && Time.time - stateStartedAt >= 0.09f &&
                 toPlayer.x * facing > 0.25f && CanSeePlayer(toPlayer, reach))
             {

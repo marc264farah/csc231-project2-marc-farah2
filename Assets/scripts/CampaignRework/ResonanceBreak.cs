@@ -20,6 +20,9 @@ namespace NeonVeil
         private readonly Collider2D[] targets = new Collider2D[24];
         public float Charge => Mathf.Clamp01(charged / chargeTime);
         public float Remaining => Mathf.Max(0, readyAt - Time.time);
+        public bool IsCharging => charged > 0;
+        // The charge and release protect the hero briefly; holding E forever is not an invincibility exploit.
+        public bool IsShielded => !player.IsDead && ((charged > 0 && charged <= chargeTime + .2f) || Time.time < burstUntil);
         private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions.FindAction("Player/Interact", true); }
         private void OnEnable() { action?.Enable(); }
         private void OnDisable() { action?.Disable(); }

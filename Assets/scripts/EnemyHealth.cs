@@ -32,10 +32,10 @@ namespace NeonVeil
             if (healthFill != null) fullHealthScale = healthFill.localScale;
         }
 
-        public void TakeDamage(int damage)
+        public void TakeDamage(int damage, bool bladeStrike = false)
         {
             if (IsDefeated || damage <= 0) return;
-            if ((boss != null && !boss.CanBeDamaged) || (turret != null && turret.BlocksNormalDamage) || (campaignEnemy != null && campaignEnemy.BlocksNormalDamage)) return;
+            if ((boss != null && !boss.TryAcceptHit()) || (turret != null && turret.BlocksNormalDamage) || (campaignEnemy != null && !campaignEnemy.AcceptsDamage(bladeStrike))) return;
             currentHealth = Mathf.Max(0, currentHealth - damage);
             if (healthFill != null)
             {

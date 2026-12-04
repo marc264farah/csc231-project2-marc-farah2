@@ -33,7 +33,13 @@ namespace NeonVeil
             }
             foreach (var card in menuCards)
                 card.localScale = Vector3.one * Mathf.Min(1f, (width - 24f) / card.rect.width, (height - 24f) / card.rect.height);
-            if (tutorial != null) tutorial.localScale = Vector3.one * Mathf.Min(1f, (width - 24f) / tutorial.rect.width);
+            if (tutorial != null)
+            {
+                tutorial.anchorMin = tutorial.anchorMax = new Vector2(.5f, 1);
+                tutorial.pivot = new Vector2(.5f, 1);
+                tutorial.anchoredPosition = new Vector2(0, -190f * scale);
+                tutorial.localScale = Vector3.one * Mathf.Min(scale, (width - 24f) / tutorial.rect.width);
+            }
         }
     }
 }

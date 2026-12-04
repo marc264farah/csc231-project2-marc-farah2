@@ -16,6 +16,9 @@ namespace NeonVeil
         [SerializeField] private TransitProjectile projectile;
         [SerializeField] private Sprite[] shotFrames;
         [SerializeField] private bool reflectionOnly;
+        [SerializeField] private bool requiresBladeFinisher;
+        [SerializeField] private SpriteRenderer meleeArc;
+        [SerializeField] private Sprite[] meleeFrames;
         [SerializeField] private float patrolRange = 2f;
         [SerializeField] private float speed = 1.8f;
         private Rigidbody2D body;
@@ -33,6 +36,8 @@ namespace NeonVeil
         public int Facing => facing;
         public Vector2 ReflectionTarget => (Vector2)transform.position + Vector2.up * (kind == EnemyKind.Interceptor ? .45f : .9f);
         public bool IsWindingUp => state == State.Windup;
+        public bool RequiresBladeFinisher => requiresBladeFinisher;
+        public float MeleeReach => kind == EnemyKind.RailGuard ? 3f : 2.8f;
         public bool BlocksNormalDamage => !reflectedDamage && (reflectionOnly || (kind == EnemyKind.CarapaceBrute && Time.time >= exposedUntil));
         private bool Flies => kind == EnemyKind.Interceptor || kind == EnemyKind.SporeWeaver;
 
@@ -51,6 +56,18 @@ namespace NeonVeil
             else if (Flies || Mathf.Abs(body.linearVelocity.x) > .05f) frame = (int)(Time.time * 7f) % 4;
             visual.sprite = frames[frame];
             visual.flipX = facing < 0;
+            if (meleeArc != null)
+            {
+                meleeArc.enabled = !health.IsDefeated && state == State.Strike && game.CanPlay;
+                if (meleeArc.enabled && meleeFrames.Length > 0)
+                {
+                    float progress = Mathf.Clamp01((Time.time - stateStarted) / .22f);
+                    meleeArc.sprite = meleeFrames[Mathf.Min((int)(progress * meleeFrames.Length), meleeFrames.Length - 1)];
+                    meleeArc.transform.position = transform.position + new Vector3(facing * .6f, 1.05f, 0);
+                    meleeArc.transform.rotation = Quaternion.Euler(0, 0, facing * Mathf.Lerp(22, -14, progress));
+                    meleeArc.transform.localScale = new Vector3(facing * (MeleeReach - .6f) / meleeArc.sprite.bounds.max.x, .95f / meleeArc.sprite.bounds.size.y, 1);
+                }
+            }
             if (energyIndicator != null)
             {
                 energyIndicator.enabled = !health.IsDefeated && (reflectionOnly || Time.time < exposedUntil);
@@ -67,13 +84,17 @@ namespace NeonVeil
             if (state == State.Patrol)
             {
                 bool nearby = Mathf.Abs(difference.x) < (Flies ? 10f : 6f) && Mathf.Abs(difference.y) < 3.2f;
-                if (nearby) facing = difference.x >= 0 ? 1 : -1;
-                if (nearby && (Flies || Mathf.Abs(difference.x) < 2.1f))
-                { ChangeState(State.Windup, Flies ? 1f : kind == EnemyKind.CarapaceBrute ? .9f : .65f); return; }
-                float next = body.position.x + facing * speed * Time.fixedDeltaTime;
-                if (next > home.x + patrolRange || next < home.x - patrolRange) facing *= -1;
-                bool supported = Flies || Physics2D.Raycast(body.position + new Vector2(facing * .9f, .4f), Vector2.down, 1.2f, 1);
-                if (!supported) facing *= -1;
+                if (nearby && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
+                float attackRange = kind == EnemyKind.RailGuard ? 2.65f : 2.45f;
+                if (nearby && (Flies || Mathf.Abs(difference.x) < attackRange))
+                { ChangeState(State.Windup, Flies ? .65f : kind == EnemyKind.CarapaceBrute ? .6f : .4f); return; }
+                // Chasing must not be reversed by the much smaller idle patrol boundary.
+                if (!nearby)
+                {
+                    float next = body.position.x + facing * speed * Time.fixedDeltaTime;
+                    if (next > home.x + patrolRange || next < home.x - patrolRange || !HasGroundAhead(facing)) facing *= -1;
+                }
+                if (!Flies && !HasGroundAhead(facing)) return;
                 Vector2 target = body.position + Vector2.right * facing * speed * Time.fixedDeltaTime;
                 if (Flies) target.y = home.y + Mathf.Sin(Time.time * 2.4f + home.x) * .12f;
                 body.MovePosition(target);
@@ -83,13 +104,13 @@ namespace NeonVeil
                 if (state == State.Windup)
                 {
                     // Lock artwork, muzzle and hit direction together at the strike.
-                    facing = difference.x >= 0 ? 1 : -1;
-                    struck = false; ChangeState(State.Strike, .24f);
+                    if (Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
+                    struck = false; ChangeState(State.Strike, .22f);
                 }
-                else if (state == State.Strike) ChangeState(State.Recover, Flies ? 1.5f : .8f);
+                else if (state == State.Strike) ChangeState(State.Recover, Flies ? .95f : .55f);
                 else ChangeState(State.Patrol, 0);
             }
-            if (state != State.Strike || struck) return;
+            if (state != State.Strike || struck || Time.time - stateStarted < .06f) return;
             struck = true;
             if (Flies)
             {
@@ -98,24 +119,30 @@ namespace NeonVeil
                 if (aim.x * facing < .25f) aim.x = facing * .25f;
                 var shot = Instantiate(projectile, muzzle, Quaternion.identity);
                 shot.SetAppearance(shotFrames, kind == EnemyKind.SporeWeaver ? .7f : 1f, kind == EnemyKind.SporeWeaver ? .7f : .32f, kind == EnemyKind.SporeWeaver ? new Color(.65f, 1f, .3f) : new Color(1f, .7f, .25f));
-                shot.LaunchFromEnemy(game, aim, kind == EnemyKind.SporeWeaver ? 4.8f : 6f, this);
+                shot.LaunchFromEnemy(game, aim, kind == EnemyKind.SporeWeaver ? 5.8f : 7.5f, this);
                 NeonAudio.Instance?.Play(NeonAudio.Cue.Shot);
             }
-            else if (difference.x * facing >= -.1f && Mathf.Abs(difference.x) < 2.5f && Mathf.Abs(difference.y) < 2.2f)
+            else if (MeleeBounds().Intersects(player.GetComponent<Collider2D>().bounds) && difference.x * facing > .1f && !Physics2D.Linecast(body.position + Vector2.up, player.transform.position, 1))
             {
                 player.TakeDamage(1, body.position + Vector2.right * facing);
                 player.GetComponent<Subject09Presentation>()?.PlayImpact(player.transform.position);
             }
         }
 
+        private bool HasGroundAhead(int direction) => Flies || Physics2D.Raycast(body.position + new Vector2(direction * .7f, .15f), Vector2.down, .65f, 1);
+        public Bounds MeleeBounds() => new Bounds(transform.position + new Vector3(facing * MeleeReach * .5f, .95f, 0), new Vector3(MeleeReach, 1.8f, 1));
+        public bool AcceptsDamage(bool bladeStrike) => !BlocksNormalDamage && (!requiresBladeFinisher || health.CurrentHealth > 1 || bladeStrike);
+
         private void ChangeState(State next, float duration) { state = next; stateStarted = Time.time; until = Time.time + duration; }
         public void ReceiveReflection() { reflectedDamage = true; exposedUntil = Time.time + 3; health.TakeDamage(3); reflectedDamage = false; }
         public void ReceiveResonance()
         {
             if (reflectionOnly || health.IsDefeated) return;
-            exposedUntil = Time.time + 3f; health.TakeDamage(2);
+            exposedUntil = Time.time + 3f;
+            int damage = requiresBladeFinisher ? Mathf.Min(2, health.CurrentHealth - 1) : 2;
+            if (damage > 0) health.TakeDamage(damage);
         }
-        public void OnHit() { hurtUntil = Time.time + .18f; if (!health.IsDefeated) ChangeState(State.Recover, .65f); }
+        public void OnHit() { hurtUntil = Time.time + .16f; if (!health.IsDefeated) ChangeState(State.Recover, .45f); }
         public void OnDefeated() { body.linearVelocity = Vector2.zero; }
         public void ResetEncounter()
         {

@@ -14,7 +14,7 @@ namespace NeonVeil
         [Header("Blade")]
         [SerializeField, Min(1)] private int bladeDamage = 1;
         [SerializeField, Min(0.1f)] private float bladeReach = 3.4f;
-        [SerializeField, Min(0.1f)] private float bladeDelay = 0.42f;
+        [SerializeField, Min(0.1f)] private float bladeDelay = 0.36f;
 
         [Header("Phase Strike")]
         [SerializeField, Min(1)] private int phaseDamage = 2;
@@ -42,7 +42,7 @@ namespace NeonVeil
 
         public void TryAttack()
         {
-            if (GetComponent<EnergyParry>()?.IsBusy == true || player.IsDead || player.IsPhasing || Time.time < nextBlade) return;
+            if (GetComponent<ResonanceBreak>()?.IsCharging == true || GetComponent<EnergyParry>()?.IsBusy == true || player.IsDead || player.IsPhasing || Time.time < nextBlade) return;
             nextBlade = Time.time + bladeDelay;
             damagedEnemies.Clear();
             presentation?.PlayAttack();
@@ -54,13 +54,13 @@ namespace NeonVeil
         {
             yield return new WaitForSeconds(0.14f);
             if (!player.IsDead && !player.IsPhasing)
-                DamageEnemies(bladeReach, 1.5f, bladeDamage);
+                DamageEnemies(bladeReach, 1.5f, bladeDamage, true);
             bladeSwing = null;
         }
 
         public void TryPhase()
         {
-            if (GetComponent<EnergyParry>()?.IsBusy == true || Time.time < nextPhase || !player.BeginPhase(phaseSpeed, phaseDuration)) return;
+            if (GetComponent<ResonanceBreak>()?.IsCharging == true || GetComponent<EnergyParry>()?.IsBusy == true || Time.time < nextPhase || !player.BeginPhase(phaseSpeed, phaseDuration)) return;
             nextPhase = Time.time + phaseCooldown;
             damagedEnemies.Clear();
             presentation?.PlayPhase();
@@ -72,7 +72,7 @@ namespace NeonVeil
             DamageEnemies(travel + 0.55f, 1.45f, phaseDamage);
         }
 
-        private void DamageEnemies(float reach, float height, int damage)
+        private void DamageEnemies(float reach, float height, int damage, bool bladeStrike = false)
         {
             Vector2 origin = body.position;
             Vector2 center = origin + Vector2.right * (reach * 0.5f * player.Facing);
@@ -89,7 +89,7 @@ namespace NeonVeil
                 Vector2 target = enemies[i].bounds.center;
                 if (IsBlocked(origin, target)) continue;
                 damagedEnemies.Add(enemy);
-                enemy.TakeDamage(damage);
+                enemy.TakeDamage(damage, bladeStrike);
                 presentation?.PlayImpact(target);
             }
         }

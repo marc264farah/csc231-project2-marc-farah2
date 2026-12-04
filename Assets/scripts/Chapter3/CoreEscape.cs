@@ -14,6 +14,8 @@ namespace NeonVeil
         [SerializeField] private Collider2D exitBarrier;
         [SerializeField] private SpriteRenderer exitBeam;
         [SerializeField] private EnemyHealth[] exitGuards;
+        [SerializeField] private ResonanceSeal finalSeal;
+        [SerializeField] private TextMesh consoleLabel;
         [SerializeField] private float escapeTime = 85f;
         [SerializeField] private ParticleSystem sealingBurst;
         private float remaining;
@@ -26,14 +28,15 @@ namespace NeonVeil
         }
         public int BrokenSeals { get { int count = 0; foreach (var seal in resonanceSeals) if (seal.IsBroken) count++; return count; } }
         public bool CanSeal => resonanceSeals.Length > 0 ? BrokenSeals == resonanceSeals.Length : router != null && router.AllRouted;
-        public bool CanExtract => CanSeal && IsSealed && DefeatedGuards == exitGuards.Length;
+        public bool CanExtract => CanSeal && IsSealed && DefeatedGuards == exitGuards.Length && (finalSeal == null || finalSeal.IsBroken);
         public string StatusLine => !IsSealed ? $"ALIEN LOCKS {BrokenSeals}/{resonanceSeals.Length}" :
             $"EVAC {Mathf.CeilToInt(remaining) / 60}:{Mathf.CeilToInt(remaining) % 60:00}  |  GUARDS {DefeatedGuards}/{exitGuards.Length}";
         public string ExtractionHint => !CanSeal ? "EXIT LOCKED\nShatter all three alien locks with a charged Resonance Break." : !IsSealed ?
-            "EXIT LOCKED\nSeal the outbreak core at its console first." : "EXIT SHIELDED\nDefeat the exit guards. Parry the shielded Spore Weaver's glob to rupture it.";
+            "EXIT LOCKED\nSeal the outbreak core at its console first." : DefeatedGuards < exitGuards.Length ? "EXIT SHIELDED\nBreak Brute armor, finish it with your sword, and parry the shielded Weaver." : "EXIT ENTANGLED\nRelease Resonance Break beside the final alien lock.";
 
         private void Update()
         {
+            if (consoleLabel != null) consoleLabel.text = IsSealed ? "CORE SEALED" : "[E] SEAL CORE";
             if (game.State == ChapterGame.GameState.Dying || game.State == ChapterGame.GameState.GameOver)
             {
                 if (IsSealed) ResetEscape();
@@ -61,8 +64,8 @@ namespace NeonVeil
             remaining = escapeTime;
             if (sealingBurst != null) sealingBurst.Play();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Phase);
-            game.SetSection(5, "05  LAST SIGNAL", "Reach the evacuation gate. Defeat its guards and parry the shielded Spore Weaver.");
-            game.ShowObjectiveHint("CORE SEALED - EVACUATE\nJump the broken route. Phase across the marked gap. Parry the shielded Spore Weaver.");
+            game.SetSection(5, "05  LAST SIGNAL", "Break armor, slash exposed Brutes, parry the Weaver, then shatter the exit lock.");
+            game.ShowObjectiveHint("CORE SEALED - EVACUATE\nBreak armor, slash the exposed Brutes, and reflect the shielded Weaver's glob.");
             return true;
         }
 

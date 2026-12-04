@@ -64,6 +64,12 @@ namespace NeonVeil
         private void Update()
         {
             if (!hudPanel.activeSelf) return;
+            if (tutorialLabel != null)
+            {
+                float scale = Mathf.Min(1f, GetComponent<RectTransform>().rect.width / 1280f);
+                bool bossVisible = boss != null && boss.IsActive && !boss.IsDefeated;
+                ((RectTransform)tutorialLabel.transform.parent).anchoredPosition = new Vector2(0, -(bossVisible ? 240f : 190f) * scale);
+            }
             if (priorityAlert && hideCheckpointAt > Time.time) hideCheckpointAt += Time.deltaTime;
             checkpointLabel.gameObject.SetActive(!priorityAlert && Time.time < hideCheckpointAt);
             if (parry != null && parryLabel != null)

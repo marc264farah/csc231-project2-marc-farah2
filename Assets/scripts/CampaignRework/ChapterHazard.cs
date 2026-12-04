@@ -9,6 +9,7 @@ namespace NeonVeil
         [SerializeField] private Subject09Controller player;
         [SerializeField] private SpriteRenderer visual;
         [SerializeField] private SpriteRenderer cloud;
+        [SerializeField] private ParticleSystem spores;
         [SerializeField] private Sprite[] frames;
         [SerializeField] private float phaseOffset;
         private float clock;
@@ -21,15 +22,15 @@ namespace NeonVeil
         {
             if (!game.CanPlay) return;
             clock += Time.deltaTime;
-            float cycle = Mathf.Repeat(clock, 4.8f);
+            float cycle = Mathf.Repeat(clock, kind == HazardKind.CeilingTendril ? 3.2f : 3.8f);
             IsDangerous = false;
             visual.color = Color.white;
             if (kind == HazardKind.FreightPress)
             {
-                float drop = cycle < 1.4f ? 0 : cycle < 2.3f ? 0 : cycle < 2.55f ? (cycle - 2.3f) / .25f : cycle < 3.1f ? 1 : Mathf.Clamp01(1 - (cycle - 3.1f) / .9f);
+                float drop = cycle < 1.9f ? 0 : cycle < 2.1f ? (cycle - 1.9f) / .2f : cycle < 2.55f ? 1 : Mathf.Clamp01(1 - (cycle - 2.55f) / .7f);
                 visual.transform.localPosition = home + Vector3.down * 2.6f * drop;
-                if (cycle >= 1.4f && cycle < 2.3f) visual.color = new Color(1f, .7f, .3f);
-                IsDangerous = cycle >= 2.3f && cycle < 3.1f;
+                if (cycle >= 1.2f && cycle < 1.9f) visual.color = new Color(1f, .7f, .3f);
+                IsDangerous = cycle >= 1.9f && cycle < 2.55f;
             }
             else if (kind == HazardKind.RailSaw)
             {
@@ -40,25 +41,30 @@ namespace NeonVeil
             }
             else if (kind == HazardKind.SporeVent)
             {
-                bool warning = cycle >= 1.5f && cycle < 2.5f;
-                IsDangerous = cycle >= 2.5f && cycle < 3.8f;
+                bool warning = cycle >= 1f && cycle < 1.65f;
+                IsDangerous = cycle >= 1.65f && cycle < 2.85f;
                 visual.sprite = frames[IsDangerous ? 2 + (int)(clock * 9) % 2 : warning ? 1 : 0];
                 if (warning) visual.color = new Color(1f, .85f, .45f);
                 if (cloud != null) { cloud.enabled = IsDangerous; cloud.color = new Color(.65f, 1f, .5f, .65f + Mathf.Sin(clock * 13) * .15f); }
+                if (spores != null)
+                {
+                    if (IsDangerous && !spores.isPlaying) spores.Play();
+                    else if (!IsDangerous && spores.isPlaying) spores.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                }
             }
             else
             {
-                bool warning = cycle >= 1.4f && cycle < 2.4f;
-                IsDangerous = cycle >= 2.4f && cycle < 3.2f;
-                visual.sprite = frames[IsDangerous ? 2 : warning ? 1 : cycle < 3.8f && cycle >= 3.2f ? 3 : 0];
+                bool warning = cycle >= .8f && cycle < 1.35f;
+                IsDangerous = cycle >= 1.35f && cycle < 1.75f;
+                visual.sprite = frames[IsDangerous ? 2 : warning ? 1 : cycle < 2.1f && cycle >= 1.75f ? 3 : 0];
                 float length = IsDangerous ? 3.5f : warning ? 1.4f : 1f;
                 visual.transform.localScale = new Vector3(scale.x, length / visual.sprite.bounds.size.y, 1);
                 if (warning) visual.color = new Color(1f, .7f, .55f);
             }
             if (!IsDangerous || player.IsDead) return;
-            var bounds = kind == HazardKind.SporeVent && cloud != null ? cloud.bounds : visual.bounds;
+            var bounds = kind == HazardKind.SporeVent ? new Bounds(transform.position + Vector3.up * .8f, new Vector3(2, 1.6f, 1)) : visual.bounds;
             if (bounds.Intersects(player.GetComponent<Collider2D>().bounds)) player.TakeDamage(1, visual.transform.position);
         }
-        public void ResetCycle() { clock = phaseOffset; IsDangerous = false; if (cloud != null) cloud.enabled = false; }
+        public void ResetCycle() { clock = phaseOffset; IsDangerous = false; if (cloud != null) cloud.enabled = false; if (spores != null) spores.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
     }
 }

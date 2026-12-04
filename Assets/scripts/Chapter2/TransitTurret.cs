@@ -9,11 +9,13 @@ namespace NeonVeil
         [SerializeField] private Subject09Controller player;
         [SerializeField] private TransitProjectile projectilePrefab;
         [SerializeField] private SpriteRenderer visual;
+        [SerializeField] private Transform aimPivot;
+        [SerializeField] private SpriteRenderer gunVisual;
         [SerializeField] private bool training;
         [SerializeField] private bool reflectionOnly;
         [SerializeField] private float detectionRange = 13f;
-        [SerializeField] private float chargeTime = 1.2f;
-        [SerializeField] private float interval = 2.6f;
+        [SerializeField] private float chargeTime = .8f;
+        [SerializeField] private float interval = 1.35f;
         private EnemyHealth health;
         private bool charging;
         private bool reflectedDamage;
@@ -32,6 +34,14 @@ namespace NeonVeil
             facing = toPlayer.x < 0f ? -1 : 1;
             // The imported turret points left; its muzzle and sprite share facing.
             visual.flipX = facing > 0;
+            Vector2 aimPoint = player.GetComponent<Collider2D>().bounds.center;
+            if (aimPivot != null)
+            {
+                Vector2 direction = aimPoint - (Vector2)aimPivot.position;
+                float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+                aimPivot.localRotation = Quaternion.Euler(0, 0, Mathf.DeltaAngle(facing > 0 ? 0 : 180, angle));
+                gunVisual.flipX = facing > 0;
+            }
             visual.transform.localPosition = restPosition + Vector3.right * (Time.time < recoilUntil ? -facing * 0.12f : 0f);
             if (!charging && Time.time >= nextShot)
             {
@@ -39,13 +49,13 @@ namespace NeonVeil
                 nextShot = Time.time + chargeTime;
             }
             visual.color = charging ? Color.Lerp(Color.white, new Color(1f, 0.65f, 0.2f), Mathf.PingPong(Time.time * 4f, 0.7f)) : Color.white;
+            if (gunVisual != null) gunVisual.color = visual.color;
             if (charging && Time.time >= nextShot)
             {
-                Vector2 muzzle = (Vector2)transform.position + new Vector2(facing * 1.12f, 0.9f);
+                Vector2 muzzle = aimPivot != null ? (Vector2)aimPivot.TransformPoint(new Vector3(facing * 1.12f, 0, 0)) : (Vector2)transform.position + new Vector2(facing * 1.12f, .9f);
                 var shot = Instantiate(projectilePrefab, muzzle, Quaternion.identity);
-                Vector2 aim = (Vector2)player.transform.position - muzzle;
-                if (aim.x * facing < 0.25f) aim.x = facing * 0.25f;
-                shot.Launch(game, aim, training ? 4f : 6.5f, training ? 0 : 1, this, null);
+                Vector2 aim = aimPoint - muzzle;
+                shot.Launch(game, aim, training ? 5f : 8f, training ? 0 : 1, this, null);
                 recoilUntil = Time.time + 0.15f;
                 NeonAudio.Instance?.Play(NeonAudio.Cue.Shot);
                 charging = false;
@@ -61,6 +71,6 @@ namespace NeonVeil
             player.GetComponent<Subject09Presentation>()?.PlayImpact(transform.position + Vector3.up * 0.6f);
         }
         public void ResetEncounter() { charging = false; nextShot = Time.time + 1.5f; }
-        public void OnDefeated() { visual.color = new Color(0.3f, 0.4f, 0.45f); }
+        public void OnDefeated() { visual.color = new Color(.3f, .4f, .45f); if (gunVisual != null) gunVisual.color = visual.color; }
     }
 }

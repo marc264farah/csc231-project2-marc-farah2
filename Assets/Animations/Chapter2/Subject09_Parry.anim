@@ -45,7 +45,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: {x: 0, y: 0.34, z: 0}
+        value: {x: 0, y: 0.18, z: 0}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -54,7 +54,7 @@ AnimationClip:
         outWeight: {x: 0, y: 0, z: 0}
       - serializedVersion: 3
         time: 0.24
-        value: {x: 0, y: 0.34, z: 0}
+        value: {x: 0, y: 0.18, z: 0}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -96,9 +96,9 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -638198513601243451, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+      value: {fileID: 297873762, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
     - time: 0.24
-      value: {fileID: -638198513601243451, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+      value: {fileID: 297873762, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
     attribute: m_Sprite
     path: Pose/Subject 09 animated art
     classID: 212
@@ -152,8 +152,8 @@ AnimationClip:
       isSerializeReferenceCurve: 0
       metaData: 0
     pptrCurveMapping:
-    - {fileID: -638198513601243451, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
-    - {fileID: -638198513601243451, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+    - {fileID: 297873762, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+    - {fileID: 297873762, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
@@ -331,7 +331,7 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.34
+        value: 0.18
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -340,7 +340,7 @@ AnimationClip:
         outWeight: 0
       - serializedVersion: 3
         time: 0.24
-        value: 0.34
+        value: 0.18
         inSlope: 0
         outSlope: 0
         tangentMode: 0

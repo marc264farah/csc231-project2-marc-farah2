@@ -244,7 +244,7 @@ namespace NeonVeil
 
         public void TakeDamage(int damage, Vector2 source)
         {
-            if (!game.CanPlay || IsDead || IsPhasing || Time.time < invulnerableUntil || damage <= 0)
+            if (!game.CanPlay || IsDead || IsPhasing || GetComponent<ResonanceBreak>()?.IsShielded == true || Time.time < invulnerableUntil || damage <= 0)
                 return;
 
             CurrentHealth = Mathf.Max(0, CurrentHealth - damage);

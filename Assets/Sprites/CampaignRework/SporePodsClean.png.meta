@@ -1,0 +1,371 @@
+fileFormatVersion: 2
+guid: e28673f0c5427854393624e6b25dae69
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6191725289352545099
+    second: SporePodsClean_0
+  - first:
+      213: 2780854847545712896
+    second: SporePodsClean_1
+  - first:
+      213: 6806530228805451490
+    second: SporePodsClean_2
+  - first:
+      213: -13947995021936016
+    second: SporePodsClean_3
+  - first:
+      213: 4255386866587139331
+    second: SporePodsClean_4
+  - first:
+      213: -6894518446350261092
+    second: SporePodsClean_5
+  - first:
+      213: 290586499370506769
+    second: SporePodsClean_6
+  - first:
+      213: -5468897699644242429
+    second: SporePodsClean_7
+  - first:
+      213: 5957634116103411305
+    second: SporePodsClean_8
+  - first:
+      213: -3056389190192517058
+    second: SporePodsClean_9
+  - first:
+      213: -2973670912352338808
+    second: SporePodsClean_10
+  - first:
+      213: -512184880491199558
+    second: SporePodsClean_11
+  - first:
+      213: -3590547082747682457
+    second: SporePodsClean_12
+  - first:
+      213: 12800602072913115
+    second: SporePodsClean_13
+  - first:
+      213: -827973983166866121
+    second: SporePodsClean_14
+  - first:
+      213: 1520367402799118038
+    second: SporePodsClean_15
+  - first:
+      213: -9199324741626138154
+    second: SporePodsClean_16
+  - first:
+      213: 4860046486054149094
+    second: SporePodsClean_17
+  - first:
+      213: -1723997237725270083
+    second: SporePodsClean_18
+  - first:
+      213: 619101193583962224
+    second: SporePodsClean_19
+  - first:
+      213: 806683903621623593
+    second: SporePodsClean_20
+  - first:
+      213: 5018697437896939215
+    second: SporePodsClean_21
+  - first:
+      213: 6135462776161280343
+    second: SporePodsClean_22
+  - first:
+      213: 7866813644424997728
+    second: SporePodsClean_23
+  - first:
+      213: -1843210164447260999
+    second: SporePodsClean_24
+  - first:
+      213: 6330624056082462600
+    second: SporePodsClean_25
+  - first:
+      213: -144033629991946698
+    second: SporePodsClean_26
+  - first:
+      213: 8984204361967400873
+    second: SporePodsClean_27
+  - first:
+      213: -6984464512708450258
+    second: SporePodsClean_28
+  - first:
+      213: -8182188573050371250
+    second: SporePodsClean_29
+  - first:
+      213: -32734357975863327
+    second: SporePodsClean_30
+  - first:
+      213: -7214282114399324068
+    second: SporePodsClean_31
+  - first:
+      213: 2496796511011159721
+    second: SporePodsClean_32
+  - first:
+      213: -4263919634793137843
+    second: SporePodsClean_33
+  - first:
+      213: -4284767300068343697
+    second: SporePodsClean_34
+  - first:
+      213: -1117038656434463260
+    second: SporePodsClean_35
+  - first:
+      213: 2629971008740887153
+    second: SporePodsClean_36
+  - first:
+      213: 3304306837306713
+    second: SporePodsClean_37
+  - first:
+      213: -3277197571677513779
+    second: SporePodsClean_38
+  - first:
+      213: 5505717769472762716
+    second: SporePodsClean_39
+  - first:
+      213: 7386402209549113600
+    second: SporePodsClean_40
+  - first:
+      213: -4403498769576043098
+    second: SporePodsClean_41
+  - first:
+      213: 8258617760561493984
+    second: SporePodsClean_42
+  - first:
+      213: -1996685854194036224
+    second: SporePodsClean_43
+  - first:
+      213: 3480067052494244393
+    second: SporePodsClean_44
+  - first:
+      213: 6062439338337468241
+    second: SporePodsClean_45
+  - first:
+      213: -28766072373916906
+    second: SporePodsClean_46
+  - first:
+      213: 3700373825729769050
+    second: SporePodsClean_47
+  - first:
+      213: -4980810688167133831
+    second: SporePodsClean_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CleanSpore_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 543
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2417127}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43dc3128c4299ff44a1a1b84c6fae73b
+      internalID: -1891738352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CleanSpore_1
+      rect:
+        serializedVersion: 2
+        x: 543
+        y: 0
+        width: 543
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2417127}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0da31f78219f904bb5667d5310531cd
+      internalID: -1248064169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CleanSpore_2
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 0
+        width: 543
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2417127}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47ec88b8b3076df4c8e6b1f905c194ab
+      internalID: 333717251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CleanSpore_3
+      rect:
+        serializedVersion: 2
+        x: 1629
+        y: 0
+        width: 543
+        height: 724
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2417127}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c3223978f1fe0b4bbe07f9bcb35bb48
+      internalID: 1947136315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 530d672dec568704e9db13654c2d3eb0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CleanSpore_0: -1891738352
+      CleanSpore_1: -1248064169
+      CleanSpore_2: 333717251
+      CleanSpore_3: 1947136315
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
