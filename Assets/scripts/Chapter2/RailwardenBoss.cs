@@ -37,7 +37,7 @@ namespace NeonVeil
         public int CurrentHealth => health.CurrentHealth;
         public Vector2 CorePosition => (Vector2)transform.position + new Vector2(coreOffset.x * -facing, coreOffset.y);
         public string Status => state == BossState.Exposed ? $"CORE EXPOSED - {followUpHits} STRIKES LEFT" :
-            state == BossState.SweepWarning ? (Time.time - stateStarted < .96f ? "GREEN - GET READY" : "YELLOW - JUMP NOW") :
+            state == BossState.SweepWarning ? (Time.time - stateStarted < .75f ? "BLUE 1/2 - GET READY" : Time.time - stateStarted < 1.3f ? "BLUE 2/2 - GET READY" : "JUMP NOW - RED NEXT") :
             state == BossState.Sweeping ? "RAIL SWEEP - STAY ABOVE THE BEAM" : "PARRY THE AMBER PULSE";
 
         private void Awake() { health = GetComponent<EnemyHealth>(); }
@@ -67,9 +67,8 @@ namespace NeonVeil
             if (state == BossState.SweepWarning)
             {
                 float elapsed = Time.time - stateStarted;
-                bool green = elapsed < .96f;
-                sweepBeam.enabled = !green || elapsed < .36f || (elapsed >= .48f && elapsed < .84f);
-                sweepBeam.color = green ? new Color(.1f, 1f, .25f, .95f) : new Color(1f, .9f, .05f, .95f);
+                sweepBeam.enabled = elapsed < .55f || (elapsed >= .75f && elapsed < 1.3f);
+                sweepBeam.color = new Color(.15f, .55f, 1f, .95f);
             }
             if (state == BossState.Sweeping && sweepBeam.bounds.Intersects(player.GetComponent<Collider2D>().bounds))
                 player.TakeDamage(1, sweepBeam.transform.position);
@@ -87,11 +86,11 @@ namespace NeonVeil
                     SetState(BossState.Recovering, .65f);
                     break;
                 case BossState.Recovering:
-                    if (sweepPending) { sweepPending = false; SetState(BossState.SweepWarning, 1.24f); }
+                    if (sweepPending) { sweepPending = false; SetState(BossState.SweepWarning, 1.65f); }
                     else SetState(BossState.Charging, 1.05f);
                     break;
                 case BossState.SweepWarning:
-                    SetState(BossState.Sweeping, .42f);
+                    SetState(BossState.Sweeping, .28f);
                     break;
                 case BossState.Sweeping:
                     SetState(BossState.Recovering, .65f);
@@ -112,7 +111,7 @@ namespace NeonVeil
                 next == BossState.Exposed ? 3 : next == BossState.Defeated ? 5 : 0;
             if (frames != null && frames.Length > frame) visual.sprite = frames[frame];
             sweepBeam.enabled = next == BossState.SweepWarning || next == BossState.Sweeping;
-            sweepBeam.color = next == BossState.Sweeping ? new Color(1f, .08f, .12f, .95f) : new Color(.1f, 1f, .25f, .95f);
+            sweepBeam.color = next == BossState.Sweeping ? new Color(1f, .08f, .12f, .95f) : new Color(.15f, .55f, 1f, .95f);
         }
 
         public void ReceiveReflection()
@@ -151,7 +150,7 @@ namespace NeonVeil
         public void ResetEncounter()
         {
             if (IsDefeated) return;
-            health.RestoreHealth();
+            // Retrying resets the attack sequence, while damage persists until the chapter is reloaded.
             followUpHits = 0; sweepPending = reflectedHit = false;
             SetBarriers(false);
             // The far gate remains closed until the boss is defeated.

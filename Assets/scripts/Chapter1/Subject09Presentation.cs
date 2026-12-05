@@ -33,6 +33,9 @@ namespace NeonVeil
         private bool dead;
         private Coroutine phaseTrail;
         private GameObject activeBlade;
+        public bool IsAttackAction => !dead && Time.time < actionEnds && actionPose == Pose.Attack;
+        public bool IsParryAction => !dead && Time.time < actionEnds && actionPose == Pose.Parry;
+        public bool IsHurtAction => !dead && Time.time < actionEnds && actionPose == Pose.Hurt;
 
         public void Setup(Animator playerAnimator, SpriteRenderer armorRenderer,
             SpriteRenderer eyeRenderer, Sprite square, Sprite arc = null)

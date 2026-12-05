@@ -21,11 +21,11 @@ namespace NeonVeil
         public float Charge => Mathf.Clamp01(charged / chargeTime);
         public float Remaining => Mathf.Max(0, readyAt - Time.time);
         public bool IsCharging => charged > 0;
-        // The charge and release protect the hero briefly; holding E forever is not an invincibility exploit.
-        public bool IsShielded => !player.IsDead && ((charged > 0 && charged <= chargeTime + .2f) || Time.time < burstUntil);
+        public bool IsShielded => isActiveAndEnabled && game.CanPlay && !player.IsDead &&
+            (charged > 0 || Time.time < burstUntil || (action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing));
         private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions.FindAction("Player/Interact", true); }
         private void OnEnable() { action?.Enable(); }
-        private void OnDisable() { action?.Disable(); }
+        private void OnDisable() { action?.Disable(); ResetCharge(); }
         private void Update()
         {
             if (!game.CanPlay || player.IsDead) { charged = 0; chargeArt.enabled = false; return; }

@@ -24,7 +24,7 @@ namespace NeonVeil.Editor
             ImportTransitAtlas(ReworkArt + "CampaignHazards.png", 4, 4, Enumerable.Range(0, 16).Select(i => "Hazard_" + i.ToString("00")).ToArray(), Enumerable.Range(0, 16).Select(i => i >= 12 ? new Vector2(.5f, 1) : i == 2 || i == 3 || i >= 8 ? new Vector2(.5f, 0) : new Vector2(.5f, .5f)).ToArray());
             ConfigureReworkPulse();
             Sprite sidePose = PreservedSidePose();
-            ConfigureSideClip(sidePose);
+            ConfigureOverheadClip(sidePose);
             foreach (string path in new[] { ScenePath, Chapter2Path, Chapter3Path })
             {
                 var scene = EditorSceneManager.OpenScene(path);
@@ -89,7 +89,7 @@ namespace NeonVeil.Editor
             var visual = ReworkVisual(actor, "Painted enemy", frames[0], Vector2.zero, new Vector2(width, height));
             collider.size = new Vector2(drone || weaver ? 1.2f : .95f, drone ? .7f : weaver ? 1.5f : 1.9f); collider.offset = new Vector2(0, collider.size.y * .5f);
             var health = actor.GetComponent<EnemyHealth>(); if (health == null) health = actor.gameObject.AddComponent<EnemyHealth>();
-            Set(health, "bodySprite", visual, "maximumHealth", kind == CampaignEnemy.EnemyKind.CarapaceBrute ? 5 : drone ? 2 : 3);
+            Set(health, "bodySprite", visual, "maximumHealth", kind == CampaignEnemy.EnemyKind.CarapaceBrute ? 5 : drone ? 4 : 3);
             var enemy = actor.GetComponent<CampaignEnemy>(); if (enemy == null) enemy = actor.gameObject.AddComponent<CampaignEnemy>();
             Set(enemy, "game", game, "player", player, "visual", visual, "kind", (int)kind, "reflectionOnly", shield, "patrolRange", 1.6f, "speed", kind == CampaignEnemy.EnemyKind.CarapaceBrute ? 1.25f : 1.8f, "projectile", AssetDatabase.LoadAssetAtPath<TransitProjectile>(ProjectilePath));
             CampaignSceneSetup.ArrayReferences(enemy, "frames", frames);
@@ -217,12 +217,17 @@ namespace NeonVeil.Editor
             }
             return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().First(s => s.name == "Subject09_SideStrikePreserved");
         }
-        private static void ConfigureSideClip(Sprite sidePose)
+        private static void ConfigureOverheadClip(Sprite unused = null)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/Animations/Chapter1/Subject09_Attack.anim");
             var binding = AnimationUtility.GetObjectReferenceCurveBindings(clip).First(b => b.propertyName == "m_Sprite");
-            var recovery = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Characters/Subject09_SlashRebuilt.png").OfType<Sprite>().First(s => s.name == "Subject09_SlashRebuilt_3");
-            AnimationUtility.SetObjectReferenceCurve(clip, binding, new[] { new ObjectReferenceKeyframe { time = 0, value = recovery }, new ObjectReferenceKeyframe { time = .07f, value = sidePose }, new ObjectReferenceKeyframe { time = .23f, value = sidePose }, new ObjectReferenceKeyframe { time = .28f, value = recovery }, new ObjectReferenceKeyframe { time = .32f, value = recovery } });
+            var sprites = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Characters/Subject09_SlashRebuilt.png").OfType<Sprite>().Where(s => s.name.StartsWith("Subject09_SlashRebuilt_")).OrderBy(s => s.name).ToArray();
+            AnimationUtility.SetObjectReferenceCurve(clip, binding, new[] {
+                new ObjectReferenceKeyframe { time = 0, value = sprites[0] }, new ObjectReferenceKeyframe { time = .08f, value = sprites[1] },
+                new ObjectReferenceKeyframe { time = .16f, value = sprites[2] }, new ObjectReferenceKeyframe { time = .24f, value = sprites[3] },
+                new ObjectReferenceKeyframe { time = .32f, value = sprites[0] } });
+            var height = AnimationUtility.GetCurveBindings(clip).First(b => b.path == "Pose" && b.propertyName == "m_LocalPosition.y");
+            AnimationUtility.SetEditorCurve(clip, height, new AnimationCurve(new Keyframe(0, .34f), new Keyframe(.08f, .32f), new Keyframe(.16f, .16f), new Keyframe(.24f, .16f), new Keyframe(.32f, .34f)));
             EditorUtility.SetDirty(clip);
         }
         private static void ConfigureSideSword(Subject09Controller player)

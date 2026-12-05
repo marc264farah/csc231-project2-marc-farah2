@@ -1,0 +1,627 @@
+fileFormatVersion: 2
+guid: 006cf97d29917a341b87364abdfb42cc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6030850127591892507
+    second: GuardSwordConsistent_0
+  - first:
+      213: 168503938326627500
+    second: GuardSwordConsistent_1
+  - first:
+      213: 8952402151748360282
+    second: GuardSwordConsistent_2
+  - first:
+      213: 3368974381924221517
+    second: GuardSwordConsistent_3
+  - first:
+      213: 3925237852201252535
+    second: GuardSwordConsistent_4
+  - first:
+      213: 3084180547865885791
+    second: GuardSwordConsistent_5
+  - first:
+      213: -4791035615365552726
+    second: GuardSwordConsistent_6
+  - first:
+      213: -5651104859718950818
+    second: GuardSwordConsistent_7
+  - first:
+      213: -4572356072513942017
+    second: GuardSwordConsistent_8
+  - first:
+      213: 5598713925499333120
+    second: GuardSwordConsistent_9
+  - first:
+      213: 2027961222603158673
+    second: GuardSwordConsistent_10
+  - first:
+      213: -6864636016262945869
+    second: GuardSwordConsistent_11
+  - first:
+      213: 2025470839091811169
+    second: GuardSwordConsistent_12
+  - first:
+      213: -1283971836375564853
+    second: GuardSwordConsistent_13
+  - first:
+      213: -2224093870368892222
+    second: GuardSwordConsistent_14
+  - first:
+      213: 5522344814513279473
+    second: GuardSwordConsistent_15
+  - first:
+      213: -7829692956456524916
+    second: GuardSwordConsistent_16
+  - first:
+      213: 4039901400603500605
+    second: GuardSwordConsistent_17
+  - first:
+      213: 6416209482373275642
+    second: GuardSwordConsistent_18
+  - first:
+      213: 7759148127170832172
+    second: GuardSwordConsistent_19
+  - first:
+      213: 6817080882542205984
+    second: GuardSwordConsistent_20
+  - first:
+      213: -1477966774461975506
+    second: GuardSwordConsistent_21
+  - first:
+      213: 1824148094499254606
+    second: GuardSwordConsistent_22
+  - first:
+      213: 6910787205577164733
+    second: GuardSwordConsistent_23
+  - first:
+      213: 5131931910509802970
+    second: GuardSwordConsistent_24
+  - first:
+      213: 2987005972007872444
+    second: GuardSwordConsistent_25
+  - first:
+      213: 1509565239996842272
+    second: GuardSwordConsistent_26
+  - first:
+      213: -5030212992090362838
+    second: GuardSwordConsistent_27
+  - first:
+      213: -1525329441561968204
+    second: GuardSwordConsistent_28
+  - first:
+      213: -6926132839230966488
+    second: GuardSwordConsistent_29
+  - first:
+      213: -4811533317211942933
+    second: GuardSwordConsistent_30
+  - first:
+      213: -6398343373398872688
+    second: GuardSwordConsistent_31
+  - first:
+      213: -7688180239439053068
+    second: GuardSwordConsistent_32
+  - first:
+      213: -5859264860079134216
+    second: GuardSwordConsistent_33
+  - first:
+      213: 5167330180449098517
+    second: GuardSwordConsistent_34
+  - first:
+      213: 2400305706367129957
+    second: GuardSwordConsistent_35
+  - first:
+      213: 5338451684430206467
+    second: GuardSwordConsistent_36
+  - first:
+      213: -7908355772841481670
+    second: GuardSwordConsistent_37
+  - first:
+      213: 8037994465436655523
+    second: GuardSwordConsistent_38
+  - first:
+      213: 8722364810217514625
+    second: GuardSwordConsistent_39
+  - first:
+      213: 8518581130859017735
+    second: GuardSwordConsistent_40
+  - first:
+      213: -5700703275895568905
+    second: GuardSwordConsistent_41
+  - first:
+      213: -5195705055783665211
+    second: GuardSwordConsistent_42
+  - first:
+      213: 8844090455997289909
+    second: GuardSwordConsistent_43
+  - first:
+      213: 6814807127597098404
+    second: GuardSwordConsistent_44
+  - first:
+      213: -4546381996795477430
+    second: GuardSwordConsistent_45
+  - first:
+      213: -6624765931041574718
+    second: GuardSwordConsistent_46
+  - first:
+      213: 2275714255842943237
+    second: GuardSwordConsistent_47
+  - first:
+      213: 8573527969465889256
+    second: GuardSwordConsistent_48
+  - first:
+      213: -328111480562813281
+    second: GuardSwordConsistent_49
+  - first:
+      213: -1760776316284759534
+    second: GuardSwordConsistent_50
+  - first:
+      213: -4407578518052631097
+    second: GuardSwordConsistent_51
+  - first:
+      213: 8539039261432741740
+    second: GuardSwordConsistent_52
+  - first:
+      213: -8694108155289326198
+    second: GuardSwordConsistent_53
+  - first:
+      213: -5692584250931516881
+    second: GuardSwordConsistent_54
+  - first:
+      213: -2966379693266922014
+    second: GuardSwordConsistent_55
+  - first:
+      213: -8198851692793050637
+    second: GuardSwordConsistent_56
+  - first:
+      213: -638785941216445630
+    second: GuardSwordConsistent_57
+  - first:
+      213: 635032890302110791
+    second: GuardSwordConsistent_58
+  - first:
+      213: 8111157531336375666
+    second: GuardSwordConsistent_59
+  - first:
+      213: 2255212348050804480
+    second: GuardSwordConsistent_60
+  - first:
+      213: -244802930265124031
+    second: GuardSwordConsistent_61
+  - first:
+      213: -5358991294849854209
+    second: GuardSwordConsistent_62
+  - first:
+      213: -123288325466209683
+    second: GuardSwordConsistent_63
+  - first:
+      213: 2174164579937523990
+    second: GuardSwordConsistent_64
+  - first:
+      213: -3744044771802532181
+    second: GuardSwordConsistent_65
+  - first:
+      213: -5362392257584195342
+    second: GuardSwordConsistent_66
+  - first:
+      213: 2988304902359099793
+    second: GuardSwordConsistent_67
+  - first:
+      213: -5271207836037860398
+    second: GuardSwordConsistent_68
+  - first:
+      213: 2413179986221131281
+    second: GuardSwordConsistent_69
+  - first:
+      213: 2941287419763879143
+    second: GuardSwordConsistent_70
+  - first:
+      213: -501722014129040459
+    second: GuardSwordConsistent_71
+  - first:
+      213: 6303011259129596311
+    second: GuardSwordConsistent_72
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 120
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GuardSword_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 591.3333
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b663801125305514c933723342aff607
+      internalID: -421562779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_01
+      rect:
+        serializedVersion: 2
+        x: 443.5
+        y: 591.3333
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a064c5e064548e4582c875f1be48c47
+      internalID: 21278041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_02
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 591.3333
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dab69cf433d01e45a7073da90323f79
+      internalID: 1174830397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_03
+      rect:
+        serializedVersion: 2
+        x: 1330.5
+        y: 591.3333
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d9e046adb9c915408d07e3461bf2995
+      internalID: 683698893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 295.66666
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0f5b29734a1ccd44a52b3e026f42788
+      internalID: 1855078454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_05
+      rect:
+        serializedVersion: 2
+        x: 443.5
+        y: 295.66666
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 311afe296cf831b408d6b1655af7fb77
+      internalID: 81236476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_06
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 295.66666
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cfd5ab02ae2b6748b85559a4b3a4043
+      internalID: 1856121031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_07
+      rect:
+        serializedVersion: 2
+        x: 1330.5
+        y: 295.66666
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6417e550f7ceb44a9f12a90dcfcaf31
+      internalID: -159162877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c96407f85cf1eb4d833e97a2c1436e3
+      internalID: -1180706076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_09
+      rect:
+        serializedVersion: 2
+        x: 443.5
+        y: 0
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50913f7b727707444aa7dbe4f0ef7f7d
+      internalID: -1869337971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_10
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ac8c400efbdadf468f834dcf3d8f279
+      internalID: 1496867111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuardSword_11
+      rect:
+        serializedVersion: 2
+        x: 1330.5
+        y: 0
+        width: 443.5
+        height: 295.66666
+      alignment: 9
+      pivot: {x: 0.45, y: 0.06}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b738cab7a04168440828a65684e4d268
+      internalID: -915310411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 34d36c66192f4544fa10c055776003b4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GuardSword_00: -421562779
+      GuardSword_01: 21278041
+      GuardSword_02: 1174830397
+      GuardSword_03: 683698893
+      GuardSword_04: 1855078454
+      GuardSword_05: 81236476
+      GuardSword_06: 1856121031
+      GuardSword_07: -159162877
+      GuardSword_08: -1180706076
+      GuardSword_09: -1869337971
+      GuardSword_10: 1496867111
+      GuardSword_11: -915310411
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

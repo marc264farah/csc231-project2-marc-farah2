@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace NeonVeil
 {
-    // A two-joint cutout rig moves the original arm pixels; it does not repaint the hero.
+    // Retains the original overhead poses and uses the same blue sword for attacking and parrying.
     public class SideSwordSlash : MonoBehaviour
     {
         [SerializeField] private Subject09Controller player;
@@ -12,15 +12,23 @@ namespace NeonVeil
         [SerializeField] private Material preservedArmorMaterial;
         [SerializeField] private Sprite rigSource;
         [SerializeField] private Material rigMaterial;
+        [SerializeField] private Sprite originalBlueBlade;
+        [SerializeField] private SpriteRenderer trail;
+        [SerializeField] private Material overheadArmorMaterial;
+        [SerializeField, Min(.1f)] private float swordLength = 1.2f;
+        private MaterialPropertyBlock overheadProperties;
+        private static readonly Vector2[] OverheadGrips = { new Vector2(273, 450), new Vector2(426, 435), new Vector2(430, 381), new Vector2(352, 241) };
+        private static readonly float[] OverheadAngles = { 155.8f, 58f, 4f, -34f };
+        public float SwordLength => swordLength;
         private Animator animator;
+        private Subject09Presentation presentation;
+        private Material normalArmorMaterial;
         private Mesh mesh;
         private MeshRenderer rigRenderer;
         private MaterialPropertyBlock tint;
         private Vector2[] pixels;
         private Vector3[] vertices;
         private Transform rig;
-        private bool previousAttack;
-        private float started;
         private const int Columns = 48, Rows = 40;
         private static readonly Vector2 Shoulder = new Vector2(260, 366);
         private static readonly Vector2 Elbow = new Vector2(310, 365);
@@ -28,7 +36,9 @@ namespace NeonVeil
 
         private void Awake()
         {
+            overheadProperties = new MaterialPropertyBlock();
             animator = player.GetComponentInChildren<Animator>();
+            presentation = player.GetComponent<Subject09Presentation>();normalArmorMaterial = armor.sharedMaterial;
             var obj = new GameObject("Preserved hip-draw arm rig");rig = obj.transform;rig.SetParent(armor.transform, false);
             var filter = obj.AddComponent<MeshFilter>();rigRenderer = obj.AddComponent<MeshRenderer>();
             rigRenderer.sharedMaterial = rigMaterial;rigRenderer.sortingLayerID = armor.sortingLayerID;rigRenderer.sortingOrder = armor.sortingOrder;
@@ -62,33 +72,42 @@ namespace NeonVeil
         }
         private void LateUpdate()
         {
-            int pose = animator.GetInteger("Pose");bool guard = pose == (int)Subject09Presentation.Pose.Parry && !player.IsDead;
-            bool attack = pose == (int)Subject09Presentation.Pose.Attack && combat.IsAttacking && !player.IsDead && !player.IsPhasing;
-            if (attack && !previousAttack) started = Time.time;previousAttack = attack;
-            float elapsed = Time.time - started;
-            bool active = attack || guard;rigRenderer.enabled = active;armor.enabled = !active;
-            blade.enabled = active && (guard || elapsed < .3f);
-            if (!active) return;
-            // Draw across the belt, cut outwards at waist height, then recover towards the hip.
-            float draw = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .16f));
-            float recover = Mathf.SmoothStep(0, 1, Mathf.Clamp01((elapsed - .23f) / .09f));
-            float upper = guard ? -35 : Mathf.Lerp(Mathf.Lerp(-70, -35, draw), -50, recover);
-            float forearm = guard ? -5 : Mathf.Lerp(Mathf.Lerp(-70, 5, draw), -65, recover);
-            for (int i = 0; i < pixels.Length; i++) vertices[i] = (ArmPoint(pixels[i], upper, forearm) - rigSource.pivot) / rigSource.pixelsPerUnit;
+            int pose = animator.GetInteger("Pose");
+            bool guard = !player.IsDead && !presentation.IsAttackAction && (presentation.IsParryAction || pose == (int)Subject09Presentation.Pose.Parry);
+            int frame = -1;const string prefix = "Subject09_SlashRebuilt_";
+            if (armor.sprite != null && armor.sprite.name.StartsWith(prefix)) int.TryParse(armor.sprite.name.Substring(prefix.Length), out frame);
+            bool overhead = !player.IsDead && !guard && frame >= 0 && frame < 4 && overheadArmorMaterial != null && (presentation.IsAttackAction || pose == (int)Subject09Presentation.Pose.Attack);
+            bool sidePose = armor.sprite != null && armor.sprite.name == "Subject09_SideStrikePreserved";
+            armor.sharedMaterial = overhead ? overheadArmorMaterial : sidePose ? preservedArmorMaterial : normalArmorMaterial;
+            rigRenderer.enabled = guard;armor.enabled = !guard;blade.enabled = guard || overhead;
+            if (trail != null) trail.enabled = false;
+            if (overhead)
+            {
+                Vector2 grip = OverheadGrips[frame];float angle = OverheadAngles[frame];float radians = angle * Mathf.Deg2Rad;
+                if (overheadProperties == null) overheadProperties = new MaterialPropertyBlock();
+                armor.GetPropertyBlock(overheadProperties);
+                overheadProperties.SetVector("_FrameOrigin", new Vector4(armor.sprite.rect.x, armor.sprite.rect.y, 0, 0));
+                overheadProperties.SetVector("_BladeOrigin", new Vector4(grip.x, grip.y, 0, 0));
+                overheadProperties.SetVector("_BladeAxis", new Vector4(Mathf.Cos(radians), Mathf.Sin(radians), 0, 0));
+                overheadProperties.SetFloat("_UpperBlade", frame < 2 ? 1 : 0);
+                armor.SetPropertyBlock(overheadProperties);
+                SetBlade(armor.transform.TransformPoint((Vector3)((grip - armor.sprite.pivot) / armor.sprite.pixelsPerUnit)), angle);
+                return;
+            }
+            if (!guard) return;
+            for (int i = 0; i < pixels.Length; i++) vertices[i] = (ArmPoint(pixels[i], -35, -5) - rigSource.pivot) / rigSource.pixelsPerUnit;
             mesh.vertices = vertices;mesh.RecalculateBounds();
             tint.SetColor("_Color", armor.color);rigRenderer.SetPropertyBlock(tint);
-            if (!blade.enabled || frames.Length == 0) return;
-            int frame = guard ? 0 : elapsed < .09f ? 0 : elapsed < .16f ? 1 : elapsed < .23f ? 2 : 3;
-            blade.sprite = frames[Mathf.Min(frame, frames.Length - 1)];
-            Vector2 grip = ArmPoint(Grip, upper, forearm);
-            blade.transform.position = rig.TransformPoint((Vector3)((grip - rigSource.pivot) / rigSource.pixelsPerUnit));
-            // The cutting edge stays at the side; there is no raised overhead stroke.
-            float angle = guard ? 5 : Mathf.Lerp(-8, 5, draw);
-            blade.transform.rotation = Quaternion.Euler(0, 0, angle * player.Facing);
-            float handOffset = (blade.transform.position.x - player.transform.position.x) * player.Facing;
-            float fullReach = Mathf.Max(2.3f, 3.4f - handOffset);
-            float reach = guard ? fullReach : Mathf.Lerp(.25f, fullReach, Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .11f)));
-            blade.transform.localScale = new Vector3(player.Facing * reach / blade.sprite.bounds.max.x, (guard ? 1.1f : 3f) / blade.sprite.bounds.size.y, 1);
+            Vector2 parryGrip = ArmPoint(Grip, -35, -5);
+            SetBlade(rig.TransformPoint((Vector3)((parryGrip - rigSource.pivot) / rigSource.pixelsPerUnit)), 5);
+        }
+        private void SetBlade(Vector3 grip, float angle)
+        {
+            blade.sprite = originalBlueBlade;blade.color = Color.white;blade.sortingOrder = armor.sortingOrder + 2;
+            blade.transform.position = grip;
+            blade.transform.rotation = Quaternion.Euler(0, 0, (angle - 155.8f) * player.Facing);
+            float size = swordLength / (new Vector2(151, 68).magnitude / originalBlueBlade.pixelsPerUnit);
+            blade.transform.localScale = new Vector3(player.Facing * size, size, 1);
         }
         private void OnDestroy() { if (mesh != null) Destroy(mesh); }
     }

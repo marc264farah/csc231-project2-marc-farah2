@@ -21,6 +21,8 @@ namespace NeonVeil
         [SerializeField] private Sprite[] meleeFrames;
         [SerializeField] private float patrolRange = 2f;
         [SerializeField] private float speed = 1.8f;
+        private readonly RaycastHit2D[] solidHits = new RaycastHit2D[8];
+        private static ContactFilter2D SolidFilter => new ContactFilter2D { useLayerMask = true, layerMask = 1, useTriggers = false };
         private Rigidbody2D body;
         private EnemyHealth health;
         private Vector2 home;
@@ -37,7 +39,7 @@ namespace NeonVeil
         public Vector2 ReflectionTarget => (Vector2)transform.position + Vector2.up * (kind == EnemyKind.Interceptor ? .45f : .9f);
         public bool IsWindingUp => state == State.Windup;
         public bool RequiresBladeFinisher => requiresBladeFinisher;
-        public float MeleeReach => kind == EnemyKind.RailGuard ? 3f : 2.8f;
+        public float MeleeReach => kind == EnemyKind.RailGuard ? 2.5f : 2.8f;
         public bool BlocksNormalDamage => !reflectedDamage && (reflectionOnly || (kind == EnemyKind.CarapaceBrute && Time.time >= exposedUntil));
         private bool Flies => kind == EnemyKind.Interceptor || kind == EnemyKind.SporeWeaver;
 
@@ -56,17 +58,11 @@ namespace NeonVeil
             else if (Flies || Mathf.Abs(body.linearVelocity.x) > .05f) frame = (int)(Time.time * 7f) % 4;
             visual.sprite = frames[frame];
             visual.flipX = facing < 0;
-            if (meleeArc != null)
+            if (meleeArc != null) meleeArc.enabled = false;
+            if (kind == EnemyKind.RailGuard)
             {
-                meleeArc.enabled = !health.IsDefeated && state == State.Strike && game.CanPlay;
-                if (meleeArc.enabled && meleeFrames.Length > 0)
-                {
-                    float progress = Mathf.Clamp01((Time.time - stateStarted) / .22f);
-                    meleeArc.sprite = meleeFrames[Mathf.Min((int)(progress * meleeFrames.Length), meleeFrames.Length - 1)];
-                    meleeArc.transform.position = transform.position + new Vector3(facing * .6f, 1.05f, 0);
-                    meleeArc.transform.rotation = Quaternion.Euler(0, 0, facing * Mathf.Lerp(22, -14, progress));
-                    meleeArc.transform.localScale = new Vector3(facing * (MeleeReach - .6f) / meleeArc.sprite.bounds.max.x, .95f / meleeArc.sprite.bounds.size.y, 1);
-                }
+                float lunge = state == State.Strike && !health.IsDefeated ? Mathf.Sin(Mathf.Clamp01((Time.time - stateStarted) / .22f) * Mathf.PI) * .5f : 0;
+                visual.transform.localPosition = Vector3.right * facing * lunge;
             }
             if (energyIndicator != null)
             {
@@ -85,7 +81,7 @@ namespace NeonVeil
             {
                 bool nearby = Mathf.Abs(difference.x) < (Flies ? 10f : 6f) && Mathf.Abs(difference.y) < 3.2f;
                 if (nearby && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
-                float attackRange = kind == EnemyKind.RailGuard ? 2.65f : 2.45f;
+                float attackRange = kind == EnemyKind.RailGuard ? 2.3f : 2.45f;
                 if (nearby && (Flies || Mathf.Abs(difference.x) < attackRange))
                 { ChangeState(State.Windup, Flies ? .65f : kind == EnemyKind.CarapaceBrute ? .6f : .4f); return; }
                 // Chasing must not be reversed by the much smaller idle patrol boundary.
@@ -111,9 +107,9 @@ namespace NeonVeil
                 else ChangeState(State.Patrol, 0);
             }
             if (state != State.Strike || struck || Time.time - stateStarted < .06f) return;
-            struck = true;
             if (Flies)
             {
+                struck = true;
                 Vector2 muzzle = body.position + new Vector2(facing * .8f, kind == EnemyKind.Interceptor ? .45f : 1.2f);
                 Vector2 aim = (Vector2)player.transform.position - muzzle;
                 if (aim.x * facing < .25f) aim.x = facing * .25f;
@@ -122,19 +118,33 @@ namespace NeonVeil
                 shot.LaunchFromEnemy(game, aim, kind == EnemyKind.SporeWeaver ? 5.8f : 7.5f, this);
                 NeonAudio.Instance?.Play(NeonAudio.Cue.Shot);
             }
-            else if (MeleeBounds().Intersects(player.GetComponent<Collider2D>().bounds) && difference.x * facing > .1f && !Physics2D.Linecast(body.position + Vector2.up, player.transform.position, 1))
+            else if (MeleeBounds().Intersects(player.GetComponent<Collider2D>().bounds) && difference.x * facing > .1f)
             {
+                Vector2 origin = body.position + Vector2.up * 1.25f;
+                Vector2 contact = player.GetComponent<Collider2D>().ClosestPoint(origin);
+                if (Physics2D.Linecast(origin, contact, SolidFilter, solidHits) > 0) return;
+                // Resolve contact throughout the visible strike, once per target/attack.
+                struck = true;
                 player.TakeDamage(1, body.position + Vector2.right * facing);
                 player.GetComponent<Subject09Presentation>()?.PlayImpact(player.transform.position);
             }
         }
 
-        private bool HasGroundAhead(int direction) => Flies || Physics2D.Raycast(body.position + new Vector2(direction * .7f, .15f), Vector2.down, .65f, 1);
-        public Bounds MeleeBounds() => new Bounds(transform.position + new Vector3(facing * MeleeReach * .5f, .95f, 0), new Vector3(MeleeReach, 1.8f, 1));
+        private bool HasGroundAhead(int direction) => Flies || Physics2D.Raycast(body.position + new Vector2(direction * .7f, .15f), Vector2.down, SolidFilter, solidHits, .65f) > 0;
+        public Bounds MeleeBounds()
+        {
+            float reach = MeleeReach;
+            if (kind == EnemyKind.RailGuard)
+            {
+                float artTip = facing > 0 ? visual.bounds.max.x - transform.position.x : transform.position.x - visual.bounds.min.x;
+                reach = Mathf.Clamp(artTip - .18f, .5f, MeleeReach);
+            }
+            return new Bounds(transform.position + new Vector3(facing * reach * .5f, kind == EnemyKind.RailGuard ? 1.3f : .95f, 0), new Vector3(reach, kind == EnemyKind.RailGuard ? .8f : 1.8f, 1));
+        }
         public bool AcceptsDamage(bool bladeStrike) => !BlocksNormalDamage && (!requiresBladeFinisher || health.CurrentHealth > 1 || bladeStrike);
 
         private void ChangeState(State next, float duration) { state = next; stateStarted = Time.time; until = Time.time + duration; }
-        public void ReceiveReflection() { reflectedDamage = true; exposedUntil = Time.time + 3; health.TakeDamage(3); reflectedDamage = false; }
+        public void ReceiveReflection() { reflectedDamage = true; exposedUntil = Time.time + 3; health.TakeDamage(kind == EnemyKind.Interceptor ? 2 : 3); reflectedDamage = false; }
         public void ReceiveResonance()
         {
             if (reflectionOnly || health.IsDefeated) return;

@@ -13,7 +13,7 @@ namespace NeonVeil
 
         [Header("Blade")]
         [SerializeField, Min(1)] private int bladeDamage = 1;
-        [SerializeField, Min(0.1f)] private float bladeReach = 3.4f;
+        [SerializeField, Min(0.1f)] private float bladeReach = 1.55f;
         [SerializeField, Min(0.1f)] private float bladeDelay = 0.36f;
 
         [Header("Phase Strike")]
@@ -32,6 +32,7 @@ namespace NeonVeil
         private Coroutine bladeSwing;
 
         public bool IsAttacking => Time.time < nextBlade;
+        public float BladeReach => bladeReach;
         public float PhaseRemaining => Mathf.Max(0f, nextPhase - Time.time);
 
         private void Awake()
@@ -52,7 +53,7 @@ namespace NeonVeil
 
         private IEnumerator ResolveBladeSwing()
         {
-            yield return new WaitForSeconds(0.14f);
+            yield return new WaitForSeconds(0.18f);
             if (!player.IsDead && !player.IsPhasing)
                 DamageEnemies(bladeReach, 1.5f, bladeDamage, true);
             bladeSwing = null;

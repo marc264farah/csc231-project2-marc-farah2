@@ -191,7 +191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 3
+  maximumHealth: 5
   bodySprite: {fileID: 1890457444}
   healthFill: {fileID: 0}
 --- !u!61 &1026107
@@ -2449,7 +2449,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 2
+  maximumHealth: 4
   bodySprite: {fileID: 695723450}
   healthFill: {fileID: 0}
 --- !u!61 &79047264
@@ -2938,18 +2938,18 @@ MonoBehaviour:
   player: {fileID: 770839454}
   visual: {fileID: 284052134}
   frames:
-  - {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1840083053, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -406927678, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -719973772, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -606980551, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 1262762292, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 754845219, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1755529867, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1429738381, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 895428856, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5064202699573868874, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5272140777200115158, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  - {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 21278041, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1174830397, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 683698893, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1855078454, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 81236476, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1856121031, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -159162877, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1180706076, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1869337971, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1496867111, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -915310411, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   energyIndicator: {fileID: 0}
   projectile: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   shotFrames:
@@ -6088,7 +6088,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.55, z: 0}
-  m_LocalScale: {x: 0.4649446, y: 0.49411762, z: 1}
+  m_LocalScale: {x: 0.32474223, y: 0.32542247, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1248584825}
@@ -6142,7 +6142,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1920483522, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
+  m_Sprite: {fileID: -194380782, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -7081,7 +7081,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 3
+  maximumHealth: 5
   bodySprite: {fileID: 64504145}
   healthFill: {fileID: 0}
 --- !u!61 &178585308
@@ -13824,7 +13824,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.74766356, y: 0.74766356, z: 1}
+  m_LocalScale: {x: 0.9334837, y: 0.9334837, z: 0.9334837}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 84530579}
@@ -13878,7 +13878,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  m_Sprite: {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -18636,18 +18636,18 @@ MonoBehaviour:
   player: {fileID: 770839454}
   visual: {fileID: 2120970123}
   frames:
-  - {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1840083053, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -406927678, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -719973772, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -606980551, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 1262762292, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 754845219, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1755529867, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1429738381, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 895428856, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5064202699573868874, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5272140777200115158, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  - {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 21278041, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1174830397, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 683698893, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1855078454, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 81236476, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1856121031, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -159162877, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1180706076, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1869337971, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1496867111, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -915310411, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   energyIndicator: {fileID: 0}
   projectile: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   shotFrames:
@@ -18979,7 +18979,7 @@ GameObject:
   - component: {fileID: 443979331}
   - component: {fileID: 443979330}
   m_Layer: 2
-  m_Name: Interceptor 305
+  m_Name: Interceptor 312
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18994,7 +18994,7 @@ Transform:
   m_GameObject: {fileID: 443979328}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 305, y: 1.7, z: 0}
+  m_LocalPosition: {x: 312, y: 3.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19041,7 +19041,7 @@ MonoBehaviour:
   requiresBladeFinisher: 0
   meleeArc: {fileID: 0}
   meleeFrames: []
-  patrolRange: 1.6
+  patrolRange: 1.2
   speed: 1.8
 --- !u!114 &443979331
 MonoBehaviour:
@@ -19055,7 +19055,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 2
+  maximumHealth: 4
   bodySprite: {fileID: 1106994017}
   healthFill: {fileID: 0}
 --- !u!61 &443979332
@@ -19826,7 +19826,7 @@ MonoBehaviour:
   game: {fileID: 1224458084}
   number: 5
   sectionName: 05  RAILWARDEN TERMINAL
-  instruction: Reflect an amber pulse to expose the core. Jump the low rail sweep.
+  instruction: 'Two BLUE flashes: jump as the second goes out. RED deals damage.'
   spawnPoint: {fileID: 0}
   beacon: {fileID: 0}
   extractionGate: {fileID: 0}
@@ -20487,7 +20487,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 2
+  maximumHealth: 4
   bodySprite: {fileID: 684251393}
   healthFill: {fileID: 0}
 --- !u!61 &496624500
@@ -20617,18 +20617,18 @@ MonoBehaviour:
   player: {fileID: 770839454}
   visual: {fileID: 1930219462}
   frames:
-  - {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1840083053, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -406927678, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -719973772, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -606980551, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 1262762292, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 754845219, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1755529867, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1429738381, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 895428856, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5064202699573868874, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5272140777200115158, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  - {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 21278041, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1174830397, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 683698893, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1855078454, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 81236476, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1856121031, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -159162877, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1180706076, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1869337971, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1496867111, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -915310411, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   energyIndicator: {fileID: 0}
   projectile: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   shotFrames:
@@ -29099,7 +29099,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 3
+  maximumHealth: 5
   bodySprite: {fileID: 1410614790}
   healthFill: {fileID: 0}
 --- !u!61 &710166150
@@ -32237,7 +32237,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   bladeDamage: 1
-  bladeReach: 3.4
+  bladeReach: 1.8362997
   bladeDelay: 0.36
   phaseDamage: 2
   phaseSpeed: 19
@@ -32278,6 +32278,7 @@ Transform:
   m_Children:
   - {fileID: 381545877}
   - {fileID: 1766442476}
+  - {fileID: 2101819936}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &770839454
@@ -32415,6 +32416,10 @@ MonoBehaviour:
   preservedArmorMaterial: {fileID: 2100000, guid: 282125ce9172e6c4fae8c7a69b7acbcd, type: 2}
   rigSource: {fileID: 297873762, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
   rigMaterial: {fileID: 2100000, guid: b3b342527b302944cbe46e4e214acdd2, type: 2}
+  originalBlueBlade: {fileID: 389332070, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+  trail: {fileID: 2101819937}
+  overheadArmorMaterial: {fileID: 2100000, guid: 0bb1697eea4e33d46adebe07971c3ccc, type: 2}
+  swordLength: 1.2934504
 --- !u!1 &771427550
 GameObject:
   m_ObjectHideFlags: 0
@@ -34111,7 +34116,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &851494703
 Transform:
   m_ObjectHideFlags: 0
@@ -49126,7 +49131,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 2
+  maximumHealth: 4
   bodySprite: {fileID: 1496680960}
   healthFill: {fileID: 0}
 --- !u!61 &1048883382
@@ -51981,7 +51986,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.74766356, y: 0.74766356, z: 1}
+  m_LocalScale: {x: 0.9334837, y: 0.9334837, z: 0.9334837}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1706663448}
@@ -52035,7 +52040,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  m_Sprite: {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -54717,10 +54722,10 @@ MonoBehaviour:
   cloud: {fileID: 0}
   spores: {fileID: 0}
   frames:
-  - {fileID: 1920483522, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: -1139173441, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: -1337421431, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: 1600452818, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
+  - {fileID: -194380782, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: 809287125, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: 1918542032, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: -722457159, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
   phaseOffset: 0.54999375
 --- !u!1 &1094856681
 GameObject:
@@ -55500,7 +55505,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.55, z: 0}
-  m_LocalScale: {x: 0.4649446, y: 0.49411762, z: 1}
+  m_LocalScale: {x: 0.32474223, y: 0.32542247, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1656697668}
@@ -55554,7 +55559,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1920483522, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
+  m_Sprite: {fileID: -194380782, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -59287,7 +59292,7 @@ MonoBehaviour:
   ui: {fileID: 1136968979}
   message: 'THE RAILWARDEN
 
-    Reflect its amber pulse, then strike the cyan core. Jump or ride above red rail sweeps.'
+    Parry amber pulses, then strike twice. Two BLUE flashes: jump as the second goes out. RED hurts. Damage stays after death.'
 --- !u!61 &1206835418
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -64486,10 +64491,10 @@ MonoBehaviour:
   cloud: {fileID: 0}
   spores: {fileID: 0}
   frames:
-  - {fileID: 1920483522, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: -1139173441, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: -1337421431, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: 1600452818, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
+  - {fileID: -194380782, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: 809287125, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: 1918542032, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: -722457159, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
   phaseOffset: 0.52999735
 --- !u!1 &1258211683
 GameObject:
@@ -64961,18 +64966,18 @@ MonoBehaviour:
   player: {fileID: 770839454}
   visual: {fileID: 1651818974}
   frames:
-  - {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1840083053, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -406927678, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -719973772, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -606980551, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 1262762292, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 754845219, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1755529867, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1429738381, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 895428856, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5064202699573868874, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5272140777200115158, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  - {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 21278041, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1174830397, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 683698893, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1855078454, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 81236476, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1856121031, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -159162877, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1180706076, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1869337971, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1496867111, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -915310411, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   energyIndicator: {fileID: 0}
   projectile: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   shotFrames:
@@ -66510,7 +66515,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1337793749
 Transform:
   m_ObjectHideFlags: 0
@@ -66676,7 +66681,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 2
+  maximumHealth: 4
   bodySprite: {fileID: 1434593727}
   healthFill: {fileID: 0}
 --- !u!61 &1339207463
@@ -66939,7 +66944,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1343818980
 Transform:
   m_ObjectHideFlags: 0
@@ -68347,7 +68352,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.74766356, y: 0.74766356, z: 1}
+  m_LocalScale: {x: 0.9334837, y: 0.9334837, z: 0.9334837}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2068022383}
@@ -68401,7 +68406,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  m_Sprite: {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -82866,8 +82871,8 @@ Transform:
   m_GameObject: {fileID: 1567865956}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 544.5, y: 0.5, z: 0}
-  m_LocalScale: {x: 20.156248, y: 1.08, z: 1}
+  m_LocalPosition: {x: 544.5, y: 0.3, z: 0}
+  m_LocalScale: {x: 20.156248, y: 0.72, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1555367152}
@@ -86347,7 +86352,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.74766356, y: 0.74766356, z: 1}
+  m_LocalScale: {x: 0.9334837, y: 0.9334837, z: 0.9334837}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1268032164}
@@ -86401,7 +86406,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  m_Sprite: {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -86464,10 +86469,10 @@ MonoBehaviour:
   cloud: {fileID: 0}
   spores: {fileID: 0}
   frames:
-  - {fileID: 1920483522, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: -1139173441, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: -1337421431, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
-  - {fileID: 1600452818, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
+  - {fileID: -194380782, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: 809287125, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: 1918542032, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
+  - {fileID: -722457159, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
   phaseOffset: 0.18999839
 --- !u!1 &1660419089
 GameObject:
@@ -89513,9 +89518,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.ChapterTutorial
   game: {fileID: 1224458084}
   ui: {fileID: 1136968979}
-  message: 'LIVE PULSES
+  message: 'LIVE TURRETS
 
-    These shots hurt. Parry from the front, or jump past them. A missed guard needs time to recover.'
+    Two reflected shots or five sword hits defeat a combat turret. Face the shot to parry.'
 --- !u!61 &1689847024
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -89974,18 +89979,18 @@ MonoBehaviour:
   player: {fileID: 770839454}
   visual: {fileID: 1070110076}
   frames:
-  - {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1840083053, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -406927678, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -719973772, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -606980551, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 1262762292, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 754845219, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1755529867, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1429738381, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 895428856, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5064202699573868874, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5272140777200115158, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  - {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 21278041, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1174830397, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 683698893, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1855078454, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 81236476, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1856121031, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -159162877, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1180706076, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1869337971, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1496867111, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -915310411, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   energyIndicator: {fileID: 0}
   projectile: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   shotFrames:
@@ -90118,7 +90123,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0.55, z: 0}
-  m_LocalScale: {x: 0.4649446, y: 0.49411762, z: 1}
+  m_LocalScale: {x: 0.32474223, y: 0.32542247, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1092718871}
@@ -90172,7 +90177,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 7
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1920483522, guid: 16d62e5033cd9b74daa55fabb7a15484, type: 3}
+  m_Sprite: {fileID: -194380782, guid: 8db5ca831fd2f504ca88837a03c52878, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -90811,7 +90816,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1754719045
 Transform:
   m_ObjectHideFlags: 0
@@ -92189,7 +92194,7 @@ MonoBehaviour:
   ui: {fileID: 1136968979}
   message: 'INTERCEPTOR DRONE
 
-    Its amber charge warns of a shot. Face it and parry the pulse.'
+    Face the charged shot and parry it back. Two reflected shots defeat a drone.'
 --- !u!61 &1798163292
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -93958,7 +93963,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 3
+  maximumHealth: 5
   bodySprite: {fileID: 1575282589}
   healthFill: {fileID: 0}
 --- !u!61 &1886409417
@@ -96860,7 +96865,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.74766356, y: 0.74766356, z: 1}
+  m_LocalScale: {x: 0.9334837, y: 0.9334837, z: 0.9334837}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 502136443}
@@ -96914,7 +96919,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  m_Sprite: {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -104934,7 +104939,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b80af21a7778e14daeb2e67d22ba7a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.EnemyHealth
-  maximumHealth: 2
+  maximumHealth: 4
   bodySprite: {fileID: 2055645110}
   healthFill: {fileID: 0}
 --- !u!61 &1987938028
@@ -105197,7 +105202,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2003170664
 Transform:
   m_ObjectHideFlags: 0
@@ -106444,7 +106449,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2041459106
 Transform:
   m_ObjectHideFlags: 0
@@ -109228,18 +109233,18 @@ MonoBehaviour:
   player: {fileID: 770839454}
   visual: {fileID: 1428806687}
   frames:
-  - {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1840083053, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -406927678, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -719973772, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -606980551, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 1262762292, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 754845219, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1755529867, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: -1429738381, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 895428856, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5064202699573868874, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
-  - {fileID: 5272140777200115158, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  - {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 21278041, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1174830397, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 683698893, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1855078454, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 81236476, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1856121031, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -159162877, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1180706076, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -1869337971, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: 1496867111, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
+  - {fileID: -915310411, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   energyIndicator: {fileID: 0}
   projectile: {fileID: 236457037011589278, guid: a5abd185a619cb145ab80c57c3c92e40, type: 3}
   shotFrames:
@@ -109674,6 +109679,98 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.25, y: 4}
   m_EdgeRadius: 0
+--- !u!1 &2101819935
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2101819936}
+  - component: {fileID: 2101819937}
+  m_Layer: 0
+  m_Name: Side-cut energy trail
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2101819936
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101819935}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.22099447, y: 0.16574585, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 770839453}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &2101819937
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2101819935}
+  m_Enabled: 0
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: bf64c49bb2314584fb2ab71a41800086, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 19
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 1496437958, guid: e5b0cf3d07321144b92b439a55c198d2, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 4.525, y: 6.0333333}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &2104197803
 GameObject:
   m_ObjectHideFlags: 0
@@ -110028,7 +110125,7 @@ MonoBehaviour:
   ui: {fileID: 1136968979}
   message: 'RAIL GUARD
 
-    Watch its baton draw back. Stay outside the swing, then use your longer blade.'
+    Watch the draw-back, step out of the cut, then close in to counter.'
 --- !u!61 &2112582720
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -110116,7 +110213,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.74766356, y: 0.74766356, z: 1}
+  m_LocalScale: {x: 0.9334837, y: 0.9334837, z: 0.9334837}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 434959583}
@@ -110170,7 +110267,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -452392968, guid: f7a03e6432073d74282665dc5cb14721, type: 3}
+  m_Sprite: {fileID: -421562779, guid: 006cf97d29917a341b87364abdfb42cc, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

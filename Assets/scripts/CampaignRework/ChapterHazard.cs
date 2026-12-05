@@ -62,6 +62,13 @@ namespace NeonVeil
                 if (warning) visual.color = new Color(1f, .7f, .55f);
             }
             if (!IsDangerous || player.IsDead) return;
+            if (kind == HazardKind.RailSaw)
+            {
+                float diameter = Mathf.Min(visual.sprite.bounds.size.x * Mathf.Abs(visual.transform.lossyScale.x), visual.sprite.bounds.size.y * Mathf.Abs(visual.transform.lossyScale.y));
+                Vector2 contact = player.GetComponent<Collider2D>().ClosestPoint(visual.transform.position);
+                if (Vector2.Distance(contact, visual.transform.position) <= diameter * .5f) player.TakeDamage(1, visual.transform.position);
+                return;
+            }
             var bounds = kind == HazardKind.SporeVent ? new Bounds(transform.position + Vector3.up * .8f, new Vector3(2, 1.6f, 1)) : visual.bounds;
             if (bounds.Intersects(player.GetComponent<Collider2D>().bounds)) player.TakeDamage(1, visual.transform.position);
         }

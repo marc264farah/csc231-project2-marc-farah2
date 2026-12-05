@@ -126,7 +126,7 @@ namespace NeonVeil.Editor
             Laser2(route, game, 480, 2.1f, square);
             Cell(route, game, 414, 5.6f, square); Cell(route, game, 459, 5.4f, square);
 
-            Section2(route, game, 5, 492, "05  RAILWARDEN TERMINAL", "Reflect an amber pulse to expose the core. Jump the low rail sweep.");
+            Section2(route, game, 5, 492, "05  RAILWARDEN TERMINAL", "Two BLUE flashes: jump as the second goes out. RED deals damage.");
             TransitDeck(route, 492, 590, 0, square);
             Checkpoint(route, game, 4, 510, 0, square);
             Mover(route, game, 530, 1.4f, 538, 1.4f, 3.2f, square);
@@ -138,7 +138,7 @@ namespace NeonVeil.Editor
             var extraction = route.Find("Extraction beacon");
             var glow = extraction.Find("Beacon glow");
             if (glow != null) glow.gameObject.SetActive(false);
-            Tutorial2(route, game, ui, 515, 0, "THE RAILWARDEN\nReflect its amber pulse, then strike the cyan core. Jump or ride above red rail sweeps.");
+            Tutorial2(route, game, ui, 515, 0, "THE RAILWARDEN\nParry amber pulses, then strike twice. Two BLUE flashes: jump as the second goes out. RED hurts.");
 
             ConfigureChapter2UI(ui, parry, boss);
             var backdrop = Group("Transit Placeholder Skyline");
@@ -213,7 +213,7 @@ namespace NeonVeil.Editor
             var body = actor.gameObject.AddComponent<Rigidbody2D>(); body.bodyType = RigidbodyType2D.Kinematic;
             var collider = actor.gameObject.AddComponent<BoxCollider2D>(); collider.size = new Vector2(1.3f, 1.2f); collider.offset = new Vector2(0, 0.6f);
             var visual = Block(actor, "Turret art", Vector2.up * 0.6f, new Vector2(1.5f, 1.2f), Copper, square, 8);
-            var health = actor.gameObject.AddComponent<EnemyHealth>(); Set(health, "bodySprite", visual, "maximumHealth", 3);
+            var health = actor.gameObject.AddComponent<EnemyHealth>(); Set(health, "bodySprite", visual, "maximumHealth", training ? 3 : 5);
             var turret = actor.gameObject.AddComponent<TransitTurret>(); Set(turret, "game", game, "player", player, "projectilePrefab", shot, "visual", visual, "detectionRange", training ? 22f : 13f);
             var data = new SerializedObject(turret); data.FindProperty("training").boolValue = training; data.ApplyModifiedPropertiesWithoutUndo();
         }
