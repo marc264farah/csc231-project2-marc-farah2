@@ -1,0 +1,17 @@
+NEON VEIL - Player sound sources
+
+Armored footsteps: excerpts from "Footsteps on Metal" by IENBA.
+Recorded shoes striking metal stairs; trimmed and level-balanced into four individual steps, with softened high frequencies and shorter natural tails.
+License: CC0 1.0.
+https://freesound.org/people/IENBA/sounds/698697/
+
+Parry draw and impact: "20 Sword Sound Effects (Attacks and Clashes)" by StarNinjas.
+Source recordings: sword.4.ogg and sword_clash.2.ogg; trimmed and level-balanced.
+License: CC0 1.0.
+https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+https://opengameart.org/users/starninjas
+
+Resonance charge: edited from the existing Kenney Sci-fi Sounds thruster recording.
+Filtered and looped; its pitch and volume rise with the charge in game.
+License: CC0 1.0.
+https://kenney.nl/assets/sci-fi-sounds

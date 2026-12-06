@@ -14031,6 +14031,135 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 227989983}
   m_CullTransparentMesh: 1
+--- !u!1 &229657079
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 229657081}
+  - component: {fileID: 229657080}
+  m_Layer: 0
+  m_Name: Resonance charge audio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &229657080
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229657079}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 871de7e4a7dd7554d84fed3b25912c86, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &229657081
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 229657079}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 770839453}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &231657375
 GameObject:
   m_ObjectHideFlags: 0
@@ -45747,7 +45876,16 @@ MonoBehaviour:
   win: {fileID: 8300000, guid: ce00081f4528ce04b89733826f6bcaf5, type: 3}
   attack: {fileID: 8300000, guid: d9da13b9d641426499502c0ebf59b033, type: 3}
   phase: {fileID: 8300000, guid: 3ef89ba88ebe1114f84e354511a405e5, type: 3}
-  parry: {fileID: 8300000, guid: 3ef89ba88ebe1114f84e354511a405e5, type: 3}
+  parry: {fileID: 8300000, guid: 82c877a3e194ed440a140c84bf6037fe, type: 3}
+  parryImpact: {fileID: 8300000, guid: f8ae56e7fedd61245a18b63296170b00, type: 3}
+  resonance: {fileID: 8300000, guid: fb8d5c3e8fd645741a63aba6edbdacb8, type: 3}
+  footstepLeft: {fileID: 8300000, guid: 22c8ee80bdacada4c80f4a52a3d8a87a, type: 3}
+  footstepRight: {fileID: 8300000, guid: 478f441617e6e8145a97be8f38ceb515, type: 3}
+  footstepVariations:
+  - {fileID: 8300000, guid: 22c8ee80bdacada4c80f4a52a3d8a87a, type: 3}
+  - {fileID: 8300000, guid: 478f441617e6e8145a97be8f38ceb515, type: 3}
+  - {fileID: 8300000, guid: f1d3f5b45d1d5984f9011e0d60283969, type: 3}
+  - {fileID: 8300000, guid: 3a362aa922539e643b89f67ea80d1a24, type: 3}
   shot: {fileID: 8300000, guid: d9da13b9d641426499502c0ebf59b033, type: 3}
   bossDefeat: {fileID: 8300000, guid: 3669d1ee0452a804c97e073ca54dc021, type: 3}
   metalImpact: {fileID: 8300000, guid: 9d68eda22eb07e547877604e190f0e94, type: 3}
@@ -51258,6 +51396,7 @@ GameObject:
   - component: {fileID: 770839457}
   - component: {fileID: 770839459}
   - component: {fileID: 770839458}
+  - component: {fileID: 770839460}
   m_Layer: 2
   m_Name: Subject 09
   m_TagString: Untagged
@@ -51328,6 +51467,7 @@ Transform:
   - {fileID: 2018205140}
   - {fileID: 1596743952}
   - {fileID: 9623556}
+  - {fileID: 229657081}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &770839454
@@ -51463,6 +51603,7 @@ MonoBehaviour:
   - {fileID: -1891460925, guid: a637ccf11da388d49968e1874eef5c95, type: 3}
   - {fileID: -196936523, guid: a637ccf11da388d49968e1874eef5c95, type: 3}
   ringMaterial: {fileID: 2100000, guid: bbe6d040660fa4c48922bc10f45670df, type: 2}
+  chargeSound: {fileID: 229657080}
   chargeTime: 0.7
   radius: 3.4
 --- !u!114 &770839459
@@ -51493,6 +51634,20 @@ MonoBehaviour:
   trail: {fileID: 9623557}
   overheadArmorMaterial: {fileID: 2100000, guid: 0bb1697eea4e33d46adebe07971c3ccc, type: 2}
   swordLength: 1.2934504
+--- !u!114 &770839460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770839450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58f4878f95e499d4391d29a9cf030b20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.ArmoredFootsteps
+  game: {fileID: 1224458084}
+  strideDistance: 2.6
 --- !u!1 &781538999
 GameObject:
   m_ObjectHideFlags: 0

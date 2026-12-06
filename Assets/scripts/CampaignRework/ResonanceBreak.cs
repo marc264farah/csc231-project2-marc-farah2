@@ -11,6 +11,7 @@ namespace NeonVeil
         [SerializeField] private SpriteRenderer chargeArt;
         [SerializeField] private Sprite[] burstFrames;
         [SerializeField] private Material ringMaterial;
+        [SerializeField] private AudioSource chargeSound;
         private MaterialPropertyBlock ringProperties;
         [SerializeField] private float chargeTime = .7f;
         [SerializeField] private float radius = 3.4f;
@@ -24,14 +25,14 @@ namespace NeonVeil
         public float Remaining => Mathf.Max(0, readyAt - Time.time);
         public bool IsCharging => charged > 0;
         public bool IsShielded => isActiveAndEnabled && game.CanPlay && !player.IsDead &&
-            (charged > 0 || Time.time < burstUntil || (action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing));
+            (action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing && charged < chargeTime);
         private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions.FindAction("Player/Interact", true); ringProperties = new MaterialPropertyBlock(); if (ringMaterial != null) chargeArt.sharedMaterial = ringMaterial; }
         private void OnEnable() { action?.Enable(); }
         private void OnDisable() { action?.Disable(); ResetCharge(); }
         private void Update()
         {
-            if (!game.CanPlay || player.IsDead) { charged = 0; chargeArt.enabled = false; return; }
-            if (action.WasPressedThisFrame() && core.IsNearConsole && core.CanSeal && !core.IsSealed) { core.TrySeal(); charged = 0; return; }
+            if (!game.CanPlay || player.IsDead) { charged = 0; chargeArt.enabled = false; UpdateChargeSound(false); return; }
+            if (action.WasPressedThisFrame() && core.IsNearConsole && core.CanSeal && !core.IsSealed) { core.TrySeal(); charged = 0; StopChargeSound(); return; }
             if (action.IsPressed() && Remaining <= 0 && !player.IsPhasing)
                 charged += Time.deltaTime;
             else if (charged > 0)
@@ -39,8 +40,9 @@ namespace NeonVeil
                 if (charged >= chargeTime) Release();
                 charged = 0;
             }
+            UpdateChargeSound(charged > 0 && charged < chargeTime);
             bool burst = Time.time < burstUntil;
-            chargeArt.enabled = burst || charged > .05f;
+            chargeArt.enabled = burst || (charged > .05f && charged < chargeTime);
             chargeArt.transform.position = transform.position;
             if (!chargeArt.enabled || burstFrames.Length == 0) return;
             chargeArt.sprite = burstFrames[burst ? Mathf.Clamp((int)((.3f - (burstUntil - Time.time)) / .075f), 0, burstFrames.Length - 1) : 0];
@@ -48,6 +50,24 @@ namespace NeonVeil
             chargeArt.color = new Color(.65f, 1f, 1f, burst ? .9f : .2f + Charge * .6f);
             float size = burst ? radius * 2 : .8f + Charge;
             chargeArt.transform.localScale = Vector3.one * size / chargeArt.sprite.bounds.size.x;
+        }
+        private void UpdateChargeSound(bool charging)
+        {
+            if (chargeSound == null) return;
+            float gain = NeonAudio.Instance != null ? NeonAudio.Instance.EffectsVolume * .8f : .576f;
+            float target = charging ? gain * Mathf.Lerp(.16f, .55f, Charge) : 0;
+            chargeSound.volume = Mathf.MoveTowards(chargeSound.volume, target, Time.unscaledDeltaTime * 12f);
+            if (charging)
+            {
+                chargeSound.pitch = Mathf.Lerp(.7f, 1.2f, Charge);
+                if (!chargeSound.isPlaying) chargeSound.Play();
+            }
+            else if (chargeSound.volume <= .001f) chargeSound.Stop();
+        }
+        private void StopChargeSound()
+        {
+            if (chargeSound == null) return;
+            chargeSound.Stop(); chargeSound.volume = 0;
         }
         private void ApplyRingCrop()
         {
@@ -59,7 +79,7 @@ namespace NeonVeil
             ringProperties.SetVector("_UVRect", new Vector4(rect.x / texture.width, rect.y / texture.height, rect.width / texture.width, rect.height / texture.height));
             chargeArt.SetPropertyBlock(ringProperties);
         }
-        public void ResetCharge() { charged = readyAt = burstUntil = 0; if (chargeArt != null) chargeArt.enabled = false; }
+        public void ResetCharge() { StopChargeSound(); charged = readyAt = burstUntil = 0; if (chargeArt != null) chargeArt.enabled = false; }
         private void Release()
         {
             readyAt = Time.time + 1.2f; burstUntil = Time.time + .3f;
@@ -70,7 +90,7 @@ namespace NeonVeil
                 targets[i].GetComponentInParent<CampaignEnemy>()?.ReceiveResonance();
             }
             GetComponent<Subject09Presentation>()?.PlayImpact(transform.position);
-            NeonAudio.Instance?.Play(NeonAudio.Cue.Phase);
+            NeonAudio.Instance?.Play(NeonAudio.Cue.Resonance);
         }
     }
 }

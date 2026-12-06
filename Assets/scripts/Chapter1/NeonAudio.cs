@@ -4,7 +4,7 @@ namespace NeonVeil
 {
     public class NeonAudio : MonoBehaviour
     {
-        public enum Cue { Jump, Land, Collect, Hurt, Win, Attack, Phase, Death, Parry, Shot, BossDefeat }
+        public enum Cue { Jump, Land, Collect, Hurt, Win, Attack, Phase, Death, Parry, Shot, BossDefeat, Resonance, FootstepLeft, FootstepRight, ParryImpact }
 
         [SerializeField] private AudioSource music;
         [SerializeField] private AudioSource effects;
@@ -17,6 +17,12 @@ namespace NeonVeil
         [SerializeField] private AudioClip attack;
         [SerializeField] private AudioClip phase;
         [SerializeField] private AudioClip parry;
+        [SerializeField] private AudioClip parryImpact;
+        [SerializeField] private AudioClip resonance;
+        [SerializeField] private AudioClip footstepLeft;
+        [SerializeField] private AudioClip footstepRight;
+        [SerializeField] private AudioClip[] footstepVariations;
+        private int footstepIndex;
         [SerializeField] private AudioClip shot;
         [SerializeField] private AudioClip bossDefeat;
         [SerializeField] private AudioClip metalImpact;
@@ -70,7 +76,11 @@ namespace NeonVeil
                 Cue.Win => win,
                 Cue.Attack => attack,
                 Cue.Phase => phase,
-                Cue.Parry => parry != null ? parry : phase,
+                Cue.Parry => parry,
+                Cue.ParryImpact => parryImpact,
+                Cue.Resonance => resonance,
+                Cue.FootstepLeft => NextFootstep(footstepLeft),
+                Cue.FootstepRight => NextFootstep(footstepRight),
                 Cue.Shot => shot != null ? shot : attack,
                 Cue.BossDefeat => bossDefeat != null ? bossDefeat : death,
                 _ => null
@@ -78,11 +88,19 @@ namespace NeonVeil
             if (cue == Cue.Win) { duckMusic = true; ApplySettings(); }
 
             if (effects == null || clip == null) return;
-            effects.PlayOneShot(clip);
-            if ((cue == Cue.Land || cue == Cue.Hurt || cue == Cue.Parry) && metalImpact != null)
+            effects.PlayOneShot(clip, cue == Cue.FootstepLeft || cue == Cue.FootstepRight ? .45f : 1f);
+            if ((cue == Cue.Land || cue == Cue.Hurt) && metalImpact != null)
                 effects.PlayOneShot(metalImpact, cue == Cue.Land ? 0.32f : 0.26f);
             if (cue == Cue.Collect && collectResonance != null)
                 effects.PlayOneShot(collectResonance, 0.42f);
+        }
+
+        private AudioClip NextFootstep(AudioClip fallback)
+        {
+            if (footstepVariations == null || footstepVariations.Length == 0) return fallback;
+            AudioClip clip = footstepVariations[footstepIndex];
+            footstepIndex = (footstepIndex + 1) % footstepVariations.Length;
+            return clip != null ? clip : fallback;
         }
 
         public void SetVolume(float volume) { SetMusicVolume(volume); }

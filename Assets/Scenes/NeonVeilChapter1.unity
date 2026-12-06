@@ -36693,7 +36693,16 @@ MonoBehaviour:
   win: {fileID: 8300000, guid: ce00081f4528ce04b89733826f6bcaf5, type: 3}
   attack: {fileID: 8300000, guid: d9da13b9d641426499502c0ebf59b033, type: 3}
   phase: {fileID: 8300000, guid: 3ef89ba88ebe1114f84e354511a405e5, type: 3}
-  parry: {fileID: 0}
+  parry: {fileID: 8300000, guid: 82c877a3e194ed440a140c84bf6037fe, type: 3}
+  parryImpact: {fileID: 8300000, guid: f8ae56e7fedd61245a18b63296170b00, type: 3}
+  resonance: {fileID: 8300000, guid: fb8d5c3e8fd645741a63aba6edbdacb8, type: 3}
+  footstepLeft: {fileID: 8300000, guid: 22c8ee80bdacada4c80f4a52a3d8a87a, type: 3}
+  footstepRight: {fileID: 8300000, guid: 478f441617e6e8145a97be8f38ceb515, type: 3}
+  footstepVariations:
+  - {fileID: 8300000, guid: 22c8ee80bdacada4c80f4a52a3d8a87a, type: 3}
+  - {fileID: 8300000, guid: 478f441617e6e8145a97be8f38ceb515, type: 3}
+  - {fileID: 8300000, guid: f1d3f5b45d1d5984f9011e0d60283969, type: 3}
+  - {fileID: 8300000, guid: 3a362aa922539e643b89f67ea80d1a24, type: 3}
   shot: {fileID: 0}
   bossDefeat: {fileID: 0}
   metalImpact: {fileID: 8300000, guid: 9d68eda22eb07e547877604e190f0e94, type: 3}
@@ -43015,6 +43024,7 @@ GameObject:
   - component: {fileID: 770839454}
   - component: {fileID: 770839451}
   - component: {fileID: 770839457}
+  - component: {fileID: 770839458}
   m_Layer: 2
   m_Name: Subject 09
   m_TagString: Untagged
@@ -43207,6 +43217,20 @@ MonoBehaviour:
   trail: {fileID: 1782324240}
   overheadArmorMaterial: {fileID: 2100000, guid: 0bb1697eea4e33d46adebe07971c3ccc, type: 2}
   swordLength: 1.2934504
+--- !u!114 &770839458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770839450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58f4878f95e499d4391d29a9cf030b20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NeonVeil.ArmoredFootsteps
+  game: {fileID: 1224458084}
+  strideDistance: 2.6
 --- !u!1 &772431169
 GameObject:
   m_ObjectHideFlags: 0

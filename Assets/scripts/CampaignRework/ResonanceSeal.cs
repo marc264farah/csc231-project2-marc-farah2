@@ -15,7 +15,6 @@ namespace NeonVeil
             IsBroken = true; barrier.enabled = false; visual.sprite = brokenArt;
             if (label != null) label.text = "ALIEN LOCK BROKEN";
             game.ShowObjectiveHint("GROWTH SHATTERED\nResonance Break also exposes the Carapace Brute's armor.");
-            NeonAudio.Instance?.Play(NeonAudio.Cue.Phase);
         }
     }
 }

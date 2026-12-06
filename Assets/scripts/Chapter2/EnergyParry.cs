@@ -65,7 +65,7 @@ namespace NeonVeil
             guardUntil = 0f;
             if (reflectionSparks != null) reflectionSparks.Play();
             presentation.PlayImpact(projectile.transform.position);
-            NeonAudio.Instance?.Play(NeonAudio.Cue.Parry);
+            NeonAudio.Instance?.Play(NeonAudio.Cue.ParryImpact);
             return true;
         }
 
