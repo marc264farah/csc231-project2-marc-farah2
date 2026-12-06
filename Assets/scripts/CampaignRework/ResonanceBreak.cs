@@ -10,6 +10,8 @@ namespace NeonVeil
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private SpriteRenderer chargeArt;
         [SerializeField] private Sprite[] burstFrames;
+        [SerializeField] private Material ringMaterial;
+        private MaterialPropertyBlock ringProperties;
         [SerializeField] private float chargeTime = .7f;
         [SerializeField] private float radius = 3.4f;
         private Subject09Controller player;
@@ -23,7 +25,7 @@ namespace NeonVeil
         public bool IsCharging => charged > 0;
         public bool IsShielded => isActiveAndEnabled && game.CanPlay && !player.IsDead &&
             (charged > 0 || Time.time < burstUntil || (action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing));
-        private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions.FindAction("Player/Interact", true); }
+        private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions.FindAction("Player/Interact", true); ringProperties = new MaterialPropertyBlock(); if (ringMaterial != null) chargeArt.sharedMaterial = ringMaterial; }
         private void OnEnable() { action?.Enable(); }
         private void OnDisable() { action?.Disable(); ResetCharge(); }
         private void Update()
@@ -42,9 +44,20 @@ namespace NeonVeil
             chargeArt.transform.position = transform.position;
             if (!chargeArt.enabled || burstFrames.Length == 0) return;
             chargeArt.sprite = burstFrames[burst ? Mathf.Clamp((int)((.3f - (burstUntil - Time.time)) / .075f), 0, burstFrames.Length - 1) : 0];
+            ApplyRingCrop();
             chargeArt.color = new Color(.65f, 1f, 1f, burst ? .9f : .2f + Charge * .6f);
             float size = burst ? radius * 2 : .8f + Charge;
             chargeArt.transform.localScale = Vector3.one * size / chargeArt.sprite.bounds.size.x;
+        }
+        private void ApplyRingCrop()
+        {
+            if (ringMaterial == null || chargeArt.sprite == null) return;
+            if (ringProperties == null) ringProperties = new MaterialPropertyBlock();
+            Rect rect = chargeArt.sprite.textureRect;
+            Texture2D texture = chargeArt.sprite.texture;
+            chargeArt.GetPropertyBlock(ringProperties);
+            ringProperties.SetVector("_UVRect", new Vector4(rect.x / texture.width, rect.y / texture.height, rect.width / texture.width, rect.height / texture.height));
+            chargeArt.SetPropertyBlock(ringProperties);
         }
         public void ResetCharge() { charged = readyAt = burstUntil = 0; if (chargeArt != null) chargeArt.enabled = false; }
         private void Release()

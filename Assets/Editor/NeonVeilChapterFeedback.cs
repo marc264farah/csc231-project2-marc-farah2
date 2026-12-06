@@ -40,6 +40,7 @@ namespace NeonVeil.Editor
                         var previous=data.FindProperty("meleeArc").objectReferenceValue as SpriteRenderer;if(previous!=null)previous.gameObject.SetActive(false);
                     }
                     foreach(var turret in Object.FindObjectsByType<TransitTurret>())if(!new SerializedObject(turret).FindProperty("training").boolValue)Set(turret.GetComponent<EnemyHealth>(),"maximumHealth",5);
+                    AddTransitReinforcements();
                     var drone=GameObject.Find("Interceptor 305")??GameObject.Find("Interceptor 312");drone.name="Interceptor 312";drone.transform.position=new Vector3(312,3.4f,0);Set(drone.GetComponent<CampaignEnemy>(),"patrolRange",1.2f);
                     foreach(var hazard in Object.FindObjectsByType<ChapterHazard>().Where(h=>h.Kind==ChapterHazard.HazardKind.RailSaw))
                     {
@@ -62,6 +63,27 @@ namespace NeonVeil.Editor
                 EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
             }
             AssetDatabase.SaveAssets();EditorSceneManager.OpenScene(Chapter2Path);
+        }
+        private static void AddTransitReinforcements()
+        {
+            var guards = Object.FindObjectsByType<CampaignEnemy>().Where(e => e.Kind == CampaignEnemy.EnemyKind.RailGuard).ToArray();
+            var drones = Object.FindObjectsByType<CampaignEnemy>().Where(e => e.Kind == CampaignEnemy.EnemyKind.Interceptor).ToArray();
+            foreach (var spawn in new[] {
+                (kind: CampaignEnemy.EnemyKind.RailGuard, x: 85f, y: 2.3f),
+                (kind: CampaignEnemy.EnemyKind.RailGuard, x: 225f, y: 0f),
+                (kind: CampaignEnemy.EnemyKind.RailGuard, x: 392f, y: 2.5f),
+                (kind: CampaignEnemy.EnemyKind.RailGuard, x: 433f, y: 3.3f),
+                (kind: CampaignEnemy.EnemyKind.Interceptor, x: 155f, y: 4f),
+                (kind: CampaignEnemy.EnemyKind.Interceptor, x: 285f, y: 5.2f) })
+            {
+                string name = spawn.kind + " " + spawn.x;
+                if (GameObject.Find(name) != null) continue;
+                var source = spawn.kind == CampaignEnemy.EnemyKind.RailGuard ? guards[0] : drones[0];
+                var enemy = Object.Instantiate(source, source.transform.parent);
+                enemy.name = name;
+                enemy.transform.position = new Vector3(spawn.x, spawn.y, 0);
+                Set(enemy, "patrolRange", 1.2f);
+            }
         }
         private static void ConfigureMatchingOverheadSword(Subject09Controller player, SideSwordSlash slash, Sprite blue)
         {

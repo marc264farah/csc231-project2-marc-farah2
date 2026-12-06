@@ -52,7 +52,7 @@ namespace NeonVeil
             int frame = 8 + (int)(Time.time * 2f) % 2;
             if (health.IsDefeated) frame = 11;
             else if (Time.time < hurtUntil) frame = 10;
-            else if (state == State.Windup) frame = Time.time - stateStarted < .3f ? 4 : 5;
+            else if (state == State.Windup) frame = Time.time - stateStarted < (kind == EnemyKind.RailGuard ? .13f : .3f) ? 4 : 5;
             else if (state == State.Strike) frame = 6;
             else if (state == State.Recover) frame = 7;
             else if (Flies || Mathf.Abs(body.linearVelocity.x) > .05f) frame = (int)(Time.time * 7f) % 4;
@@ -83,7 +83,7 @@ namespace NeonVeil
                 if (nearby && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                 float attackRange = kind == EnemyKind.RailGuard ? 2.3f : 2.45f;
                 if (nearby && (Flies || Mathf.Abs(difference.x) < attackRange))
-                { ChangeState(State.Windup, Flies ? .65f : kind == EnemyKind.CarapaceBrute ? .6f : .4f); return; }
+                { ChangeState(State.Windup, Flies ? .65f : kind == EnemyKind.CarapaceBrute ? .6f : .26f); return; }
                 // Chasing must not be reversed by the much smaller idle patrol boundary.
                 if (!nearby)
                 {
@@ -103,7 +103,7 @@ namespace NeonVeil
                     if (Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                     struck = false; ChangeState(State.Strike, .22f);
                 }
-                else if (state == State.Strike) ChangeState(State.Recover, Flies ? .95f : .55f);
+                else if (state == State.Strike) ChangeState(State.Recover, Flies ? .95f : kind == EnemyKind.RailGuard ? .32f : .55f);
                 else ChangeState(State.Patrol, 0);
             }
             if (state != State.Strike || struck || Time.time - stateStarted < .06f) return;
