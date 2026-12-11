@@ -15,6 +15,7 @@ namespace NeonVeil
         private Coroutine hitFlash;
         private ChapterEnemy enemy;
         private RailwardenBoss boss;
+        private VeilheartBoss coreBoss;
         private TransitTurret turret;
         private CampaignEnemy campaignEnemy;
 
@@ -25,6 +26,7 @@ namespace NeonVeil
         {
             enemy = GetComponent<ChapterEnemy>();
             boss = GetComponent<RailwardenBoss>();
+            coreBoss = GetComponent<VeilheartBoss>();
             turret = GetComponent<TransitTurret>();
             campaignEnemy = GetComponent<CampaignEnemy>();
             currentHealth = maximumHealth;
@@ -35,7 +37,7 @@ namespace NeonVeil
         public void TakeDamage(int damage, bool bladeStrike = false)
         {
             if (IsDefeated || damage <= 0) return;
-            if ((boss != null && !boss.TryAcceptHit()) || (turret != null && turret.BlocksNormalDamage) || (campaignEnemy != null && !campaignEnemy.AcceptsDamage(bladeStrike))) return;
+            if ((coreBoss != null && !coreBoss.TryAcceptHit(bladeStrike)) || (boss != null && !boss.TryAcceptHit()) || (turret != null && turret.BlocksNormalDamage) || (campaignEnemy != null && !campaignEnemy.AcceptsDamage(bladeStrike))) return;
             currentHealth = Mathf.Max(0, currentHealth - damage);
             if (healthFill != null)
             {
@@ -49,6 +51,7 @@ namespace NeonVeil
                 if (hitFlash != null) StopCoroutine(hitFlash);
                 enemy?.OnDefeated();
                 boss?.OnDefeated();
+                coreBoss?.OnDefeated();
                 turret?.OnDefeated();
                 campaignEnemy?.OnDefeated();
                 GetComponent<Collider2D>().enabled = false;
@@ -60,6 +63,7 @@ namespace NeonVeil
 
             enemy?.OnHit();
             boss?.OnHit();
+            coreBoss?.OnHit();
             campaignEnemy?.OnHit();
             if (bodySprite == null) return;
             if (hitFlash != null) StopCoroutine(hitFlash);
@@ -77,7 +81,7 @@ namespace NeonVeil
         {
             if (bodySprite != null) bodySprite.color = Color.white;
             yield return new WaitForSeconds(0.32f);
-            if (boss == null) gameObject.SetActive(false);
+            if (boss == null && coreBoss == null) gameObject.SetActive(false);
         }
 
         private IEnumerator FlashOnHit()

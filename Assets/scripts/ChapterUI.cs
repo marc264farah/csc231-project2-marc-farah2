@@ -67,11 +67,11 @@ namespace NeonVeil
             if (tutorialLabel != null)
             {
                 float scale = Mathf.Min(1f, GetComponent<RectTransform>().rect.width / 1280f);
-                bool bossVisible = boss != null && boss.IsActive && !boss.IsDefeated;
+                bool bossVisible = (boss != null && boss.IsActive && !boss.IsDefeated) || (core != null && core.FinalBoss != null && core.FinalBoss.IsActive && !core.FinalBoss.IsDefeated);
                 ((RectTransform)tutorialLabel.transform.parent).anchoredPosition = new Vector2(0, -(bossVisible ? 240f : 190f) * scale);
             }
             if (priorityAlert && hideCheckpointAt > Time.time) hideCheckpointAt += Time.deltaTime;
-            checkpointLabel.gameObject.SetActive(!priorityAlert && Time.time < hideCheckpointAt);
+            checkpointLabel.gameObject.SetActive(!priorityAlert && !(core != null && core.FinalBoss != null && core.FinalBoss.IsActive) && Time.time < hideCheckpointAt);
             if (parry != null && parryLabel != null)
                 parryLabel.text = parry.Remaining > 0 ? $"PARRY [RMB] {parry.Remaining:0.0}s" : "PARRY [RMB] READY";
             if (core != null) defeatLabel.text = core.StatusLine;
@@ -83,7 +83,13 @@ namespace NeonVeil
                 bossLabel.text = $"RAILWARDEN  {boss.CurrentHealth}/18\n{boss.Status}";
                 defeatLabel.text = boss.IsDefeated ? "RAILWARDEN DISABLED" : "OBJECTIVE: DISABLE RAILWARDEN";
             }
-            if (tutorialLabel != null && Time.time >= hideHintAt)
+            if (core != null && core.FinalBoss != null && bossPanel != null)
+            {
+                var finalBoss = core.FinalBoss;
+                bossPanel.SetActive(finalBoss.IsActive && !finalBoss.IsDefeated);
+                bossLabel.text = $"VEILHEART SOVEREIGN - PHASE {finalBoss.Phase}  {finalBoss.CurrentHealth}/12\n{finalBoss.Status}";
+            }
+            if (tutorialLabel != null && (Time.time >= hideHintAt || (core != null && core.FinalBoss != null && core.FinalBoss.IsActive)))
                 tutorialLabel.transform.parent.gameObject.SetActive(false);
             if (lastHealth != player.CurrentHealth)
             {

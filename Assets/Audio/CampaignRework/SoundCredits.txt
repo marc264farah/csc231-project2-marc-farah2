@@ -15,3 +15,7 @@ Resonance charge: edited from the existing Kenney Sci-fi Sounds thruster recordi
 Filtered and looped; its pitch and volume rise with the charge in game.
 License: CC0 1.0.
 https://kenney.nl/assets/sci-fi-sounds
+
+Victory_CoreSecured.wav: original synthesis created for NEON VEIL.
+Rising minor-key synth motif, metallic impact, low reactor pad and short stereo reflections; no external recording used.
+

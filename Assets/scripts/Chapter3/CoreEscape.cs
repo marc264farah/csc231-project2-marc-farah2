@@ -15,6 +15,8 @@ namespace NeonVeil
         [SerializeField] private SpriteRenderer exitBeam;
         [SerializeField] private EnemyHealth[] exitGuards;
         [SerializeField] private ResonanceSeal finalSeal;
+        [SerializeField] private VeilheartBoss finalBoss;
+        public VeilheartBoss FinalBoss => finalBoss;
         [SerializeField] private TextMesh consoleLabel;
         [SerializeField] private float escapeTime = 85f;
         [SerializeField] private ParticleSystem sealingBurst;
@@ -28,10 +30,11 @@ namespace NeonVeil
         }
         public int BrokenSeals { get { int count = 0; foreach (var seal in resonanceSeals) if (seal.IsBroken) count++; return count; } }
         public bool CanSeal => resonanceSeals.Length > 0 ? BrokenSeals == resonanceSeals.Length : router != null && router.AllRouted;
-        public bool CanExtract => CanSeal && IsSealed && DefeatedGuards == exitGuards.Length && (finalSeal == null || finalSeal.IsBroken);
-        public string StatusLine => !IsSealed ? $"ALIEN LOCKS {BrokenSeals}/{resonanceSeals.Length}" :
+        public bool CanFaceBoss => CanSeal && IsSealed && DefeatedGuards == exitGuards.Length && (finalSeal == null || finalSeal.IsBroken);
+        public bool CanExtract => CanFaceBoss && (finalBoss == null || finalBoss.IsDefeated);
+        public string StatusLine => finalBoss != null && finalBoss.ArenaReached ? (finalBoss.IsDefeated ? "VEILHEART DESTROYED" : $"VEILHEART {finalBoss.CurrentHealth}/12") : !IsSealed ? $"ALIEN LOCKS {BrokenSeals}/{resonanceSeals.Length}" :
             $"EVAC {Mathf.CeilToInt(remaining) / 60}:{Mathf.CeilToInt(remaining) % 60:00}  |  GUARDS {DefeatedGuards}/{exitGuards.Length}";
-        public string ExtractionHint => !CanSeal ? "EXIT LOCKED\nShatter all three alien locks with a charged Resonance Break." : !IsSealed ?
+        public string ExtractionHint => finalBoss != null && !finalBoss.IsDefeated && finalBoss.ArenaReached ? "EXIT SHIELDED\nDefeat the Veilheart Sovereign: parry, Resonance Break, then sword strikes." : !CanSeal ? "EXIT LOCKED\nShatter all three alien locks with a charged Resonance Break." : !IsSealed ?
             "EXIT LOCKED\nSeal the outbreak core at its console first." : DefeatedGuards < exitGuards.Length ? "EXIT SHIELDED\nBreak Brute armor, finish it with your sword, and parry the shielded Weaver." : "EXIT ENTANGLED\nRelease Resonance Break beside the final alien lock.";
 
         private void Update()
@@ -48,6 +51,8 @@ namespace NeonVeil
             exitBarrier.enabled = !open;
             exitBeam.enabled = !open;
             if (!game.CanPlay || !IsSealed) return;
+            // The evacuation traversal is timed; the final duel has its own checkpoint.
+            if (finalBoss != null && finalBoss.ArenaReached) return;
             remaining = Mathf.Max(0, remaining - Time.deltaTime);
             if (remaining <= 0f)
             {
@@ -64,14 +69,17 @@ namespace NeonVeil
             remaining = escapeTime;
             if (sealingBurst != null) sealingBurst.Play();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Phase);
-            game.SetSection(5, "05  LAST SIGNAL", "Break armor, slash exposed Brutes, parry the Weaver, then shatter the exit lock.");
+            game.SetSection(5, "05  LAST SIGNAL", "Break armor, parry the Weaver, shatter the exit lock, then face the Veilheart.");
             game.ShowObjectiveHint("CORE SEALED - EVACUATE\nBreak armor, slash the exposed Brutes, and reflect the shielded Weaver's glob.");
             return true;
         }
 
         public void ResetEscape()
         {
-            IsSealed = false;
+            // A boss retry stays in its arena instead of requiring another full evacuation.
+            bool bossRetry = finalBoss != null && finalBoss.ArenaReached;
+            finalBoss?.ResetEncounter();
+            IsSealed = bossRetry;
             remaining = 0f;
             entryBarrier.enabled = true;
             entryBeam.enabled = true;

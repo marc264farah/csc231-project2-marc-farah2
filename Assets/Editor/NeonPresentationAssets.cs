@@ -112,7 +112,7 @@ namespace NeonVeil.Editor
             fields.FindProperty("land").objectReferenceValue = PolishedAudio("Land_MetalFoot.wav") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Land);
             fields.FindProperty("collect").objectReferenceValue = PolishedAudio("Collect_Energy.wav") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Collect);
             fields.FindProperty("hurt").objectReferenceValue = PolishedAudio("Hurt_Suit.wav") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Hurt);
-            fields.FindProperty("win").objectReferenceValue = PolishedAudio("Win_Extraction.mp3") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Win);
+            fields.FindProperty("win").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/CampaignRework/Victory_CoreSecured.wav") ?? PolishedAudio("Win_Extraction.mp3") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Win);
             fields.FindProperty("attack").objectReferenceValue = PolishedAudio("Attack_Energy.ogg") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Attack);
             fields.FindProperty("phase").objectReferenceValue = PolishedAudio("Phase_Forcefield.ogg") ?? NeonPlaceholderAudio.GetCue(NeonAudio.Cue.Phase);
             fields.FindProperty("metalImpact").objectReferenceValue = PolishedAudio("Land_ArmorImpact.ogg");

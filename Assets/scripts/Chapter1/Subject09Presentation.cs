@@ -108,8 +108,9 @@ namespace NeonVeil
                 float visualHeight = 0f;
                 if (pose == Pose.Idle)
                 {
-                    visualScale = 1.16f;
-                    visualHeight = 0.06f;
+                    visualScale = 1.26f;
+                    // Enlarge the idle build without moving its painted boot baseline.
+                    visualHeight = .06f + (visualScale - 1.16f) * armorScale.y * 1.85f;
                 }
                 else if (pose == Pose.Jump)
                 {

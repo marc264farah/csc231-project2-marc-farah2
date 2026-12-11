@@ -90,7 +90,7 @@ namespace NeonVeil
                     else SetState(BossState.Charging, 1.05f);
                     break;
                 case BossState.SweepWarning:
-                    SetState(BossState.Sweeping, .28f);
+                    SetState(BossState.Sweeping, .18f);
                     break;
                 case BossState.Sweeping:
                     SetState(BossState.Recovering, .65f);

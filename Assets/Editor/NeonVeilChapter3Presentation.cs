@@ -146,7 +146,10 @@ namespace NeonVeil.Editor
             }
             var reactor = CoreSprite("OutbreakReactor");
             foreach (float x in new[] { 45f, 150f, 265f, 380f, 495f })
-                Block(near, "Reactor beyond the haze", new Vector2(x, -2), Vector2.one * (7f / reactor.bounds.size.y), new Color(.5f, .58f, .7f, 1f), reactor, -25);
+            {
+                var supported = Block(near, "Reactor beyond the haze", new Vector2(x, -2), Vector2.one * (7f / reactor.bounds.size.y), new Color(.5f, .58f, .7f, 1f), reactor, -25);
+                NeonVeilScenerySupports.Attach(supported, true);
+            }
             root.gameObject.AddComponent<NeonParallax>().Setup(camera, far, middle, near);
             var motes = Group("Core drifting motes", camera).gameObject.AddComponent<ParticleSystem>();
             motes.transform.localPosition = new Vector3(0, 0, 10); motes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);

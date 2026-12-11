@@ -146,8 +146,10 @@ namespace NeonVeil.Editor
                     alignment = SpriteAlignment.Custom, pivot = pivots[i] };
             }
             // This changes sprite slicing metadata only; generated image pixels are preserved.
-            provider.SetSpriteRects(metadata);
-            provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(metadata.Select(r => new SpriteNameFileIdPair(r.name, r.spriteID)));
+            // Keep the painted steel support slice when refreshing the four main props.
+            var imported = metadata.Concat(previousRects.Where(r => r.name == "PaintedSuspensionPost")).ToArray();
+            provider.SetSpriteRects(imported);
+            provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(imported.Select(r => new SpriteNameFileIdPair(r.name, r.spriteID)));
             provider.Apply();
             importer.isReadable = false;
             importer.SaveAndReimport();
@@ -236,7 +238,8 @@ namespace NeonVeil.Editor
             Sprite gantry=TransitSprite("TransitGantry");
             foreach(float x in new[]{10f,95f,200f,310f,410f,510f})
             {
-                var renderer=Block(near,"Suspended transit gantry",new Vector2(x,-1),Vector2.one*(8.2f/gantry.bounds.size.y),new Color(0.65f,0.78f,0.86f,0.65f),gantry,-18);
+                var renderer=Block(near,"Suspended transit gantry",new Vector2(x,-1),Vector2.one*(8.2f/gantry.bounds.size.y),new Color(0.65f,0.78f,0.86f,1f),gantry,-18);
+                NeonVeilScenerySupports.Attach(renderer, false);
             }
             root.gameObject.AddComponent<NeonParallax>().Setup(camera,far,middle,near);
             var rain=Group("Transit rain",camera).gameObject.AddComponent<ParticleSystem>();rain.transform.localPosition=new Vector3(0,7,10);

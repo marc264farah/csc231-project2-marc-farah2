@@ -15,6 +15,7 @@ namespace NeonVeil
         private Collider2D sourceCollider;
         private TransitTurret turret;
         private RailwardenBoss boss;
+        private VeilheartBoss coreBoss;
         private float expiresAt;
         private float speed;
         private int damage;
@@ -35,20 +36,27 @@ namespace NeonVeil
             game = chapter;
             turret = sourceTurret;
             boss = sourceBoss;
+            coreBoss = null;
             campaignEnemy = null;
             BeginFlight(chapter, direction, shotSpeed, shotDamage);
         }
 
         public void LaunchFromEnemy(ChapterGame chapter, Vector2 direction, float shotSpeed, CampaignEnemy source)
         {
-            turret = null; boss = null; campaignEnemy = source;
+            turret = null; boss = null; coreBoss = null; campaignEnemy = source;
+            BeginFlight(chapter, direction, shotSpeed, 1);
+        }
+
+        public void LaunchFromCoreBoss(ChapterGame chapter, Vector2 direction, float shotSpeed, VeilheartBoss source)
+        {
+            turret = null; boss = null; campaignEnemy = null; coreBoss = source;
             BeginFlight(chapter, direction, shotSpeed, 1);
         }
 
         private void BeginFlight(ChapterGame chapter, Vector2 direction, float shotSpeed, int shotDamage)
         {
             game = chapter;
-            sourceCollider = turret != null ? turret.GetComponent<Collider2D>() : boss != null ? boss.GetComponent<Collider2D>() : campaignEnemy.GetComponent<Collider2D>();
+            sourceCollider = coreBoss != null ? coreBoss.GetComponent<Collider2D>() : turret != null ? turret.GetComponent<Collider2D>() : boss != null ? boss.GetComponent<Collider2D>() : campaignEnemy.GetComponent<Collider2D>();
             Physics2D.IgnoreCollision(ownCollider, sourceCollider);
             speed = shotSpeed;
             damage = shotDamage;
@@ -78,7 +86,7 @@ namespace NeonVeil
             IsReflected = true;
             Physics2D.IgnoreCollision(ownCollider, sourceCollider, false);
             Physics2D.IgnoreCollision(ownCollider, playerCollider, true);
-            Vector2 target = boss != null ? boss.CorePosition : turret != null ? (Vector2)turret.transform.position + Vector2.up * .7f : campaignEnemy.ReflectionTarget;
+            Vector2 target = coreBoss != null ? coreBoss.CorePosition : boss != null ? boss.CorePosition : turret != null ? (Vector2)turret.transform.position + Vector2.up * .7f : campaignEnemy.ReflectionTarget;
             expiresAt = Time.time + 5f;
             speed *= 1.3f;
             SetDirection(target - body.position);
@@ -104,7 +112,8 @@ namespace NeonVeil
             }
             else if (IsReflected && other == sourceCollider)
             {
-                if (boss != null) boss.ReceiveReflection();
+                if (coreBoss != null) coreBoss.ReceiveReflection();
+                else if (boss != null) boss.ReceiveReflection();
                 else if (turret != null) turret.ReceiveReflection();
                 else campaignEnemy.ReceiveReflection();
                 Destroy(gameObject);

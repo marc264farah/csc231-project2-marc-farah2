@@ -88,6 +88,7 @@ namespace NeonVeil
             {
                 targets[i].GetComponentInParent<ResonanceSeal>()?.Break();
                 targets[i].GetComponentInParent<CampaignEnemy>()?.ReceiveResonance();
+                targets[i].GetComponentInParent<VeilheartBoss>()?.ReceiveResonance();
             }
             GetComponent<Subject09Presentation>()?.PlayImpact(transform.position);
             NeonAudio.Instance?.Play(NeonAudio.Cue.Resonance);

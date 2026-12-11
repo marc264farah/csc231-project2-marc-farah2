@@ -13,7 +13,27 @@ namespace NeonVeil.Editor
         [MenuItem("NEON VEIL/Repair Carapace Sprite Outlines")]
         public static void RepairCarapaceOutlines()
         {
-            const string path = "Assets/Sprites/CampaignRework/CarapaceBrute.png";
+            RepairOutlines("Assets/Sprites/CampaignRework/CarapaceBrute.png");
+        }
+
+        [MenuItem("NEON VEIL/Repair Spore Weaver Sprite Outlines")]
+        public static void RepairSporeWeaverOutlines()
+        {
+            RepairOutlines("Assets/Sprites/CampaignRework/SporeWeaver.png");
+        }
+
+        public static void RepairVeilheartOutlines()
+        {
+            RepairOutlines("Assets/Sprites/CampaignRework/VeilheartSovereign.png");
+        }
+
+        public static void RepairVeilheartPhaseTwoOutlines()
+        {
+            RepairOutlines("Assets/Sprites/CampaignRework/VeilheartSovereignPhase2.png");
+        }
+
+        private static void RepairOutlines(string path)
+        {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             var factory = new SpriteDataProviderFactories();
@@ -25,6 +45,14 @@ namespace NeonVeil.Editor
             var rects = provider.GetSpriteRects();
             foreach (var sprite in rects)
             {
+                if (sprite.name == "CarapaceBrute_06")
+                {
+                    // The slash crosses the atlas cell boundary. Preserve its original world pivot.
+                    // A tight body outline excludes the neighboring recovery pose inside this wider crop.
+                    float anchorX = sprite.rect.x + sprite.pivot.x * sprite.rect.width;
+                    sprite.rect = new Rect(588, 474, 418, 314);
+                    sprite.pivot = new Vector2((anchorX - sprite.rect.x) / sprite.rect.width, sprite.pivot.y);
+                }
                 object[] arguments = { texture, sprite.rect, .4f, (byte)16, false, null, false };
                 generate.Invoke(null, arguments);
                 var shapes = (Vector2[][])arguments[5];
