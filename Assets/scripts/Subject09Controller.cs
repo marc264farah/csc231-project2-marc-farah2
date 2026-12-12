@@ -46,6 +46,7 @@ namespace NeonVeil
         private float moveInput;
         private float previousVerticalVelocity;
         private bool jumpHeld;
+        private float speedBoostUntil;
         private MovingTransitPlatform ridingPlatform;
 
         public bool IsGrounded { get; private set; }
@@ -54,6 +55,23 @@ namespace NeonVeil
         public int MaximumHealth => maximumHealth;
         public bool IsDead => CurrentHealth == 0;
         public bool IsPhasing => Time.time < phaseUntil;
+        public float SpeedBoostRemaining => Mathf.Max(0f, speedBoostUntil - Time.time);
+        public float NormalMoveSpeed => moveSpeed * (SpeedBoostRemaining > 0f ? 1.25f : game.EvacuationSprint ? 1.2f : 1f);
+
+        public bool ApplySpeedBoost()
+        {
+            if (!game.CanPlay || IsDead || SpeedBoostRemaining > 0f) return false;
+            speedBoostUntil = Time.time + 4f;
+            return true;
+        }
+
+        public bool RestoreHealth(int amount)
+        {
+            if (IsDead || amount <= 0 || CurrentHealth >= maximumHealth) return false;
+            CurrentHealth = Mathf.Min(maximumHealth, CurrentHealth + amount);
+            return true;
+        }
+
 
         private void Awake()
         {
@@ -155,7 +173,7 @@ namespace NeonVeil
                 return;
             }
 
-            velocity.x = Mathf.MoveTowards(velocity.x, moveInput * moveSpeed, acceleration * Time.fixedDeltaTime);
+            velocity.x = Mathf.MoveTowards(velocity.x, moveInput * NormalMoveSpeed, acceleration * Time.fixedDeltaTime);
             if (jumpQueuedUntil >= Time.time && groundedUntil >= Time.time)
             {
                 float platformVerticalSpeed = ridingPlatform != null ? ridingPlatform.Delta.y / Time.fixedDeltaTime : 0f;
@@ -213,7 +231,7 @@ namespace NeonVeil
 
         public bool BeginPhase(float speed, float duration)
         {
-            if (!game.CanPlay || IsDead || IsPhasing || Time.time < knockbackUntil)
+            if (!game.CanPlay || IsDead || IsPhasing || GetComponent<PlayerShield>()?.IsBusy == true || Time.time < knockbackUntil)
                 return false;
 
             phaseSpeed = speed;
@@ -244,8 +262,11 @@ namespace NeonVeil
 
         public void TakeDamage(int damage, Vector2 source)
         {
-            if (!game.CanPlay || IsDead || IsPhasing || GetComponent<ResonanceBreak>()?.IsShielded == true || Time.time < invulnerableUntil || damage <= 0)
+            if (!game.CanPlay || IsDead || IsPhasing || Time.time < invulnerableUntil || damage <= 0)
                 return;
+            var shield = GetComponent<PlayerShield>();
+            if (shield != null && shield.IsActive) { shield.AbsorbHit(); return; }
+            if (GetComponent<ResonanceBreak>()?.IsShielded == true) return;
 
             CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
             if (IsDead)
@@ -271,6 +292,7 @@ namespace NeonVeil
         private void Die()
         {
             ridingPlatform = null;
+            speedBoostUntil = 0f;
             CurrentHealth = 0;
             body.linearVelocity = Vector2.zero;
             body.simulated = false;
@@ -284,6 +306,7 @@ namespace NeonVeil
         public void Revive(Vector2 position)
         {
             ridingPlatform = null;
+            speedBoostUntil = 0f;
             body.position = position;
             transform.position = position;
             body.linearVelocity = Vector2.zero;

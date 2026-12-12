@@ -5,6 +5,7 @@ namespace NeonVeil
     [RequireComponent(typeof(EnemyHealth))]
     public class RailwardenBoss : MonoBehaviour
     {
+        public enum SweepWarningStage { None, BlueOne, BlueTwo, Jump }
         private enum BossState { Dormant, Charging, Recovering, Exposed, SweepWarning, Sweeping, Defeated }
         [SerializeField] private ChapterGame game;
         [SerializeField] private Subject09Controller player;
@@ -35,6 +36,11 @@ namespace NeonVeil
         public bool CanBeDamaged => state == BossState.Exposed && (reflectedHit || followUpHits > 0);
         public int FollowUpHits => followUpHits;
         public int CurrentHealth => health.CurrentHealth;
+        public SweepWarningStage WarningStage => state != BossState.SweepWarning ? SweepWarningStage.None :
+            Time.time - stateStarted < .75f ? SweepWarningStage.BlueOne :
+            Time.time - stateStarted < 1.3f ? SweepWarningStage.BlueTwo : SweepWarningStage.Jump;
+        public float WarningRemaining => state == BossState.SweepWarning ? Mathf.Max(0f, stateUntil - Time.time) : 0f;
+        public bool IsSweepActive => state == BossState.Sweeping;
         public Vector2 CorePosition => (Vector2)transform.position + new Vector2(coreOffset.x * -facing, coreOffset.y);
         public string Status => state == BossState.Exposed ? $"CORE EXPOSED - {followUpHits} STRIKES LEFT" :
             state == BossState.SweepWarning ? (Time.time - stateStarted < .75f ? "BLUE 1/2 - GET READY" : Time.time - stateStarted < 1.3f ? "BLUE 2/2 - GET READY" : "JUMP NOW - RED NEXT") :
@@ -126,9 +132,9 @@ namespace NeonVeil
             player.GetComponent<Subject09Presentation>()?.PlayImpact(CorePosition);
         }
 
-        public bool TryAcceptHit()
+        public bool TryAcceptHit(bool bladeStrike = false)
         {
-            if (!CanBeDamaged) return false;
+            if (!CanBeDamaged || (!reflectedHit && !bladeStrike)) return false;
             if (!reflectedHit) followUpHits--;
             return true;
         }
@@ -144,7 +150,7 @@ namespace NeonVeil
             SetBarriers(false);
             if (defeatSparks != null) defeatSparks.Play();
             NeonAudio.Instance?.Play(NeonAudio.Cue.BossDefeat);
-            game.ShowObjectiveHint("RAILWARDEN DISABLED\nThe exit is open. Reach the transit gate.");
+            game.ShowObjectiveHint(game.EnemyDefeats >= game.RequiredDefeats ? "RAILWARDEN DISABLED\nThe exit is open. Reach the transit gate." : "RAILWARDEN DISABLED\nDefeat the remaining hostiles to unlock extraction.");
         }
 
         public void ResetEncounter()
@@ -166,4 +172,5 @@ namespace NeonVeil
         }
     }
 }
+
 

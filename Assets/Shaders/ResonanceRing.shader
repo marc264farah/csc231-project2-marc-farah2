@@ -4,6 +4,7 @@ Shader "NEON VEIL/Resonance Ring"
     {
         _MainTex ("Sprite Texture", 2D) = "white" {}
         _UVRect ("Sprite UV rectangle", Vector) = (0,0,1,1)
+        _TintEnergy ("Use energy tint", Float) = 0
         [MaterialToggle] _ZWrite("ZWrite", Float) = 0
 
         // Legacy properties. They're here so that materials using this shader can gracefully fallback to the legacy sprite shader.
@@ -53,6 +54,7 @@ Shader "NEON VEIL/Resonance Ring"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float4 _UVRect;
+                half _TintEnergy;
             CBUFFER_END
 
             Varyings UnlitVertex(Attributes input)
@@ -73,7 +75,7 @@ Shader "NEON VEIL/Resonance Ring"
                 float2 ringUV = (input.uv - _UVRect.xy) / max(_UVRect.zw, float2(.00001,.00001));
                 // Fade atlas haze before it reaches the rectangular sprite edges.
                 float radial = 1.0 - smoothstep(.82, .98, length((ringUV - .5) * 2.0));
-                return half4(painted.rgb*input.color.rgb,painted.a*input.color.a*radial);
+                return half4(lerp(painted.rgb,brightness.xxx,saturate(_TintEnergy))*input.color.rgb,painted.a*input.color.a*radial);
             }
             ENDHLSL
         }

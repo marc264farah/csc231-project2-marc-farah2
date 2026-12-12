@@ -21,11 +21,13 @@ namespace NeonVeil
         private float retryExtractionAt;
         private Collider2D extractionPlayer;
         private BoxCollider2D markerCollider;
+        private Transform extractionSubject;
 
         private void Awake()
         {
             markerCollider = GetComponent<BoxCollider2D>();
             if (kind != MarkerKind.Extraction) return;
+            extractionSubject = FindAnyObjectByType<Subject09Controller>()?.transform;
             if (extractionGate == null)
                 extractionGate = transform.Find("Painted extraction gate")?.GetComponent<SpriteRenderer>();
             if (extractionGlow == null)
@@ -35,6 +37,11 @@ namespace NeonVeil
 
         private void Update()
         {
+            // A reminder appears on approach without adding another extraction requirement.
+            if (kind == MarkerKind.Extraction && extractionSubject != null && game.CanPlay &&
+                Mathf.Abs(extractionSubject.position.x - transform.position.x) <= 9f &&
+                Mathf.Abs(extractionSubject.position.y - transform.position.y) <= 5f)
+                game.WarnAboutMissingCells();
             // A resting Rigidbody2D may stop sending trigger-stay messages.
             if (kind == MarkerKind.Extraction && game.CanPlay && extractionPlayer != null &&
                 markerCollider.bounds.Intersects(extractionPlayer.bounds) && Time.time >= retryExtractionAt)

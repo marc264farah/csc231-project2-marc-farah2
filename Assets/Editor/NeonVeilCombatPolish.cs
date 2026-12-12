@@ -119,6 +119,9 @@ namespace NeonVeil.Editor
             FinaleDeck(route,560,575,.8f);FinaleDeck(route,579,594,1.6f);FinaleDeck(route,598,617,.6f);FinaleDeck(route,621,651,0);
             NewEnemy(root,game,player,CampaignEnemy.EnemyKind.CarapaceBrute,202,2.3f);NewEnemy(root,game,player,CampaignEnemy.EnemyKind.CarapaceBrute,258,2);
             NewEnemy(root,game,player,CampaignEnemy.EnemyKind.SporeWeaver,194,2.8f);NewEnemy(root,game,player,CampaignEnemy.EnemyKind.SporeWeaver,389,.5f);
+            NewEnemy(root,game,player,CampaignEnemy.EnemyKind.SporeWeaver,444,2.1f);
+            NewEnemy(root,game,player,CampaignEnemy.EnemyKind.CarapaceBrute,526,1.8f);
+            NewEnemy(root,game,player,CampaignEnemy.EnemyKind.SporeWeaver,603,1.6f);
             var addedBrute=NewEnemy(root,game,player,CampaignEnemy.EnemyKind.CarapaceBrute,568,.8f);
             var addedWeaver=NewEnemy(root,game,player,CampaignEnemy.EnemyKind.SporeWeaver,508,3.5f);
             GameObject.Find("SporeWeaver 588").transform.position=new Vector2(588,2.1f);GameObject.Find("SporeWeaver 612").transform.position=new Vector2(612,1.1f);
@@ -128,7 +131,6 @@ namespace NeonVeil.Editor
                 Set(enemy,"speed",2.1f,"requiresBladeFinisher",guards.Contains(enemy));
                 var indicator=ReworkVisual(enemy.transform,"Painted armor indicator",ReworkFrames("CampaignEffects")[14],new Vector2(0,1.6f),new Vector2(.65f,.57f),11);indicator.enabled=false;indicator.sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/CampaignRework/PaintedEnergy.mat");Set(enemy,"energyIndicator",indicator);
             }
-            CampaignSceneSetup.ArrayReferences(core,"exitGuards",guards.Select(e=>e.GetComponent<EnemyHealth>()).ToArray());
             var finalSeal=NewSeal(root,game,626,0);Set(core,"finalSeal",finalSeal,"escapeTime",115f,"consoleLabel",GameObject.Find("Core console label").GetComponent<TextMesh>());
             NewHazard(root,game,player,ChapterHazard.HazardKind.CeilingTendril,584,1.6f);
             NewHazard(root,game,player,ChapterHazard.HazardKind.SporeVent,574,.8f);
@@ -143,7 +145,7 @@ namespace NeonVeil.Editor
             foreach(var tutorial in Object.FindObjectsByType<ChapterTutorial>())
             {
                 var d=new SerializedObject(tutorial);string text=d.FindProperty("message").stringValue;
-                if(text.Contains("95 seconds")||text.Contains("85 second"))Set(tutorial,"message","FINAL CHALLENGE\nBreak Brute armor, finish it with your sword, parry the shielded Weaver, and shatter the final lock. Escape in 115 seconds.");
+                if(text.Contains("95 seconds")||text.Contains("85 second"))Set(tutorial,"message","FINAL CHALLENGE\nBreak three locks and defeat five aliens before sealing the core. Sprint to the arena and break the last lock.");
                 if(tutorial.name=="Transit tutorial 45")Set(tutorial,"message","BROKEN WALKWAYS\nJump between cyan-edged decks. Swelling pods release toxic spores: wait for them to close.");
             }
         }

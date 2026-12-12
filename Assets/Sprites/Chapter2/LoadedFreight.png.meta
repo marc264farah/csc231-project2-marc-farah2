@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: 92422d94fa74d0f4ebafa1166c97554e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 169959692339544463
+    second: LoadedFreight_0
+  - first:
+      213: -2725301836697870679
+    second: LoadedFreight_1
+  - first:
+      213: 8096882989035601964
+    second: LoadedFreight_2
+  - first:
+      213: -223382090634327778
+    second: LoadedFreight_3
+  - first:
+      213: -5360541533977244828
+    second: LoadedFreight_4
+  - first:
+      213: 4530897107599398881
+    second: LoadedFreight_5
+  - first:
+      213: -4494710072777987154
+    second: LoadedFreight_6
+  - first:
+      213: 5081312036337815414
+    second: LoadedFreight_7
+  - first:
+      213: 2910365404318919703
+    second: LoadedFreight_8
+  - first:
+      213: 3527392060950955598
+    second: LoadedFreight_9
+  - first:
+      213: 8988110461633029807
+    second: LoadedFreight_10
+  - first:
+      213: -6611564066563840913
+    second: LoadedFreight_11
+  - first:
+      213: -1356537242746415037
+    second: LoadedFreight_12
+  - first:
+      213: -1550849685527554715
+    second: LoadedFreight_13
+  - first:
+      213: 7383190678482514016
+    second: LoadedFreight_14
+  - first:
+      213: -2317239559329836594
+    second: LoadedFreight_15
+  - first:
+      213: -6591295078515379794
+    second: LoadedFreight_16
+  - first:
+      213: 2121740907370791569
+    second: LoadedFreight_17
+  - first:
+      213: -6228622682054287457
+    second: LoadedFreight_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: LoadedFreight_0
+      rect:
+        serializedVersion: 2
+        x: 2062
+        y: 713
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8188009071db5200800000000000000
+      internalID: 169959692339544463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2159
+        height: 708
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ae57e53b68cd2ad0800000000000000
+      internalID: -2725301836697870679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_2
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 642
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c20ce5ded28ed5070800000000000000
+      internalID: 8096882989035601964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_3
+      rect:
+        serializedVersion: 2
+        x: 1995
+        y: 642
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e198e8e0c2366ecf0800000000000000
+      internalID: -223382090634327778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_4
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 33
+        width: 17
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46b0f8f40e78b95b0800000000000000
+      internalID: -5360541533977244828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_5
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 28
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e79e44e9eaf0ee30800000000000000
+      internalID: 4530897107599398881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_6
+      rect:
+        serializedVersion: 2
+        x: 2055
+        y: 43
+        width: 42
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaba2b7b0059f91c0800000000000000
+      internalID: -4494710072777987154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_7
+      rect:
+        serializedVersion: 2
+        x: 2116
+        y: 31
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67f05d60062748640800000000000000
+      internalID: 5081312036337815414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_8
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 29
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71ce30b5ae1b36820800000000000000
+      internalID: 2910365404318919703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_9
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 17
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e46c388f360d3f030800000000000000
+      internalID: 3527392060950955598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_10
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 17
+        width: 21
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa6eb9308de2cbc70800000000000000
+      internalID: 8988110461633029807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_11
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 17
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f64a9b2d2810f34a0800000000000000
+      internalID: -6611564066563840913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_12
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 15
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3481381a09c9c2de0800000000000000
+      internalID: -1356537242746415037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_13
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 7
+        width: 14
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5659a128d664a7ae0800000000000000
+      internalID: -1550849685527554715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_14
+      rect:
+        serializedVersion: 2
+        x: 1335
+        y: 15
+        width: 34
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 060fce3edcc567660800000000000000
+      internalID: 7383190678482514016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_15
+      rect:
+        serializedVersion: 2
+        x: 2100
+        y: 31
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec199a6e5e287dfd0800000000000000
+      internalID: -2317239559329836594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_16
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 17
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea17f4b5c040784a0800000000000000
+      internalID: -6591295078515379794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_17
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 15
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19240412d10f17d10800000000000000
+      internalID: 2121740907370791569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: LoadedFreight_18
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 15
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9f963cdbac7f89a0800000000000000
+      internalID: -6228622682054287457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      LoadedFreight_0: 169959692339544463
+      LoadedFreight_1: -2725301836697870679
+      LoadedFreight_10: 8988110461633029807
+      LoadedFreight_11: -6611564066563840913
+      LoadedFreight_12: -1356537242746415037
+      LoadedFreight_13: -1550849685527554715
+      LoadedFreight_14: 7383190678482514016
+      LoadedFreight_15: -2317239559329836594
+      LoadedFreight_16: -6591295078515379794
+      LoadedFreight_17: 2121740907370791569
+      LoadedFreight_18: -6228622682054287457
+      LoadedFreight_2: 8096882989035601964
+      LoadedFreight_3: -223382090634327778
+      LoadedFreight_4: -5360541533977244828
+      LoadedFreight_5: 4530897107599398881
+      LoadedFreight_6: -4494710072777987154
+      LoadedFreight_7: 5081312036337815414
+      LoadedFreight_8: 2910365404318919703
+      LoadedFreight_9: 3527392060950955598
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

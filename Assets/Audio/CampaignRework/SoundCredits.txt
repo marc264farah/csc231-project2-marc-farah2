@@ -19,3 +19,4 @@ https://kenney.nl/assets/sci-fi-sounds
 Victory_CoreSecured.wav: original synthesis created for NEON VEIL.
 Rising minor-key synth motif, metallic impact, low reactor pad and short stereo reflections; no external recording used.
 
+Music_CombatPulse.wav: original synthesized industrial percussion layer created for NEON VEIL; no external recordings.

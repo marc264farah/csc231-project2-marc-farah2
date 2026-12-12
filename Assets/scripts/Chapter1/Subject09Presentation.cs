@@ -1,12 +1,14 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NeonVeil
 {
+    [DefaultExecutionOrder(50)]
     public class Subject09Presentation : MonoBehaviour
     {
         // These values match the Pose parameter in the Subject 09 Animator Controller.
-        public enum Pose { Idle, Run, Jump, Fall, Hurt, Death, Attack, Phase, Parry }
+        public enum Pose { Idle, Run, Jump, Fall, Hurt, Death, Attack, Phase, Parry, AttackReturn, AttackFinish }
 
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer armor;
@@ -16,6 +18,20 @@ namespace NeonVeil
         [SerializeField] private Sprite landingArt;
         [SerializeField] private Sprite pickupArt;
         [SerializeField] private Sprite hitArt;
+
+        [Header("Consistent body proportions")]
+        [SerializeField] private float idleVisualScale = 1.26f;
+        [SerializeField] private float runVisualScale = 1.22f;
+        [SerializeField] private float airVisualScale = 1.5f;
+        [SerializeField] private float hurtVisualScale = 1.5f;
+        [SerializeField] private float attackVisualScale = 1.1f;
+        [SerializeField] private float parryVisualScale = 1.1f;
+        [SerializeField] private float matchedAirVisualScale = 1.22f;
+        private static readonly float[] MatchedAirBoots = { 2.1525f, 1.9125f, 1.0025f, 2.0425f, 2.0125f, 2.0125f, 2.0025f, 1.9625f };
+        private static readonly float[] MatchedFallBoots = { 2f, 2.104294f, 2.116564f };
+        private readonly Dictionary<Sprite, float> bootOffsets = new Dictionary<Sprite, float>();
+        private Pose renderedPose;
+
 
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
         private static readonly Color HurtColor = new Color(1f, 0.23f, 0.33f);
@@ -33,6 +49,8 @@ namespace NeonVeil
         private bool dead;
         private Coroutine phaseTrail;
         private GameObject activeBlade;
+        private float attackStartedAt;
+        private float attackDuration = .32f;
         public bool IsAttackAction => !dead && Time.time < actionEnds && actionPose == Pose.Attack;
         public bool IsParryAction => !dead && Time.time < actionEnds && actionPose == Pose.Parry;
         public bool IsHurtAction => !dead && Time.time < actionEnds && actionPose == Pose.Hurt;
@@ -99,27 +117,12 @@ namespace NeonVeil
             if (dead) pose = Pose.Death;
             else if (Time.time < actionEnds) pose = actionPose;
 
+            renderedPose = pose;
             if (animator != null && animator.runtimeAnimatorController != null)
                 animator.SetInteger(PoseParameter, (int)pose);
 
             if (armor != null)
             {
-                float visualScale = 1f;
-                float visualHeight = 0f;
-                if (pose == Pose.Idle)
-                {
-                    visualScale = 1.26f;
-                    // Enlarge the idle build without moving its painted boot baseline.
-                    visualHeight = .06f + (visualScale - 1.16f) * armorScale.y * 1.85f;
-                }
-                else if (pose == Pose.Jump)
-                {
-                    visualScale = 1.25f;
-                    visualHeight = 0.27f;
-                }
-
-                armor.transform.localScale = armorScale * visualScale;
-                armor.transform.localPosition = armorPosition + Vector3.up * visualHeight;
                 armor.color = armorColor;
                 if (pose == Pose.Hurt) armor.color = Color.Lerp(armorColor, HurtColor, 0.72f);
                 if (pose == Pose.Death) armor.color = Color.Lerp(armorColor, Color.black, 0.58f);
@@ -130,6 +133,90 @@ namespace NeonVeil
                 eye.color = pose == Pose.Death ? Color.Lerp(eyeColor, Color.black, 0.88f) : eyeColor;
         }
 
+        private void LateUpdate()
+        {
+            if (IsAttackAction && animator != null && animator.runtimeAnimatorController != null)
+            {
+                float progress = Mathf.Clamp01((Time.time - attackStartedAt) / Mathf.Max(.01f, attackDuration));
+                animator.Play("Attack", 0, Mathf.Min(.999f, progress));
+                animator.Update(0);
+            }
+            NormalizeBody(renderedPose);
+        }
+
+        private void NormalizeBody(Pose pose)
+        {
+            if (armor == null || armor.sprite == null) return;
+            if (armor.sprite.name.EndsWith("_IdleStyle", System.StringComparison.Ordinal))
+            {
+                // Keep the source gait/tuck/recoil/collapse, including airborne run
+                // frames. Rescale around each frame's visible bottom, never a flat floor.
+                string spriteName = armor.sprite.name;
+                bool sprint = spriteName.StartsWith("Subject09_Sprint_", System.StringComparison.Ordinal);
+                float scale = sprint ? 1f : matchedAirVisualScale;
+                float bottom = 0f;
+                if (!sprint && !bootOffsets.TryGetValue(armor.sprite, out bottom))
+                {
+                    string prefix = spriteName.StartsWith("Subject09_FallClear_", System.StringComparison.Ordinal)
+                        ? "Subject09_FallClear_" : "Subject09_AirHurtDeathMatched_";
+                    int length = spriteName.Length - prefix.Length - "_IdleStyle".Length;
+                    if (length > 0 && int.TryParse(spriteName.Substring(prefix.Length, length), out int index))
+                    {
+                        var offsets = prefix == "Subject09_FallClear_" ? MatchedFallBoots : MatchedAirBoots;
+                        if (index >= 0 && index < offsets.Length) bottom = offsets[index];
+                    }
+                    bootOffsets[armor.sprite] = bottom;
+                }
+                armor.transform.localScale = armorScale * scale;
+                armor.transform.localPosition = armorPosition + Vector3.up * ((scale - 1f) * bottom * armorScale.y);
+                return;
+            }
+            if (pose == Pose.Run)
+            {
+                armor.transform.localScale = armorScale;
+                armor.transform.localPosition = armorPosition;
+                return;
+            }
+            float factor = pose == Pose.Idle ? idleVisualScale : pose == Pose.Run || pose == Pose.Phase ? runVisualScale :
+                pose == Pose.Jump || pose == Pose.Fall || pose == Pose.Death ? airVisualScale :
+                pose == Pose.Hurt ? hurtVisualScale : pose == Pose.Parry ? parryVisualScale : attackVisualScale;
+            armor.transform.localScale = armorScale * factor;
+            float belowPivot;
+            string name = armor.sprite.name;
+            if (name.StartsWith("Subject09_SlashRebuilt_") && int.TryParse(name.Substring("Subject09_SlashRebuilt_".Length), out int frame))
+                belowPivot = frame < 2 ? 2.64f : 2.23f;
+            else if (!bootOffsets.TryGetValue(armor.sprite, out belowPivot))
+            {
+                float lowest = float.PositiveInfinity;
+                foreach (var vertex in armor.sprite.vertices) lowest = Mathf.Min(lowest, vertex.y);
+                belowPivot = -lowest;
+                bootOffsets[armor.sprite] = belowPivot;
+            }
+            // Align feet to the accepted idle baseline without scaling to the sword's glow bounds.
+            float height = pose == Pose.Idle ? .06f + (idleVisualScale - 1.16f) * armorScale.y * 1.85f :
+                .06f + (belowPivot * factor - 2.1624f) * armorScale.y;
+            if (pose == Pose.Hurt || pose == Pose.Death || pose == Pose.Parry)
+            {
+                // These painted poses have transparent padding below their boots/body.
+                // Anchor the visible pixels, including Death's intermediate Fall frame.
+                float visibleBottom = name == "Subject09_Hurt" ? 1.615f :
+                    name == "Subject09_Fall" ? 1.94f : name == "Subject09_Death" ? 1.545f :
+                    name == "Subject09_SideStrikePreserved" ? 2.24f : belowPivot;
+                height = visibleBottom * factor * armorScale.y - .9f - armorPosition.y;
+            }
+            if (armor.transform.parent != null) height -= armor.transform.parent.localPosition.y;
+            armor.transform.localPosition = armorPosition + Vector3.up * height;
+        }
+
+        public void PlayParryImpact(Vector2 position, bool perfect)
+        {
+            Burst(position, new Color(.3f, .95f, 1f));
+            if (!perfect || pickupArt == null) return;
+            var ring = CreateEffect("Perfect parry flash", pickupArt);
+            ring.transform.position = position;
+            ring.transform.localScale = Vector3.one * .46f;
+            StartCoroutine(FadeEffect(ring, new Color(.4f, 1f, 1f, .95f), .28f, Vector2.up * .12f));
+        }
         public void PlayHurt()
         {
             if (dead) return;
@@ -144,10 +231,12 @@ namespace NeonVeil
             Burst(transform.position, HurtColor);
         }
 
-        public void PlayAttack()
+        public void PlayAttack(int comboIndex = 0, float duration = .32f)
         {
             if (dead) return;
-            ShowAction(Pose.Attack, 0.32f);
+            attackStartedAt = Time.time;
+            attackDuration = duration;
+            ShowAction(Pose.Attack, duration);
             // The Attack clip now contains the complete blade swing and energy trail.
             if (animator != null && animator.runtimeAnimatorController != null) return;
             Sprite sprite = bladeArc != null ? bladeArc : effectSquare;
@@ -294,4 +383,3 @@ namespace NeonVeil
         }
     }
 }
-

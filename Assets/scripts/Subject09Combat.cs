@@ -1,9 +1,9 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace NeonVeil
 {
+    [DefaultExecutionOrder(150)]
     [RequireComponent(typeof(Subject09Controller))]
     public class Subject09Combat : MonoBehaviour
     {
@@ -14,91 +14,192 @@ namespace NeonVeil
         [Header("Blade")]
         [SerializeField, Min(1)] private int bladeDamage = 1;
         [SerializeField, Min(0.1f)] private float bladeReach = 1.55f;
-        [SerializeField, Min(0.1f)] private float bladeDelay = 0.36f;
+        [SerializeField, Min(.36f)] private float bladeDelay = .36f;
+        [SerializeField, Range(.05f, .25f)] private float attackBuffer = .14f;
 
         [Header("Phase Strike")]
         [SerializeField, Min(1)] private int phaseDamage = 2;
         [SerializeField, Min(1f)] private float phaseSpeed = 19f;
-        [SerializeField, Min(0.02f)] private float phaseDuration = 0.22f;
-        [SerializeField, Min(0.25f)] private float phaseCooldown = 2.5f;
+        [SerializeField, Min(0.02f)] private float phaseDuration = .22f;
+        [SerializeField, Min(.25f)] private float phaseCooldown = 2.5f;
 
         private Subject09Controller player;
         private Rigidbody2D body;
+        private ChapterGame game;
+        private SideSwordSlash sword;
         private readonly HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
         private readonly Collider2D[] enemies = new Collider2D[16];
         private readonly RaycastHit2D[] obstacles = new RaycastHit2D[8];
         private float nextBlade;
         private float nextPhase;
-        private Coroutine bladeSwing;
+        private float swingStartedAt;
+        private float swingDuration;
+        private float queuedUntil = -1f;
+        private bool bladeActive;
+        private bool airAttackUsed;
+        private bool groundedLastFrame;
 
-        public bool IsAttacking => Time.time < nextBlade;
+        public bool IsAttacking => bladeActive && Time.time < nextBlade;
         public float BladeReach => bladeReach;
         public float PhaseRemaining => Mathf.Max(0f, nextPhase - Time.time);
+        public int ComboStep => IsAttacking ? 1 : 0;
+        public bool HasBufferedAttack => queuedUntil >= Time.time;
+        public float SwingProgress => swingDuration > 0 ? Mathf.Clamp01((Time.time - swingStartedAt) / swingDuration) : 1;
+        public bool AirAttackUsed => airAttackUsed;
 
         private void Awake()
         {
             player = GetComponent<Subject09Controller>();
             body = GetComponent<Rigidbody2D>();
+            game = FindAnyObjectByType<ChapterGame>();
+            sword = GetComponent<SideSwordSlash>();
+        }
+
+        // Attacks can start and resolve while moving; air attacks still have one use per jump.
+        private bool CanAct => game != null && game.CanPlay && !player.IsDead && !player.IsPhasing
+            && GetComponent<ResonanceBreak>()?.IsCharging != true
+            && GetComponent<EnergyParry>()?.IsBusy != true && presentation?.IsHurtAction != true;
+        private bool CanStartSlash => CanAct && (player.IsGrounded || !airAttackUsed);
+
+        private void TrackAirAttack()
+        {
+            if (player.IsGrounded)
+            {
+                if (!groundedLastFrame) airAttackUsed = false;
+            }
+            else if (IsAttacking)
+            {
+                // A grounded cut carried off an edge or into a jump uses the same one air attack.
+                airAttackUsed = true;
+            }
+            groundedLastFrame = player.IsGrounded;
+        }
+
+        private void Update()
+        {
+            TrackAirAttack();
+            if (bladeActive && Time.time >= nextBlade) bladeActive = false;
+            if (!CanAct)
+            {
+                queuedUntil = -1f;
+                if (game != null && game.CanPlay && (player.IsDead || player.IsPhasing || presentation?.IsHurtAction == true))
+                    CancelAttackChain();
+                return;
+            }
+            // Airborne input is never saved for a later landing or cooldown expiry.
+            if (!player.IsGrounded) queuedUntil = -1f;
+            if (queuedUntil >= Time.time && Time.time >= nextBlade && CanStartSlash) BeginSlash();
+            else if (queuedUntil < Time.time) queuedUntil = -1f;
         }
 
         public void TryAttack()
         {
-            if (GetComponent<ResonanceBreak>()?.IsCharging == true || GetComponent<EnergyParry>()?.IsBusy == true || player.IsDead || player.IsPhasing || Time.time < nextBlade) return;
-            nextBlade = Time.time + bladeDelay;
-            damagedEnemies.Clear();
-            presentation?.PlayAttack();
-            NeonAudio.Instance?.Play(NeonAudio.Cue.Attack);
-            bladeSwing = StartCoroutine(ResolveBladeSwing());
+            TrackAirAttack();
+            if (!CanAct) return;
+            if (Time.time < nextBlade)
+            {
+                // One late click may repeat the same slash while grounded, including while moving.
+                if (player.IsGrounded && nextBlade - Time.time <= attackBuffer)
+                    queuedUntil = nextBlade + .12f;
+                return;
+            }
+            if (CanStartSlash) BeginSlash();
         }
 
-        private IEnumerator ResolveBladeSwing()
+        private void BeginSlash()
         {
-            yield return new WaitForSeconds(0.18f);
-            if (!player.IsDead && !player.IsPhasing)
-                DamageEnemies(bladeReach, 1.5f, bladeDamage, true);
-            bladeSwing = null;
+            swingDuration = Mathf.Max(.36f, bladeDelay);
+            swingStartedAt = Time.time;
+            nextBlade = Time.time + swingDuration;
+            bladeActive = true;
+            if (!player.IsGrounded) airAttackUsed = true;
+            queuedUntil = -1f;
+            damagedEnemies.Clear();
+            presentation?.PlayAttack(0, swingDuration);
+            NeonAudio.Instance?.Play(NeonAudio.Cue.Attack);
+        }
+
+        private void LateUpdate()
+        {
+            if (!bladeActive || !CanAct || !IsAttacking || presentation?.IsAttackAction != true) return;
+            float progress = SwingProgress;
+            if (progress < .22f || progress > .78f) return;
+            DamageEnemies(bladeReach, 1.5f, bladeDamage, true);
         }
 
         public void TryPhase()
         {
-            if (GetComponent<ResonanceBreak>()?.IsCharging == true || GetComponent<EnergyParry>()?.IsBusy == true || Time.time < nextPhase || !player.BeginPhase(phaseSpeed, phaseDuration)) return;
+            if (GetComponent<ResonanceBreak>()?.IsCharging == true || GetComponent<EnergyParry>()?.IsBusy == true
+                || GetComponent<PlayerShield>()?.IsBusy == true
+                || Time.time < nextPhase || !player.BeginPhase(phaseSpeed, phaseDuration)) return;
+            CancelAttackChain();
             nextPhase = Time.time + phaseCooldown;
             damagedEnemies.Clear();
             presentation?.PlayPhase();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Phase);
         }
 
-        public void CheckPhaseHit(float travel)
+        public void CheckPhaseHit(float travel) => DamageEnemies(travel + .55f, 1.45f, phaseDamage);
+
+        public void RefreshPhaseCooldown()
         {
-            DamageEnemies(travel + 0.55f, 1.45f, phaseDamage);
+            if (player == null || player.IsDead || game == null || !game.CanPlay) return;
+            nextPhase = Time.time;
+        }
+
+        public void RefundPhaseCooldown(float seconds)
+        {
+            if (player == null || player.IsDead || game == null || !game.CanPlay || seconds <= 0) return;
+            nextPhase = Mathf.Max(Time.time, nextPhase - seconds);
+        }
+
+        public void CancelAttackChain()
+        {
+            // Input can cancel a ground-started cut on the very first airborne frame,
+            // before this component's Update has recorded it. Count it before clearing.
+            TrackAirAttack();
+            bladeActive = false;
+            queuedUntil = -1f;
+            // Dash, parry and hurt cancellation must not grant another slash before landing.
         }
 
         private void DamageEnemies(float reach, float height, int damage, bool bladeStrike = false)
         {
             Vector2 origin = body.position;
-            Vector2 center = origin + Vector2.right * (reach * 0.5f * player.Facing);
-            ContactFilter2D filter = new ContactFilter2D();
+            Vector2 center = origin + Vector2.right * (reach * .5f * player.Facing);
+            var filter = new ContactFilter2D();
             filter.SetLayerMask(enemyLayers);
             filter.useTriggers = true;
-            int count = Physics2D.OverlapBox(center, new Vector2(reach, height), 0f, filter, enemies);
+            int count;
+            if (bladeStrike && sword != null)
+            {
+                if (!sword.TryGetBladeSegment(out Vector2 grip, out Vector2 tip)) return;
+                Vector2 axis = tip - grip;
+                count = Physics2D.OverlapCapsule((grip + tip) * .5f, new Vector2(axis.magnitude + .14f, .32f),
+                    CapsuleDirection2D.Horizontal, Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg, filter, enemies);
+            }
+            else count = Physics2D.OverlapBox(center, new Vector2(reach, height), 0, filter, enemies);
+            bool hit = false;
             for (int i = 0; i < count; i++)
             {
                 EnemyHealth enemy = enemies[i].GetComponentInParent<EnemyHealth>();
-                if (enemy == null || enemy.IsDefeated || damagedEnemies.Contains(enemy))
-                    continue;
-
+                if (enemy == null || enemy.IsDefeated || damagedEnemies.Contains(enemy)) continue;
                 Vector2 target = enemies[i].bounds.center;
                 if (IsBlocked(origin, target)) continue;
                 damagedEnemies.Add(enemy);
+                int before = enemy.CurrentHealth;
                 enemy.TakeDamage(damage, bladeStrike);
+                if (enemy.CurrentHealth >= before) continue;
+                hit = true;
                 presentation?.PlayImpact(target);
             }
+            if (hit && bladeStrike) NeonAudio.Instance?.PlayBladeImpact(false);
         }
 
         private bool IsBlocked(Vector2 origin, Vector2 target)
         {
             Vector2 direction = target - origin;
-            ContactFilter2D filter = new ContactFilter2D();
+            var filter = new ContactFilter2D();
             filter.SetLayerMask(obstacleLayers);
             filter.useTriggers = false;
             return Physics2D.Raycast(origin, direction.normalized, filter, obstacles, direction.magnitude) > 0;
@@ -108,13 +209,11 @@ namespace NeonVeil
         {
             GetComponent<EnergyParry>()?.ResetGuard();
             GetComponent<ResonanceBreak>()?.ResetCharge();
-            if (bladeSwing != null)
-            {
-                StopCoroutine(bladeSwing);
-                bladeSwing = null;
-            }
-            nextBlade = 0f;
-            nextPhase = 0f;
+            GetComponent<PlayerShield>()?.ResetShield();
+            CancelAttackChain();
+            nextBlade = nextPhase = 0;
+            airAttackUsed = false;
+            groundedLastFrame = player != null && player.IsGrounded;
             damagedEnemies.Clear();
         }
     }

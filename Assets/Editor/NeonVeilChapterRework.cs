@@ -91,7 +91,7 @@ namespace NeonVeil.Editor
             var health = actor.GetComponent<EnemyHealth>(); if (health == null) health = actor.gameObject.AddComponent<EnemyHealth>();
             Set(health, "bodySprite", visual, "maximumHealth", kind == CampaignEnemy.EnemyKind.CarapaceBrute ? 5 : drone ? 4 : 3);
             var enemy = actor.GetComponent<CampaignEnemy>(); if (enemy == null) enemy = actor.gameObject.AddComponent<CampaignEnemy>();
-            Set(enemy, "game", game, "player", player, "visual", visual, "kind", (int)kind, "reflectionOnly", shield, "patrolRange", 1.6f, "speed", kind == CampaignEnemy.EnemyKind.CarapaceBrute ? 1.25f : 1.8f, "projectile", AssetDatabase.LoadAssetAtPath<TransitProjectile>(ProjectilePath));
+            Set(enemy, "game", game, "player", player, "visual", visual, "kind", (int)kind, "reflectionOnly", shield, "patrolRange", 1.6f, "speed", kind == CampaignEnemy.EnemyKind.CarapaceBrute ? 1.25f : kind == CampaignEnemy.EnemyKind.RailGuard ? 1.4f : 1.8f, "projectile", AssetDatabase.LoadAssetAtPath<TransitProjectile>(ProjectilePath));
             CampaignSceneSetup.ArrayReferences(enemy, "frames", frames);
             CampaignSceneSetup.ArrayReferences(enemy, "shotFrames", ReworkFrames("CampaignEffects").Skip(weaver ? 8 : 0).Take(4).ToArray());
             if (shield) CoreLabel(actor, "Parry instruction", "SHIELDED SPORE WEAVER\nPARRY ITS GLOB", new Vector2(0, height + .6f));
@@ -168,7 +168,7 @@ namespace NeonVeil.Editor
             var first = NewEnemy(root, game, player, CampaignEnemy.EnemyKind.CarapaceBrute, 470, 2.2f);
             var second = NewEnemy(root, game, player, CampaignEnemy.EnemyKind.SporeWeaver, 588, .5f);
             var last = NewEnemy(root, game, player, CampaignEnemy.EnemyKind.SporeWeaver, 612, .5f, true);
-            var core = Object.FindAnyObjectByType<CoreEscape>(); CampaignSceneSetup.ArrayReferences(core, "resonanceSeals", seals); CampaignSceneSetup.ArrayReferences(core, "exitGuards", new[] { first, second, last }.Select(e => e.GetComponent<EnemyHealth>()).ToArray());
+            var core = Object.FindAnyObjectByType<CoreEscape>(); CampaignSceneSetup.ArrayReferences(core, "resonanceSeals", seals);
             Set(core, "escapeTime", 95f);
             NewHazard(root, game, player, ChapterHazard.HazardKind.SporeVent, 72, 1.1f); NewHazard(root, game, player, ChapterHazard.HazardKind.SporeVent, 200, 2.3f); NewHazard(root, game, player, ChapterHazard.HazardKind.SporeVent, 278, 3.1f); NewHazard(root, game, player, ChapterHazard.HazardKind.SporeVent, 487, 1f);
             NewHazard(root, game, player, ChapterHazard.HazardKind.CeilingTendril, 131, 1.6f); NewHazard(root, game, player, ChapterHazard.HazardKind.CeilingTendril, 362, 1.4f); NewHazard(root, game, player, ChapterHazard.HazardKind.CeilingTendril, 552, 2.8f);

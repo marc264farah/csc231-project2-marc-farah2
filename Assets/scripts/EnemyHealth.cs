@@ -8,19 +8,26 @@ namespace NeonVeil
         [SerializeField, Min(1)] private int maximumHealth = 3;
         [SerializeField] private SpriteRenderer bodySprite;
         [SerializeField] private Transform healthFill;
+        [SerializeField, HideInInspector] private Vector3 authoredHealthFillScale;
 
         private int currentHealth;
         private Vector3 fullHealthScale;
         private Color normalColor;
         private Coroutine hitFlash;
+        private Coroutine defeatRoutine;
         private ChapterEnemy enemy;
         private RailwardenBoss boss;
         private VeilheartBoss coreBoss;
         private TransitTurret turret;
         private CampaignEnemy campaignEnemy;
+        private CombatFeedback feedback;
+        private ChapterGame chapter;
 
         public int CurrentHealth => currentHealth;
+        public int MaximumHealth => maximumHealth;
         public bool IsDefeated => currentHealth <= 0;
+        public bool SuppressDefeatFeedback { get; set; }
+        private bool IsBoss => boss != null || coreBoss != null;
 
         private void Awake()
         {
@@ -29,15 +36,30 @@ namespace NeonVeil
             coreBoss = GetComponent<VeilheartBoss>();
             turret = GetComponent<TransitTurret>();
             campaignEnemy = GetComponent<CampaignEnemy>();
+            feedback = GetComponent<CombatFeedback>();
+            chapter = FindAnyObjectByType<ChapterGame>();
+            if (feedback == null) feedback = gameObject.AddComponent<CombatFeedback>();
             currentHealth = maximumHealth;
             if (bodySprite != null) normalColor = bodySprite.color;
-            if (healthFill != null) fullHealthScale = healthFill.localScale;
+            if (healthFill != null)
+            {
+                if (authoredHealthFillScale == Vector3.zero) authoredHealthFillScale = healthFill.localScale;
+                fullHealthScale = authoredHealthFillScale;
+            }
         }
 
         public void TakeDamage(int damage, bool bladeStrike = false)
         {
             if (IsDefeated || damage <= 0) return;
-            if ((coreBoss != null && !coreBoss.TryAcceptHit(bladeStrike)) || (boss != null && !boss.TryAcceptHit()) || (turret != null && turret.BlocksNormalDamage) || (campaignEnemy != null && !campaignEnemy.AcceptsDamage(bladeStrike))) return;
+            bool rejected = (coreBoss != null && !coreBoss.TryAcceptHit(bladeStrike))
+                || (boss != null && !boss.TryAcceptHit(bladeStrike))
+                || (turret != null && turret.BlocksNormalDamage)
+                || (campaignEnemy != null && !campaignEnemy.AcceptsDamage(bladeStrike, damage));
+            if (rejected)
+            {
+                if (bladeStrike) feedback?.PlayBlocked(bodySprite);
+                return;
+            }
             currentHealth = Mathf.Max(0, currentHealth - damage);
             if (healthFill != null)
             {
@@ -48,16 +70,20 @@ namespace NeonVeil
 
             if (IsDefeated)
             {
-                if (hitFlash != null) StopCoroutine(hitFlash);
+                chapter?.RecordEnemyDefeat(this);
+                if (hitFlash != null) { StopCoroutine(hitFlash); hitFlash = null; }
                 enemy?.OnDefeated();
                 boss?.OnDefeated();
                 coreBoss?.OnDefeated();
                 turret?.OnDefeated();
                 campaignEnemy?.OnDefeated();
-                GetComponent<Collider2D>().enabled = false;
-                GetComponent<Rigidbody2D>().simulated = false;
+                var collider = GetComponent<Collider2D>();
+                if (collider != null) collider.enabled = false;
+                var body = GetComponent<Rigidbody2D>();
+                if (body != null) body.simulated = false;
                 if (healthFill != null) healthFill.gameObject.SetActive(false);
-                StartCoroutine(Defeat());
+                if (!IsBoss && !SuppressDefeatFeedback) feedback?.PlayDefeat(bodySprite);
+                defeatRoutine = StartCoroutine(Defeat());
                 return;
             }
 
@@ -70,6 +96,34 @@ namespace NeonVeil
             hitFlash = StartCoroutine(FlashOnHit());
         }
 
+        // Called immediately after cloning a boss minion. Ordinary enemies keep their authored health.
+        public void ConfigureSummon(int hitPoints)
+        {
+            if (hitFlash != null) { StopCoroutine(hitFlash); hitFlash = null; }
+            if (defeatRoutine != null) { StopCoroutine(defeatRoutine); defeatRoutine = null; }
+            maximumHealth = currentHealth = Mathf.Max(1, hitPoints);
+            SuppressDefeatFeedback = false;
+            if (feedback == null) feedback = GetComponent<CombatFeedback>();
+            feedback?.SuppressDefeatEffects(false);
+            if (bodySprite != null)
+            {
+                bodySprite.enabled = true;
+                normalColor = Color.white;
+                bodySprite.color = normalColor;
+            }
+            if (healthFill != null)
+            {
+                if (authoredHealthFillScale == Vector3.zero) authoredHealthFillScale = healthFill.localScale;
+                fullHealthScale = authoredHealthFillScale;
+                healthFill.localScale = fullHealthScale;
+                healthFill.gameObject.SetActive(true);
+            }
+            var collider = GetComponent<Collider2D>();
+            if (collider != null) collider.enabled = true;
+            var body = GetComponent<Rigidbody2D>();
+            if (body != null) { body.simulated = true; body.linearVelocity = Vector2.zero; body.angularVelocity = 0; }
+        }
+
         public void RestoreHealth()
         {
             currentHealth = maximumHealth;
@@ -79,15 +133,36 @@ namespace NeonVeil
 
         private IEnumerator Defeat()
         {
-            if (bodySprite != null) bodySprite.color = Color.white;
-            yield return new WaitForSeconds(0.32f);
-            if (boss == null && coreBoss == null) gameObject.SetActive(false);
+            if (IsBoss)
+            {
+                // Bosses own their corpse, transformation and ending effects.
+                if (bodySprite != null) bodySprite.color = Color.white;
+                yield return new WaitForSeconds(.32f);
+            }
+            else
+            {
+                var color = bodySprite != null ? bodySprite.color : Color.white;
+                bool alien = feedback != null && feedback.UsesAlienTheme(bodySprite);
+                for (float time = 0; time < .32f; time += Time.deltaTime)
+                {
+                    if (bodySprite != null)
+                    {
+                        var tint = Color.Lerp(color, alien ? new Color(.55f, .3f, .7f) : new Color(.35f, .4f, .45f), time / .32f);
+                        tint.a = color.a * (1 - time / .32f);
+                        bodySprite.color = tint;
+                    }
+                    yield return null;
+                }
+                if (bodySprite != null) { var tint = bodySprite.color; tint.a = 0; bodySprite.color = tint; }
+                gameObject.SetActive(false);
+            }
+            defeatRoutine = null;
         }
 
         private IEnumerator FlashOnHit()
         {
             bodySprite.color = Color.white;
-            yield return new WaitForSeconds(0.13f);
+            yield return new WaitForSeconds(.13f);
             bodySprite.color = normalColor;
             hitFlash = null;
         }

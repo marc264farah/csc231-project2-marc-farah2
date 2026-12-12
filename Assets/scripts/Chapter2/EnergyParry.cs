@@ -18,6 +18,10 @@ namespace NeonVeil
         private InputAction action;
         private float guardUntil;
         private float readyAt;
+        private float guardStartedAt;
+        [SerializeField, Range(.035f, .12f)] private float perfectWindow = .075f;
+        public bool LastReflectionWasPerfect { get; private set; }
+        public int PerfectReflections { get; private set; }
 
         public bool IsGuarding => game.CanPlay && !player.IsDead && Time.time < guardUntil;
         public bool IsBusy => Time.time < guardUntil;
@@ -47,7 +51,11 @@ namespace NeonVeil
 
         public bool TryParry()
         {
-            if (!game.CanPlay || player.IsDead || player.IsPhasing || combat.IsAttacking || Time.time < readyAt) return false;
+            if (!game.CanPlay || player.IsDead || player.IsPhasing || combat.IsAttacking || Time.time < readyAt ||
+                GetComponent<PlayerShield>()?.IsBusy == true || GetComponent<ResonanceBreak>()?.IsCharging == true) return false;
+            guardStartedAt = Time.time;
+            LastReflectionWasPerfect = false;
+            combat.CancelAttackChain();
             guardUntil = Time.time + guardTime;
             readyAt = Time.time + cooldown;
             presentation.PlayParry();
@@ -62,9 +70,15 @@ namespace NeonVeil
             if (side < -0.2f || projectile.Direction.x * player.Facing >= 0f) return false;
             projectile.Reflect(GetComponent<Collider2D>());
             Reflections++;
+            LastReflectionWasPerfect = Time.time - guardStartedAt <= perfectWindow;
+            if (LastReflectionWasPerfect)
+            {
+                PerfectReflections++;
+                combat.RefundPhaseCooldown(.6f);
+            }
             guardUntil = 0f;
             if (reflectionSparks != null) reflectionSparks.Play();
-            presentation.PlayImpact(projectile.transform.position);
+            presentation.PlayParryImpact(projectile.transform.position, LastReflectionWasPerfect);
             NeonAudio.Instance?.Play(NeonAudio.Cue.ParryImpact);
             return true;
         }
@@ -72,6 +86,8 @@ namespace NeonVeil
         public void ResetGuard()
         {
             guardUntil = readyAt = 0f;
+            guardStartedAt = -10f;
+            LastReflectionWasPerfect = false;
             if (guardArc != null) guardArc.enabled = false;
         }
     }

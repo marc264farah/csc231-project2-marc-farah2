@@ -16,12 +16,28 @@ namespace NeonVeil
         [Header("Screens")]
         [SerializeField] private GameObject titlePanel;
         [SerializeField] private GameObject introPanel;
+        [SerializeField] private Text introHeading, introStory, introAction;
+        [SerializeField, TextArea(6, 14)] private string briefing;
+        private bool briefingShown;
+
+        public void AdvanceIntro()
+        {
+            if (game.State != ChapterGame.GameState.Intro) return;
+            if (briefingShown) { game.BeginLevel(); return; }
+            briefingShown = true;
+            introHeading.text = "MISSION BRIEFING";
+            introStory.supportRichText = true;
+            introStory.text = briefing;
+            introStory.resizeTextMaxSize = 19;
+            introAction.text = "Start chapter";
+        }
         [SerializeField] private GameObject hudPanel;
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private GameObject gameOverPanel;
         [SerializeField] private GameObject completePanel;
 
         [Header("HUD")]
+        [SerializeField] private CompactHud compactHud;
         [SerializeField] private Text healthLabel;
         [SerializeField] private Text cellLabel;
         [SerializeField] private Text defeatLabel;
@@ -64,6 +80,11 @@ namespace NeonVeil
         private void Update()
         {
             if (!hudPanel.activeSelf) return;
+            if (compactHud != null)
+            {
+                compactHud.Refresh();
+                return;
+            }
             if (tutorialLabel != null)
             {
                 float scale = Mathf.Min(1f, GetComponent<RectTransform>().rect.width / 1280f);
@@ -130,6 +151,7 @@ namespace NeonVeil
             pausePanel.SetActive(state == ChapterGame.GameState.Paused);
             gameOverPanel.SetActive(state == ChapterGame.GameState.GameOver);
             completePanel.SetActive(state == ChapterGame.GameState.Complete);
+            compactHud?.OnScreenChanged(state);
             if (state == ChapterGame.GameState.Complete)
             {
                 int seconds = Mathf.FloorToInt(game.CompletionTime);
@@ -139,12 +161,14 @@ namespace NeonVeil
 
         public void ShowSection(string section, string instruction)
         {
+            if (compactHud != null) { compactHud.ShowSection(section, instruction); return; }
             sectionLabel.text = section;
             instructionLabel.text = instruction;
         }
 
         public void ShowCheckpoint(int number = 0)
         {
+            if (compactHud != null) { compactHud.ShowCheckpoint(number); return; }
             checkpointLabel.text = number > 0 ? $"CHECKPOINT {number}  SAVED" : "CHECKPOINT SAVED";
             checkpointLabel.gameObject.SetActive(!priorityAlert);
             hideCheckpointAt = Time.time + 2.2f;
@@ -152,16 +176,24 @@ namespace NeonVeil
 
         public void SetPriorityAlert(bool active)
         {
+            if (compactHud != null) { compactHud.SetPriority(active); return; }
             priorityAlert = active;
             checkpointLabel.gameObject.SetActive(!active && Time.time < hideCheckpointAt);
         }
 
         public void ShowHint(string message)
         {
+            if (compactHud != null) { compactHud.ShowHint(message); return; }
             if (tutorialLabel == null) return;
             tutorialLabel.text = message;
             tutorialLabel.transform.parent.gameObject.SetActive(true);
             hideHintAt = Time.time + 5f;
+        }
+
+        public void ShowCriticalAlert(string title, string message, float duration = 4f)
+        {
+            if (compactHud != null) { compactHud.ShowCriticalAlert(title, message, duration); return; }
+            ShowHint(title + "\n" + message);
         }
 
         public bool CloseSettingsOnEscape() { return settingsMenu != null && settingsMenu.CloseOnEscape(); }

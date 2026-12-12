@@ -22,7 +22,7 @@ namespace NeonVeil
         [SerializeField] private string initialInstruction = "A / D or arrows - Space jump - Left click attack";
 
         private CampaignFlow campaignFlow;
-        private readonly HashSet<ChapterEnemy> countedEnemies = new HashSet<ChapterEnemy>();
+        private readonly HashSet<EnemyHealth> countedEnemies = new HashSet<EnemyHealth>();
         private InputAction pauseAction;
         private ChapterEnemy[] enemies;
         private SecurityLaser[] lasers;
@@ -37,6 +37,9 @@ namespace NeonVeil
         private float pausedAt;
         private float totalPausedTime;
         private float completedTime;
+        private string lastBlockedExtractionHint;
+        private float repeatBlockedHintAt;
+        private bool warnedAboutMissingCells;
 
         public GameState State { get; private set; }
         public bool CanPlay => State == GameState.Playing;
@@ -44,6 +47,7 @@ namespace NeonVeil
         public int CellTotal { get; private set; }
         public int EnemyDefeats { get; private set; }
         public int RequiredDefeats => requiredDefeats;
+        public bool EvacuationSprint => requiredCore != null && requiredCore.InEvacuation;
         public bool CanExtract => EnemyDefeats >= requiredDefeats && (requiredBoss == null || requiredBoss.IsDefeated) && (requiredCore == null || requiredCore.CanExtract);
         public int CurrentSection => currentSection;
         public int CheckpointNumber { get; private set; }
@@ -150,8 +154,32 @@ namespace NeonVeil
 
         public void RecordEnemyDefeat(ChapterEnemy enemy)
         {
-            if (!CanPlay || enemy == null || !enemy.CountsForExtraction || !countedEnemies.Add(enemy)) return;
+            if (enemy != null) RecordEnemyDefeat(enemy.GetComponent<EnemyHealth>());
+        }
+
+        // Both the health owner and legacy actor callback use this same identity.
+        // The set survives checkpoint retries, just like already-defeated scene actors.
+        public void RecordEnemyDefeat(EnemyHealth health)
+        {
+            if (!CanPlay || health == null || !health.IsDefeated || health.gameObject.scene != gameObject.scene) return;
+            if (health.GetComponent<RailwardenBoss>() != null || health.GetComponent<VeilheartBoss>() != null) return;
+            var legacy = health.GetComponent<ChapterEnemy>();
+            var modern = health.GetComponent<CampaignEnemy>();
+            var turret = health.GetComponent<TransitTurret>();
+            if (legacy != null && !legacy.CountsForExtraction) return;
+            if (modern != null && modern.IsSummoned) return;
+            if (turret != null && turret.IsTraining) return;
+            if (legacy == null && modern == null && turret == null) return;
+            if (!countedEnemies.Add(health)) return;
             EnemyDefeats++;
+        }
+
+        public void WarnAboutMissingCells()
+        {
+            if (!CanPlay || !CanExtract || warnedAboutMissingCells || CellCount >= CellTotal) return;
+            warnedAboutMissingCells = true;
+            int remaining = CellTotal - CellCount;
+            ui.ShowHint(remaining + " optional Energy Cell" + (remaining == 1 ? " remains" : "s remain") + ". You can still extract.");
         }
 
         public void ShowDeath()
@@ -175,7 +203,8 @@ namespace NeonVeil
             foreach (ChapterEnemy enemy in enemies)
                 if (enemy != null && !enemy.IsDefeated)
                     enemy.ResetEncounter();
-            foreach (CampaignEnemy enemy in FindObjectsByType<CampaignEnemy>()) enemy.ResetEncounter();
+            foreach (CampaignEnemy enemy in FindObjectsByType<CampaignEnemy>())
+                if (!enemy.IsSummoned) enemy.ResetEncounter();
             foreach (ChapterHazard hazard in FindObjectsByType<ChapterHazard>()) hazard.ResetCycle();
             foreach (SecurityLaser laser in lasers)
                 laser.ResetCycle();
@@ -199,28 +228,38 @@ namespace NeonVeil
             if (!CanPlay) return false;
             if (requiredCore != null && !requiredCore.CanExtract)
             {
-                ui.ShowHint(requiredCore.ExtractionHint);
+                ShowBlockedExtractionHint(requiredCore.ExtractionHint);
                 return false;
             }
             if (requiredBoss != null && !requiredBoss.IsDefeated)
             {
-                ui.ShowHint("TRANSIT LOCKED\nDisable the Railwarden to open the gate.");
+                ShowBlockedExtractionHint("TRANSIT LOCKED\nDisable the Railwarden to open the gate.");
                 return false;
             }
             if (EnemyDefeats < requiredDefeats)
             {
                 int remaining = requiredDefeats - EnemyDefeats;
-                ui.ShowSection(currentSectionName, $"EXTRACTION LOCKED  •  Defeat {remaining} more enem{(remaining == 1 ? "y" : "ies")}");
+                ShowBlockedExtractionHint($"EXTRACTION LOCKED\nDefeat {remaining} more enem{(remaining == 1 ? "y" : "ies")} to open the gate.");
                 return false;
             }
             completedTime = Time.unscaledTime - runStartedAt - totalPausedTime;
             campaignFlow?.RecordCompletion();
-            NeonAudio.Instance?.Play(NeonAudio.Cue.Win);
+            if (requiredCore == null || requiredCore.FinalBoss == null || !requiredCore.FinalBoss.VictoryCuePlayed)
+                NeonAudio.Instance?.Play(NeonAudio.Cue.Win);
             SetState(GameState.Complete, 0f);
             return true;
         }
 
         public void ShowObjectiveHint(string message) { ui.ShowHint(message); }
+        public void ShowCriticalAlert(string title, string message, float duration = 4f) { ui.ShowCriticalAlert(title, message, duration); }
+
+        private void ShowBlockedExtractionHint(string message)
+        {
+            if (message == lastBlockedExtractionHint && Time.time < repeatBlockedHintAt) return;
+            lastBlockedExtractionHint = message;
+            repeatBlockedHintAt = Time.time + 6f;
+            ui.ShowHint(message);
+        }
 
         public void RestartChapter()
         {

@@ -1,0 +1,676 @@
+fileFormatVersion: 2
+guid: ab8fff36fa0c74b4d8c75e9e19cab3ea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5061838885685818462
+    second: Subject09_AirHurtDeathIdleMatched_0
+  - first:
+      213: -1165861841032605299
+    second: Subject09_AirHurtDeathIdleMatched_1
+  - first:
+      213: -5209224735464476128
+    second: Subject09_AirHurtDeathIdleMatched_2
+  - first:
+      213: -4517611562503956800
+    second: Subject09_AirHurtDeathIdleMatched_3
+  - first:
+      213: -2018737268528695821
+    second: Subject09_AirHurtDeathIdleMatched_4
+  - first:
+      213: 7729400793245416116
+    second: Subject09_AirHurtDeathIdleMatched_5
+  - first:
+      213: 906434392347294946
+    second: Subject09_AirHurtDeathIdleMatched_6
+  - first:
+      213: 3771110928694398720
+    second: Subject09_AirHurtDeathIdleMatched_7
+  - first:
+      213: 77145314245880969
+    second: Subject09_AirHurtDeathIdleMatched_8
+  - first:
+      213: -1436670182376452206
+    second: Subject09_AirHurtDeathIdleMatched_9
+  - first:
+      213: 7158639806848978480
+    second: Subject09_AirHurtDeathIdleMatched_10
+  - first:
+      213: 7119247981424040761
+    second: Subject09_AirHurtDeathIdleMatched_11
+  - first:
+      213: -219849530021373489
+    second: Subject09_AirHurtDeathIdleMatched_12
+  - first:
+      213: -19838763439455126
+    second: Subject09_AirHurtDeathIdleMatched_13
+  - first:
+      213: -5068456603863327881
+    second: Subject09_AirHurtDeathIdleMatched_14
+  - first:
+      213: -8711106170631570657
+    second: Subject09_AirHurtDeathIdleMatched_15
+  - first:
+      213: 986968154489308190
+    second: Subject09_AirHurtDeathIdleMatched_16
+  - first:
+      213: 4799664477172760593
+    second: Subject09_AirHurtDeathIdleMatched_17
+  - first:
+      213: 2958795673781493007
+    second: Subject09_AirHurtDeathIdleMatched_18
+  - first:
+      213: 3170519187254616252
+    second: Subject09_AirHurtDeathIdleMatched_19
+  - first:
+      213: 4786250357236505766
+    second: Subject09_AirHurtDeathIdleMatched_20
+  - first:
+      213: -8625552917668882054
+    second: Subject09_AirHurtDeathIdleMatched_21
+  - first:
+      213: 3744443129813584397
+    second: Subject09_AirHurtDeathIdleMatched_22
+  - first:
+      213: -6348142336720587652
+    second: Subject09_AirHurtDeathIdleMatched_23
+  - first:
+      213: 3284946187395137355
+    second: Subject09_AirHurtDeathIdleMatched_24
+  - first:
+      213: -7538899072888726805
+    second: Subject09_AirHurtDeathIdleMatched_25
+  - first:
+      213: 7215258634713656088
+    second: Subject09_AirHurtDeathIdleMatched_26
+  - first:
+      213: 8341482784793423549
+    second: Subject09_AirHurtDeathIdleMatched_27
+  - first:
+      213: 2000936744053497357
+    second: Subject09_AirHurtDeathIdleMatched_28
+  - first:
+      213: 3395934643741437399
+    second: Subject09_AirHurtDeathIdleMatched_29
+  - first:
+      213: 315724998458441843
+    second: Subject09_AirHurtDeathIdleMatched_30
+  - first:
+      213: 8193083411168755654
+    second: Subject09_AirHurtDeathIdleMatched_31
+  - first:
+      213: -2594529696704335042
+    second: Subject09_AirHurtDeathIdleMatched_32
+  - first:
+      213: -7017401317589181558
+    second: Subject09_AirHurtDeathIdleMatched_33
+  - first:
+      213: -6613960755127823606
+    second: Subject09_AirHurtDeathIdleMatched_34
+  - first:
+      213: -9002687719727479651
+    second: Subject09_AirHurtDeathIdleMatched_35
+  - first:
+      213: 6560153886186484281
+    second: Subject09_AirHurtDeathIdleMatched_36
+  - first:
+      213: 6945862378209965612
+    second: Subject09_AirHurtDeathIdleMatched_37
+  - first:
+      213: -1246185745032681602
+    second: Subject09_AirHurtDeathIdleMatched_38
+  - first:
+      213: -5637300445734680583
+    second: Subject09_AirHurtDeathIdleMatched_39
+  - first:
+      213: 5778890769204039389
+    second: Subject09_AirHurtDeathIdleMatched_40
+  - first:
+      213: 905047345595358830
+    second: Subject09_AirHurtDeathIdleMatched_41
+  - first:
+      213: -5011695986892687589
+    second: Subject09_AirHurtDeathIdleMatched_42
+  - first:
+      213: 6450147592885176680
+    second: Subject09_AirHurtDeathIdleMatched_43
+  - first:
+      213: -734798427311567826
+    second: Subject09_AirHurtDeathIdleMatched_44
+  - first:
+      213: -2712869113069715567
+    second: Subject09_AirHurtDeathIdleMatched_45
+  - first:
+      213: 2048147995972964536
+    second: Subject09_AirHurtDeathIdleMatched_46
+  - first:
+      213: -5587615130325652600
+    second: Subject09_AirHurtDeathIdleMatched_47
+  - first:
+      213: -6212848366004353971
+    second: Subject09_AirHurtDeathIdleMatched_48
+  - first:
+      213: -3241864750934917405
+    second: Subject09_AirHurtDeathIdleMatched_49
+  - first:
+      213: -5631073127668796107
+    second: Subject09_AirHurtDeathIdleMatched_50
+  - first:
+      213: 3684915774348331468
+    second: Subject09_AirHurtDeathIdleMatched_51
+  - first:
+      213: -604032149227623265
+    second: Subject09_AirHurtDeathIdleMatched_52
+  - first:
+      213: 734636963361059099
+    second: Subject09_AirHurtDeathIdleMatched_53
+  - first:
+      213: 8702334408294860931
+    second: Subject09_AirHurtDeathIdleMatched_54
+  - first:
+      213: 7048995878281768635
+    second: Subject09_AirHurtDeathIdleMatched_55
+  - first:
+      213: 8493088025028584611
+    second: Subject09_AirHurtDeathIdleMatched_56
+  - first:
+      213: -782744975432147008
+    second: Subject09_AirHurtDeathIdleMatched_57
+  - first:
+      213: 190578129180250895
+    second: Subject09_AirHurtDeathIdleMatched_58
+  - first:
+      213: -2688579317385701456
+    second: Subject09_AirHurtDeathIdleMatched_59
+  - first:
+      213: -3957009696277927181
+    second: Subject09_AirHurtDeathIdleMatched_60
+  - first:
+      213: 457223973062790258
+    second: Subject09_AirHurtDeathIdleMatched_61
+  - first:
+      213: 886667271243998943
+    second: Subject09_AirHurtDeathIdleMatched_62
+  - first:
+      213: 2245817131705790894
+    second: Subject09_AirHurtDeathIdleMatched_63
+  - first:
+      213: 3624457444182596472
+    second: Subject09_AirHurtDeathIdleMatched_64
+  - first:
+      213: -1899222116085700382
+    second: Subject09_AirHurtDeathIdleMatched_65
+  - first:
+      213: -6614230897499212989
+    second: Subject09_AirHurtDeathIdleMatched_66
+  - first:
+      213: 4204622348229938388
+    second: Subject09_AirHurtDeathIdleMatched_67
+  - first:
+      213: 2191760212468222941
+    second: Subject09_AirHurtDeathIdleMatched_68
+  - first:
+      213: 8245783618380514498
+    second: Subject09_AirHurtDeathIdleMatched_69
+  - first:
+      213: 5120935005731906821
+    second: Subject09_AirHurtDeathIdleMatched_70
+  - first:
+      213: -5410208544696373115
+    second: Subject09_AirHurtDeathIdleMatched_71
+  - first:
+      213: -7731898126659472320
+    second: Subject09_AirHurtDeathIdleMatched_72
+  - first:
+      213: -6966788385986697362
+    second: Subject09_AirHurtDeathIdleMatched_73
+  - first:
+      213: 1978355808812754101
+    second: Subject09_AirHurtDeathIdleMatched_74
+  - first:
+      213: 6465261065590716449
+    second: Subject09_AirHurtDeathIdleMatched_75
+  - first:
+      213: 648437382695893713
+    second: Subject09_AirHurtDeathIdleMatched_76
+  - first:
+      213: 7426687597866882820
+    second: Subject09_AirHurtDeathIdleMatched_77
+  - first:
+      213: 272342521790479801
+    second: Subject09_AirHurtDeathIdleMatched_78
+  - first:
+      213: 4456166063013191568
+    second: Subject09_AirHurtDeathIdleMatched_79
+  - first:
+      213: -8726664476034715741
+    second: Subject09_AirHurtDeathIdleMatched_80
+  - first:
+      213: -2291087171560680928
+    second: Subject09_AirHurtDeathIdleMatched_81
+  - first:
+      213: -2413743827725157677
+    second: Subject09_AirHurtDeathIdleMatched_82
+  - first:
+      213: -2872962552517287308
+    second: Subject09_AirHurtDeathIdleMatched_83
+  - first:
+      213: -6458598282630172587
+    second: Subject09_AirHurtDeathIdleMatched_84
+  - first:
+      213: -2818706140485363172
+    second: Subject09_AirHurtDeathIdleMatched_85
+  - first:
+      213: 7474089818210598421
+    second: Subject09_AirHurtDeathIdleMatched_86
+  - first:
+      213: -4645674206780304037
+    second: Subject09_AirHurtDeathIdleMatched_87
+  - first:
+      213: -2846690684979547608
+    second: Subject09_AirHurtDeathIdleMatched_88
+  - first:
+      213: 489505714639634494
+    second: Subject09_AirHurtDeathIdleMatched_89
+  - first:
+      213: 6165552320080182648
+    second: Subject09_AirHurtDeathIdleMatched_90
+  - first:
+      213: -6994889019643447406
+    second: Subject09_AirHurtDeathIdleMatched_91
+  - first:
+      213: 98910414933343442
+    second: Subject09_AirHurtDeathIdleMatched_92
+  - first:
+      213: 7414148586478548228
+    second: Subject09_AirHurtDeathIdleMatched_93
+  - first:
+      213: -8566818370331682230
+    second: Subject09_AirHurtDeathIdleMatched_94
+  - first:
+      213: -171965510357508988
+    second: Subject09_AirHurtDeathIdleMatched_95
+  - first:
+      213: 4397219330854511987
+    second: Subject09_AirHurtDeathIdleMatched_96
+  - first:
+      213: 2301889032967960858
+    second: Subject09_AirHurtDeathIdleMatched_97
+  - first:
+      213: -6220821541018156931
+    second: Subject09_AirHurtDeathIdleMatched_98
+  - first:
+      213: 5588850079290455168
+    second: Subject09_AirHurtDeathIdleMatched_99
+  - first:
+      213: 998038576458665983
+    second: Subject09_AirHurtDeathIdleMatched_100
+  - first:
+      213: -2941256496768877514
+    second: Subject09_AirHurtDeathIdleMatched_101
+  - first:
+      213: -2713179616701592360
+    second: Subject09_AirHurtDeathIdleMatched_102
+  - first:
+      213: 636289791563493527
+    second: Subject09_AirHurtDeathIdleMatched_103
+  - first:
+      213: 5849051277849225012
+    second: Subject09_AirHurtDeathIdleMatched_104
+  - first:
+      213: 1051411432288371718
+    second: Subject09_AirHurtDeathIdleMatched_105
+  - first:
+      213: -2201190645305430116
+    second: Subject09_AirHurtDeathIdleMatched_106
+  - first:
+      213: -4551142980480035650
+    second: Subject09_AirHurtDeathIdleMatched_107
+  - first:
+      213: 4416124921094968662
+    second: Subject09_AirHurtDeathIdleMatched_108
+  - first:
+      213: -6492297027613450434
+    second: Subject09_AirHurtDeathIdleMatched_109
+  - first:
+      213: 6857914945096986593
+    second: Subject09_AirHurtDeathIdleMatched_110
+  - first:
+      213: -5967633547079277581
+    second: Subject09_AirHurtDeathIdleMatched_111
+  - first:
+      213: -8463502942427108315
+    second: Subject09_AirHurtDeathIdleMatched_112
+  - first:
+      213: 954916698125462945
+    second: Subject09_AirHurtDeathIdleMatched_113
+  - first:
+      213: 6598900326779347885
+    second: Subject09_AirHurtDeathIdleMatched_114
+  - first:
+      213: 1526628363869582526
+    second: Subject09_AirHurtDeathIdleMatched_115
+  - first:
+      213: 1522215503628148496
+    second: Subject09_AirHurtDeathIdleMatched_116
+  - first:
+      213: 8567255180987739615
+    second: Subject09_AirHurtDeathIdleMatched_117
+  - first:
+      213: 6267111733243940315
+    second: Subject09_AirHurtDeathIdleMatched_118
+  - first:
+      213: 4003728544631601080
+    second: Subject09_AirHurtDeathIdleMatched_119
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_0_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 443.5
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96b49fed3126a4c42ae3cdc6f978a017
+      internalID: 149588259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_1_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 443.5
+        y: 443.5
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5150be327eeb43489fa3e4b5917ae1d
+      internalID: -1779873255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_2_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 443.5
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11467cf784bbd6346865f29ae5d57045
+      internalID: 1345553397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_3_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 1330.5
+        y: 443.5
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62a145bc8a6e9c14a995f29544c71884
+      internalID: 890058304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_4_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3be7fb5d1103d94fbb6b4b89827f2bf
+      internalID: 1789621733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_5_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 443.5
+        y: 0
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ac82ad22b60c1d49b67b4608ab330ad
+      internalID: 1835318770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_6_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8259e3e73720dc0428603e994ff1b3b3
+      internalID: -2065066899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_AirHurtDeathMatched_7_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 1330.5
+        y: 0
+        width: 443.5
+        height: 443.5
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9068a18dc26aca4f9773cfd4ec49fb5
+      internalID: -1299933675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d18809a9cfdc5554dafab3881c2a4ad4
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Subject09_AirHurtDeathMatched_0_IdleStyle: 149588259
+      Subject09_AirHurtDeathMatched_1_IdleStyle: -1779873255
+      Subject09_AirHurtDeathMatched_2_IdleStyle: 1345553397
+      Subject09_AirHurtDeathMatched_3_IdleStyle: 890058304
+      Subject09_AirHurtDeathMatched_4_IdleStyle: 1789621733
+      Subject09_AirHurtDeathMatched_5_IdleStyle: 1835318770
+      Subject09_AirHurtDeathMatched_6_IdleStyle: -2065066899
+      Subject09_AirHurtDeathMatched_7_IdleStyle: -1299933675
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

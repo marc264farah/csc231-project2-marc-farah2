@@ -35,8 +35,7 @@ namespace NeonVeil.Editor
             Set(health, "bodySprite", visual, "maximumHealth", 12);
             var boss = actor.GetComponent<VeilheartBoss>(); if (boss == null) boss = actor.gameObject.AddComponent<VeilheartBoss>();
             var entry = root.Find("Veilheart arena entry");
-            if (entry == null) entry = TransitBarrier(root, "Veilheart arena entry", 628, 0, AssetDatabase.LoadAssetAtPath<Sprite>(SpritePath));
-            entry.GetComponent<Collider2D>().enabled = false; entry.GetComponentInChildren<SpriteRenderer>().enabled = false;
+            if (entry != null) Object.DestroyImmediate(entry.gameObject);
             var effects = ReworkFrames("CampaignEffects");
             var rupture = ReworkVisual(root, "Veilheart ground rupture", effects[12], new Vector2(632, .12f), new Vector2(2.5f, .45f), 12);
             rupture.enabled = false;
@@ -46,8 +45,7 @@ namespace NeonVeil.Editor
             var halo = ReworkVisual(actor, "Sovereign reactor halo", effects[12], Vector2.up * 2.1f, new Vector2(3.5f, 3.5f), 9);
             halo.sharedMaterial = ringMaterial;
             Set(boss, "game", game, "player", player, "core", core, "visual", visual, "heartHalo", halo,
-                "projectile", AssetDatabase.LoadAssetAtPath<TransitProjectile>(ProjectilePath), "ruptureArt", rupture,
-                "entryBarrier", entry.GetComponent<Collider2D>(), "entryBeam", entry.GetComponentInChildren<SpriteRenderer>());
+                "projectile", AssetDatabase.LoadAssetAtPath<TransitProjectile>(ProjectilePath), "ruptureArt", rupture);
             CampaignSceneSetup.ArrayReferences(boss, "frames", poses);
             var transformed = ReworkFrames("VeilheartSovereignPhase2");
             if (transformed.Length != 6) throw new InvalidOperationException("Import the six transformed boss poses first.");
@@ -84,7 +82,7 @@ namespace NeonVeil.Editor
             var panels = Enumerable.Range(0, headers.arraySize).Select(i => headers.GetArrayElementAtIndex(i).objectReferenceValue).ToList();
             if (!panels.Contains(card)) panels.Add(card);
             CampaignSceneSetup.ArrayReferences(responsive, "headerPanels", panels.ToArray());
-            // Introduce the combination before the arena seals behind the player.
+            // Introduce the combination before the final duel.
             Tutorial2(root, game, ui, 623, 0, "VEILHEART AHEAD\nParry its cyan shot, release Resonance Break near the cracked shield, then slash its exposed core. Jump the ground marks.");
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
         }

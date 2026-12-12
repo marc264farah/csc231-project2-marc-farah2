@@ -20,6 +20,8 @@ namespace NeonVeil
         private float speed;
         private int damage;
         private Vector3 visualScale;
+        private MaterialPropertyBlock spriteProperties;
+        private bool fadeSpriteEdges;
         public bool IsReflected { get; private set; }
         public Vector2 Direction { get; private set; }
 
@@ -64,10 +66,17 @@ namespace NeonVeil
             SetDirection(direction);
         }
 
-        public void SetAppearance(Sprite[] frames, float width, float height, Color tint)
+        public void SetAppearance(Sprite[] frames, float width, float height, Color tint, Material edgeMaterial = null)
         {
             if (frames == null || frames.Length == 0) return;
             baseTint = tint; animationFrames = frames; visual.sprite = frames[0];
+            if (edgeMaterial != null)
+            {
+                visual.sharedMaterial = edgeMaterial;
+                fadeSpriteEdges = true;
+                spriteProperties = new MaterialPropertyBlock();
+                UpdateSpriteEdges();
+            }
             visualScale = new Vector3(width / frames[0].bounds.size.x, height / frames[0].bounds.size.y, 1);
             visual.transform.localScale = visualScale;
         }
@@ -77,8 +86,22 @@ namespace NeonVeil
             if (game == null || !game.CanPlay) return;
             if (Time.time >= expiresAt) { Destroy(gameObject); return; }
             if (animationFrames != null && animationFrames.Length > 0) visual.sprite = animationFrames[(int)(Time.time * 16) % animationFrames.Length];
+            if (fadeSpriteEdges) UpdateSpriteEdges();
             visual.color = IsReflected ? new Color(0.45f, 1f, 1f) : baseTint;
             visual.transform.localScale = visualScale * (1f + 0.1f * Mathf.Sin(Time.time * 35f));
+        }
+
+        private void UpdateSpriteEdges()
+        {
+            // Every animated atlas cell has its own UV rectangle. Keep the soft
+            // outline inside that cell so no rectangular haze is visible in flight.
+            var rect = visual.sprite.textureRect;
+            var texture = visual.sprite.texture;
+            visual.GetPropertyBlock(spriteProperties);
+            spriteProperties.SetFloat("_TintEnergy", 1f);
+            spriteProperties.SetVector("_UVRect", new Vector4(rect.x / texture.width, rect.y / texture.height,
+                rect.width / texture.width, rect.height / texture.height));
+            visual.SetPropertyBlock(spriteProperties);
         }
 
         public void Reflect(Collider2D playerCollider)

@@ -34,35 +34,57 @@ namespace NeonVeil
         private float hurtUntil;
         private bool struck;
         private bool reflectedDamage;
+        private Vector2 lastWalkPosition;
+        private Vector3 visualRestPosition;
+        private float walkDistance;
+        private float lastWalkedAt = float.NegativeInfinity;
+        private bool walkRequested;
+        private bool walking;
+        private bool summoned;
         public EnemyKind Kind => kind;
+        public bool IsSummoned => summoned;
         public int Facing => facing;
         public Vector2 ReflectionTarget => (Vector2)transform.position + Vector2.up * (kind == EnemyKind.Interceptor ? .45f : .9f);
         public bool IsWindingUp => state == State.Windup;
         public bool RequiresBladeFinisher => requiresBladeFinisher;
         public float MeleeReach => kind == EnemyKind.RailGuard ? 2.5f : 2.8f;
-        public bool BlocksNormalDamage => !reflectedDamage && (reflectionOnly || (kind == EnemyKind.CarapaceBrute && Time.time >= exposedUntil));
+        public bool BlocksNormalDamage => !summoned && !reflectedDamage && (reflectionOnly || (kind == EnemyKind.CarapaceBrute && Time.time >= exposedUntil));
         private bool Flies => kind == EnemyKind.Interceptor || kind == EnemyKind.SporeWeaver;
+        private float WindupDuration => kind == EnemyKind.RailGuard ? .27f : kind == EnemyKind.Interceptor ? .52f : kind == EnemyKind.CarapaceBrute ? .6f : .65f;
+        private float RecoveryDuration => kind == EnemyKind.RailGuard ? .48f : kind == EnemyKind.Interceptor ? .76f : Flies ? .95f : .55f;
+        private float WalkCycleDistance => kind == EnemyKind.RailGuard ? 1.15f : 1.35f;
 
-        private void Awake() { body = GetComponent<Rigidbody2D>(); health = GetComponent<EnemyHealth>(); home = transform.position; }
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody2D>(); health = GetComponent<EnemyHealth>(); home = transform.position;
+            lastWalkPosition = body.position;
+            if (visual != null) visualRestPosition = visual.transform.localPosition;
+        }
         private void Start() { Physics2D.IgnoreCollision(GetComponent<Collider2D>(), player.GetComponent<Collider2D>()); ResetEncounter(); }
 
         private void Update()
         {
+            UpdateWalkCycle();
             if (frames == null || frames.Length < 12 || visual == null) return;
+            // Pause and menus keep the exact pose rather than advancing an idle cycle.
+            if (!game.CanPlay && !health.IsDefeated) return;
             int frame = 8 + (int)(Time.time * 2f) % 2;
             if (health.IsDefeated) frame = 11;
-            else if (Time.time < hurtUntil) frame = 10;
-            else if (state == State.Windup) frame = Time.time - stateStarted < (kind == EnemyKind.RailGuard ? .13f : .3f) ? 4 : 5;
+            // A normal hit may flash the armor, but it must not conceal a live
+            // melee warning or strike while its damage window keeps running.
+            else if (Time.time < hurtUntil && (Flies || state == State.Patrol || state == State.Recover)) frame = 10;
+            else if (state == State.Windup) frame = Time.time - stateStarted < WindupDuration * .5f ? 4 : 5;
             else if (state == State.Strike) frame = 6;
             else if (state == State.Recover) frame = 7;
-            else if (Flies || Mathf.Abs(body.linearVelocity.x) > .05f) frame = (int)(Time.time * 7f) % 4;
+            else if (Flies) frame = (int)(Time.time * 7f) % 4;
+            else if (walking) frame = Mathf.Min(3, (int)(walkDistance / WalkCycleDistance * 4f));
             visual.sprite = frames[frame];
             visual.flipX = facing < 0;
             if (meleeArc != null) meleeArc.enabled = false;
             if (kind == EnemyKind.RailGuard)
             {
                 float lunge = state == State.Strike && !health.IsDefeated ? Mathf.Sin(Mathf.Clamp01((Time.time - stateStarted) / .22f) * Mathf.PI) * .5f : 0;
-                visual.transform.localPosition = Vector3.right * facing * lunge;
+                visual.transform.localPosition = visualRestPosition + Vector3.right * facing * lunge;
             }
             if (energyIndicator != null)
             {
@@ -74,26 +96,40 @@ namespace NeonVeil
 
         private void FixedUpdate()
         {
+            walkRequested = false;
             if (!game.CanPlay || health.IsDefeated) return;
             Vector2 difference = (Vector2)player.transform.position - body.position;
             body.linearVelocity = Vector2.zero;
             if (state == State.Patrol)
             {
-                bool nearby = Mathf.Abs(difference.x) < (Flies ? 10f : 6f) && Mathf.Abs(difference.y) < 3.2f;
+                // Portal guards know their arena target rather than idling at the
+                // opposite spawn's short patrol boundary. Ordinary detection stays local.
+                bool arenaTarget = summoned && player.transform.position.x >= 628f && player.transform.position.x <= 649f && Mathf.Abs(difference.y) < 6f;
+                bool nearby = arenaTarget || (Mathf.Abs(difference.x) < (Flies ? 10f : 6f) && Mathf.Abs(difference.y) < 3.2f);
                 if (nearby && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                 float attackRange = kind == EnemyKind.RailGuard ? 2.3f : 2.45f;
-                if (nearby && (Flies || Mathf.Abs(difference.x) < attackRange))
-                { ChangeState(State.Windup, Flies ? .65f : kind == EnemyKind.CarapaceBrute ? .6f : .26f); return; }
+                if (nearby && (Flies || (Mathf.Abs(difference.x) < attackRange && Mathf.Abs(difference.y) < 3.2f)))
+                { ChangeState(State.Windup, WindupDuration); return; }
                 // Chasing must not be reversed by the much smaller idle patrol boundary.
                 if (!nearby)
                 {
-                    float next = body.position.x + facing * speed * Time.fixedDeltaTime;
-                    if (next > home.x + patrolRange || next < home.x - patrolRange || !HasGroundAhead(facing)) facing *= -1;
+                    // A chase can end beyond the idle patrol boundary. Select the
+                    // homeward direction there instead of flipping every physics tick.
+                    if (body.position.x > home.x + patrolRange) facing = -1;
+                    else if (body.position.x < home.x - patrolRange) facing = 1;
+                    else
+                    {
+                        float next = body.position.x + facing * speed * Time.fixedDeltaTime;
+                        if (next > home.x + patrolRange) facing = -1;
+                        else if (next < home.x - patrolRange) facing = 1;
+                        else if (!HasGroundAhead(facing)) facing *= -1;
+                    }
                 }
                 if (!Flies && !HasGroundAhead(facing)) return;
                 Vector2 target = body.position + Vector2.right * facing * speed * Time.fixedDeltaTime;
                 if (Flies) target.y = home.y + Mathf.Sin(Time.time * 2.4f + home.x) * .12f;
                 body.MovePosition(target);
+                walkRequested = !Flies;
             }
             else if (Time.time >= until)
             {
@@ -103,7 +139,7 @@ namespace NeonVeil
                     if (Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                     struck = false; ChangeState(State.Strike, .22f);
                 }
-                else if (state == State.Strike) ChangeState(State.Recover, Flies ? .95f : kind == EnemyKind.RailGuard ? .32f : .55f);
+                else if (state == State.Strike) ChangeState(State.Recover, RecoveryDuration);
                 else ChangeState(State.Patrol, 0);
             }
             if (state != State.Strike || struck || Time.time - stateStarted < .06f) return;
@@ -125,9 +161,51 @@ namespace NeonVeil
                 if (Physics2D.Linecast(origin, contact, SolidFilter, solidHits) > 0) return;
                 // Resolve contact throughout the visible strike, once per target/attack.
                 struck = true;
+                int before = player.CurrentHealth;
                 player.TakeDamage(1, body.position + Vector2.right * facing);
-                player.GetComponent<Subject09Presentation>()?.PlayImpact(player.transform.position);
+                if (player.CurrentHealth < before)
+                    player.GetComponent<Subject09Presentation>()?.PlayImpact(player.transform.position);
             }
+        }
+
+        private void UpdateWalkCycle()
+        {
+            // MovePosition does not leave a useful velocity here. Measure the resolved
+            // body position, so feet advance only as the enemy actually travels.
+            Vector2 position = body.position;
+            float distance = Mathf.Abs(position.x - lastWalkPosition.x);
+            lastWalkPosition = position;
+            walking = false;
+            if (Flies || !game.CanPlay || health.IsDefeated || state != State.Patrol ||
+                !walkRequested)
+            {
+                lastWalkedAt = float.NegativeInfinity;
+                return;
+            }
+            float maximumStep = Mathf.Max(.25f, speed * Mathf.Max(Time.deltaTime, Time.fixedDeltaTime) * 4f);
+            if (distance > maximumStep)
+            {
+                // A checkpoint teleport is not a footstep.
+                walkDistance = 0f;
+                lastWalkedAt = float.NegativeInfinity;
+                return;
+            }
+            if (distance > .0001f)
+            {
+                walkDistance = Mathf.Repeat(walkDistance + distance, WalkCycleDistance);
+                lastWalkedAt = Time.time;
+            }
+            // Rendering can run more often than physics; keep the last resolved step
+            // between physics ticks without cycling the feet while blocked.
+            walking = Time.time - lastWalkedAt <= Time.fixedDeltaTime * 2f;
+        }
+
+        private void ResetWalkCycle()
+        {
+            lastWalkPosition = body.position;
+            walkDistance = 0f;
+            lastWalkedAt = float.NegativeInfinity;
+            walkRequested = walking = false;
         }
 
         private bool HasGroundAhead(int direction) => Flies || Physics2D.Raycast(body.position + new Vector2(direction * .7f, .15f), Vector2.down, SolidFilter, solidHits, .65f) > 0;
@@ -141,9 +219,13 @@ namespace NeonVeil
             }
             return new Bounds(transform.position + new Vector3(facing * reach * .5f, kind == EnemyKind.RailGuard ? 1.3f : .95f, 0), new Vector3(reach, kind == EnemyKind.RailGuard ? .8f : 1.8f, 1));
         }
-        public bool AcceptsDamage(bool bladeStrike) => !BlocksNormalDamage && (!requiresBladeFinisher || health.CurrentHealth > 1 || bladeStrike);
+        public bool AcceptsDamage(bool bladeStrike, int damage = 1) => !BlocksNormalDamage && (!requiresBladeFinisher || health.CurrentHealth > damage || bladeStrike);
 
-        private void ChangeState(State next, float duration) { state = next; stateStarted = Time.time; until = Time.time + duration; }
+        private void ChangeState(State next, float duration)
+        {
+            state = next; stateStarted = Time.time; until = Time.time + duration;
+            if (next != State.Patrol) walkRequested = walking = false;
+        }
         public void ReceiveReflection() { reflectedDamage = true; exposedUntil = Time.time + 3; health.TakeDamage(kind == EnemyKind.Interceptor ? 2 : 3); reflectedDamage = false; }
         public void ReceiveResonance()
         {
@@ -152,13 +234,52 @@ namespace NeonVeil
             int damage = requiresBladeFinisher ? Mathf.Min(2, health.CurrentHealth - 1) : 2;
             if (damage > 0) health.TakeDamage(damage);
         }
-        public void OnHit() { hurtUntil = Time.time + .16f; if (!health.IsDefeated) ChangeState(State.Recover, .45f); }
-        public void OnDefeated() { body.linearVelocity = Vector2.zero; }
+        public void OnHit()
+        {
+            hurtUntil = Time.time + .16f;
+            // Rail Guards and Brutes commit to their attack. Ordinary damage must
+            // not restart the windup or keep extending recovery through repeated hits.
+            if (Flies && !health.IsDefeated) ChangeState(State.Recover, .45f);
+        }
+        public void OnDefeated()
+        {
+            body.linearVelocity = Vector2.zero;
+            ResetWalkCycle();
+            if (visual != null)
+            {
+                visual.transform.localPosition = visualRestPosition;
+                if (frames != null && frames.Length >= 12) visual.sprite = frames[11];
+            }
+            if (meleeArc != null) meleeArc.enabled = false;
+            if (energyIndicator != null) energyIndicator.enabled = false;
+        }
+        // Only portal clones lose armor. The scene template and ordinary AI retain
+        // their authored rules, strike timings and response to uninterrupted hits.
+        public void ConfigureSummoned(ChapterGame owner, Subject09Controller subject, Vector2 point)
+        {
+            game = owner; player = subject; summoned = true;
+            reflectionOnly = requiresBladeFinisher = false;
+            body = GetComponent<Rigidbody2D>(); health = GetComponent<EnemyHealth>();
+            home = point;
+            body.position = point; transform.position = point;
+            if (visual != null) visualRestPosition = visual.transform.localPosition;
+            enabled = true;
+            ResetEncounter();
+        }
         public void ResetEncounter()
         {
             if (health.IsDefeated) return;
             body.position = home; transform.position = home; body.linearVelocity = Vector2.zero;
-            exposedUntil = hurtUntil = 0; facing = 1; ChangeState(State.Patrol, 0);
+            exposedUntil = hurtUntil = 0; struck = reflectedDamage = false; facing = 1;
+            ChangeState(State.Patrol, 0); ResetWalkCycle();
+            if (visual != null)
+            {
+                visual.transform.localPosition = visualRestPosition;
+                visual.flipX = false;
+                if (frames != null && frames.Length >= 12) visual.sprite = frames[8];
+            }
+            if (meleeArc != null) meleeArc.enabled = false;
+            if (energyIndicator != null) energyIndicator.enabled = false;
         }
     }
 }

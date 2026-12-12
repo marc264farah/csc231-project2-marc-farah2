@@ -1,0 +1,303 @@
+fileFormatVersion: 2
+guid: c0745bb1659ee1a4a8c25b7e37a1229f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1162330515462840921
+    second: Subject09_FallIdleMatched_0
+  - first:
+      213: 6648266000204458363
+    second: Subject09_FallIdleMatched_1
+  - first:
+      213: -7175629297931861950
+    second: Subject09_FallIdleMatched_2
+  - first:
+      213: 997051739904978713
+    second: Subject09_FallIdleMatched_3
+  - first:
+      213: -5315278451248317057
+    second: Subject09_FallIdleMatched_4
+  - first:
+      213: 8002850832806877683
+    second: Subject09_FallIdleMatched_5
+  - first:
+      213: 4901784810926693142
+    second: Subject09_FallIdleMatched_6
+  - first:
+      213: -4517093517590035226
+    second: Subject09_FallIdleMatched_7
+  - first:
+      213: 5451188474662237664
+    second: Subject09_FallIdleMatched_8
+  - first:
+      213: 69480824596379832
+    second: Subject09_FallIdleMatched_9
+  - first:
+      213: 1258586430070611651
+    second: Subject09_FallIdleMatched_10
+  - first:
+      213: -4948951506049952457
+    second: Subject09_FallIdleMatched_11
+  - first:
+      213: -979083210313008843
+    second: Subject09_FallIdleMatched_12
+  - first:
+      213: 3306292862679725470
+    second: Subject09_FallIdleMatched_13
+  - first:
+      213: 1166240483718486399
+    second: Subject09_FallIdleMatched_14
+  - first:
+      213: 2885919901524849542
+    second: Subject09_FallIdleMatched_15
+  - first:
+      213: -5234917733135471592
+    second: Subject09_FallIdleMatched_16
+  - first:
+      213: 2964006788817373528
+    second: Subject09_FallIdleMatched_17
+  - first:
+      213: -163585682949022205
+    second: Subject09_FallIdleMatched_18
+  - first:
+      213: 4787604770802405385
+    second: Subject09_FallIdleMatched_19
+  - first:
+      213: 5370846754339025850
+    second: Subject09_FallIdleMatched_20
+  - first:
+      213: -570529995535516850
+    second: Subject09_FallIdleMatched_21
+  - first:
+      213: -8640441172812649448
+    second: Subject09_FallIdleMatched_22
+  - first:
+      213: 2514901351769621057
+    second: Subject09_FallIdleMatched_23
+  - first:
+      213: -5026315787592354088
+    second: Subject09_FallIdleMatched_24
+  - first:
+      213: -6217138660747829746
+    second: Subject09_FallIdleMatched_25
+  - first:
+      213: -5453688048743124946
+    second: Subject09_FallIdleMatched_26
+  - first:
+      213: -2949600416645057105
+    second: Subject09_FallIdleMatched_27
+  - first:
+      213: -278488490047723157
+    second: Subject09_FallIdleMatched_28
+  - first:
+      213: -2707747005146003021
+    second: Subject09_FallIdleMatched_29
+  - first:
+      213: 6607964229796249663
+    second: Subject09_FallIdleMatched_30
+  - first:
+      213: 2241925231240857647
+    second: Subject09_FallIdleMatched_31
+  - first:
+      213: -7501241091343285714
+    second: Subject09_FallIdleMatched_32
+  - first:
+      213: 6443845281803585099
+    second: Subject09_FallIdleMatched_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 163
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Subject09_FallClear_0_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 724
+        height: 724
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 745746864764a8d449228a103ac29ec8
+      internalID: -125993368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_FallClear_1_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 0
+        width: 724
+        height: 724
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d4558395336d5b4792d87debbd15833
+      internalID: -921690811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Subject09_FallClear_2_IdleStyle
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 0
+        width: 724
+        height: 724
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dffa3b681fd4ccb4299517a4742e71d6
+      internalID: -1059769067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7566d1ecbd09e8f419ddf026e933f382
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Subject09_FallClear_0_IdleStyle: -125993368
+      Subject09_FallClear_1_IdleStyle: -921690811
+      Subject09_FallClear_2_IdleStyle: -1059769067
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

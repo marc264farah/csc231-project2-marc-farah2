@@ -120,7 +120,6 @@ namespace NeonVeil.Editor
             Cell(route, game, 510, 4, square); Cell(route, game, 552, 3.8f, square);
 
             CampaignSceneSetup.ArrayReferences(router, "relays", new[] { firstRelay, secondRelay, thirdRelay });
-            CampaignSceneSetup.ArrayReferences(escape, "exitGuards", new[] { firstGuard, lastGuard, shielded.GetComponent<EnemyHealth>() });
             Set(escape, "game", game, "player", player, "router", router, "coreConsole", console,
                 "exitBarrier", exit.GetComponent<Collider2D>(), "exitBeam", exit.GetComponentInChildren<SpriteRenderer>(),
                 "entryBarrier", entrance.GetComponent<Collider2D>(), "entryBeam", entrance.GetComponentInChildren<SpriteRenderer>());

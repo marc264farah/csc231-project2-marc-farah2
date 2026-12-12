@@ -2,6 +2,7 @@ using UnityEngine;
 namespace NeonVeil
 {
     // Retains the original overhead poses and uses the same blue sword for attacking and parrying.
+    [DefaultExecutionOrder(100)]
     public class SideSwordSlash : MonoBehaviour
     {
         [SerializeField] private Subject09Controller player;
@@ -29,6 +30,13 @@ namespace NeonVeil
         private Vector2[] pixels;
         private Vector3[] vertices;
         private Transform rig;
+        private bool hasBladeSegment;
+        private Vector2 bladeGrip, bladeTip;
+        public bool TryGetBladeSegment(out Vector2 grip, out Vector2 tip)
+        {
+            grip = bladeGrip; tip = bladeTip;
+            return hasBladeSegment && blade != null && blade.enabled && presentation != null && presentation.IsAttackAction;
+        }
         private const int Columns = 48, Rows = 40;
         private static readonly Vector2 Shoulder = new Vector2(260, 366);
         private static readonly Vector2 Elbow = new Vector2(310, 365);
@@ -72,6 +80,7 @@ namespace NeonVeil
         }
         private void LateUpdate()
         {
+            hasBladeSegment = false;
             int pose = animator.GetInteger("Pose");
             bool guard = !player.IsDead && !presentation.IsAttackAction && (presentation.IsParryAction || pose == (int)Subject09Presentation.Pose.Parry);
             int frame = -1;const string prefix = "Subject09_SlashRebuilt_";
@@ -103,6 +112,10 @@ namespace NeonVeil
         }
         private void SetBlade(Vector3 grip, float angle)
         {
+            hasBladeSegment = true;
+            bladeGrip = grip;
+            float radians = angle * Mathf.Deg2Rad;
+            bladeTip = (Vector2)grip + new Vector2(Mathf.Cos(radians) * player.Facing, Mathf.Sin(radians)) * swordLength;
             blade.sprite = originalBlueBlade;blade.color = Color.white;blade.sortingOrder = armor.sortingOrder + 2;
             blade.transform.position = grip;
             blade.transform.rotation = Quaternion.Euler(0, 0, (angle - 155.8f) * player.Facing);

@@ -20,27 +20,51 @@ namespace NeonVeil
         private float charged;
         private float readyAt;
         private float burstUntil;
+        private float defensiveReadyAt;
+        private bool chargeProtected;
+        private bool consolePress;
         private readonly Collider2D[] targets = new Collider2D[24];
         public float Charge => Mathf.Clamp01(charged / chargeTime);
         public float Remaining => Mathf.Max(0, readyAt - Time.time);
         public bool IsCharging => charged > 0;
-        public bool IsShielded => isActiveAndEnabled && game.CanPlay && !player.IsDead &&
-            (action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing && charged < chargeTime);
-        private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions.FindAction("Player/Interact", true); ringProperties = new MaterialPropertyBlock(); if (ringMaterial != null) chargeArt.sharedMaterial = ringMaterial; }
+        public float DefensiveRemaining => Mathf.Max(0f, defensiveReadyAt - Time.time);
+        public bool IsShielded => isActiveAndEnabled && game != null && game.CanPlay && !player.IsDead && chargeProtected && IsCharging &&
+            action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing && charged < chargeTime;
+        private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions != null ? inputActions.FindAction("Player/Interact", false) : null; ringProperties = new MaterialPropertyBlock(); if (ringMaterial != null && chargeArt != null) chargeArt.sharedMaterial = ringMaterial; }
         private void OnEnable() { action?.Enable(); }
         private void OnDisable() { action?.Disable(); ResetCharge(); }
         private void Update()
         {
-            if (!game.CanPlay || player.IsDead) { charged = 0; chargeArt.enabled = false; UpdateChargeSound(false); return; }
-            if (action.WasPressedThisFrame() && core.IsNearConsole && core.CanSeal && !core.IsSealed) { core.TrySeal(); charged = 0; StopChargeSound(); return; }
-            if (action.IsPressed() && Remaining <= 0 && !player.IsPhasing)
+            // Pause retains charge and defense time; death/retry use ResetCharge.
+            if (game == null || !game.CanPlay || player.IsDead || action == null) { if (chargeArt != null) chargeArt.enabled = false; UpdateChargeSound(false); return; }
+            // Console interaction remains available during either defensive cooldown.
+            if (!action.IsPressed()) consolePress = false;
+            if (consolePress) return;
+            if (action.WasPressedThisFrame() && core != null && core.IsNearConsole && !core.IsSealed)
+            {
+                consolePress = true; EndChargeDefense(); core.TrySeal(); charged = 0; StopChargeSound(); return;
+            }
+            var shield = GetComponent<PlayerShield>();
+            if (action.IsPressed() && Remaining <= 0 && !player.IsPhasing && shield?.IsBusy != true && GetComponent<EnergyParry>()?.IsBusy != true)
+            {
+                if (charged <= 0f)
+                {
+                    // Defense is decided once per charge, so it cannot appear midway
+                    // through a charge begun during a Q/E defensive cooldown.
+                    chargeProtected = DefensiveRemaining <= 0f && (shield == null || shield.Remaining <= 0f);
+                    GetComponent<Subject09Combat>()?.CancelAttackChain();
+                }
                 charged += Time.deltaTime;
+                if (charged >= chargeTime) EndChargeDefense();
+            }
             else if (charged > 0)
             {
+                EndChargeDefense();
                 if (charged >= chargeTime) Release();
                 charged = 0;
             }
             UpdateChargeSound(charged > 0 && charged < chargeTime);
+            if (chargeArt == null) return;
             bool burst = Time.time < burstUntil;
             chargeArt.enabled = burst || (charged > .05f && charged < chargeTime);
             chargeArt.transform.position = transform.position;
@@ -79,7 +103,14 @@ namespace NeonVeil
             ringProperties.SetVector("_UVRect", new Vector4(rect.x / texture.width, rect.y / texture.height, rect.width / texture.width, rect.height / texture.height));
             chargeArt.SetPropertyBlock(ringProperties);
         }
-        public void ResetCharge() { StopChargeSound(); charged = readyAt = burstUntil = 0; if (chargeArt != null) chargeArt.enabled = false; }
+        private void EndChargeDefense()
+        {
+            if (!chargeProtected) return;
+            chargeProtected = false;
+            defensiveReadyAt = Mathf.Max(defensiveReadyAt, Time.time + 1f);
+            GetComponent<PlayerShield>()?.DeferCooldown(1f);
+        }
+        public void ResetCharge() { consolePress = false; StopChargeSound(); charged = readyAt = burstUntil = defensiveReadyAt = 0; chargeProtected = false; if (chargeArt != null) chargeArt.enabled = false; }
         private void Release()
         {
             readyAt = Time.time + 1.2f; burstUntil = Time.time + .3f;

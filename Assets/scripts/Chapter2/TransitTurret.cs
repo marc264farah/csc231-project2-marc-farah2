@@ -16,6 +16,7 @@ namespace NeonVeil
         [SerializeField] private float detectionRange = 13f;
         [SerializeField] private float chargeTime = .8f;
         [SerializeField] private float interval = 1.35f;
+        [SerializeField] private float initialDelay = 1.5f;
         private EnemyHealth health;
         private bool charging;
         private bool reflectedDamage;
@@ -23,9 +24,10 @@ namespace NeonVeil
         private int facing = -1;
         private Vector3 restPosition;
         private float recoilUntil;
+        public bool IsTraining => training;
         public bool BlocksNormalDamage => (training || reflectionOnly) && !reflectedDamage;
 
-        private void Awake() { restPosition = visual.transform.localPosition; health = GetComponent<EnemyHealth>(); nextShot = Time.time + 1.5f; }
+        private void Awake() { restPosition = visual.transform.localPosition; health = GetComponent<EnemyHealth>(); nextShot = Time.time + initialDelay; }
         private void Update()
         {
             if (!game.CanPlay || health.IsDefeated) return;
@@ -70,7 +72,7 @@ namespace NeonVeil
             reflectedDamage = false;
             player.GetComponent<Subject09Presentation>()?.PlayImpact(transform.position + Vector3.up * 0.6f);
         }
-        public void ResetEncounter() { charging = false; nextShot = Time.time + 1.5f; }
+        public void ResetEncounter() { charging = false; nextShot = Time.time + initialDelay; }
         public void OnDefeated() { visual.color = new Color(.3f, .4f, .45f); if (gunVisual != null) gunVisual.color = visual.color; }
     }
 }

@@ -1,0 +1,221 @@
+fileFormatVersion: 2
+guid: 9ca3af56002851f48915f2701a3c92b6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6754124270458942088
+    second: VeilheartPortal_0
+  - first:
+      213: 77812045949100240
+    second: VeilheartPortal_1
+  - first:
+      213: 7236304040741122483
+    second: VeilheartPortal_2
+  - first:
+      213: 5144042370398177953
+    second: VeilheartPortal_3
+  - first:
+      213: -274996004712626050
+    second: VeilheartPortal_4
+  - first:
+      213: -707760079726808859
+    second: VeilheartPortal_5
+  - first:
+      213: -3342333305997841611
+    second: VeilheartPortal_6
+  - first:
+      213: -8153790836001280446
+    second: VeilheartPortal_7
+  - first:
+      213: 5848975234582434830
+    second: VeilheartPortal_8
+  - first:
+      213: -863751864322206770
+    second: VeilheartPortal_9
+  - first:
+      213: -1871202669572107494
+    second: VeilheartPortal_10
+  - first:
+      213: -1535609915745326768
+    second: VeilheartPortal_11
+  - first:
+      213: 8688968329498175033
+    second: VeilheartPortal_12
+  - first:
+      213: 3283699561197341781
+    second: VeilheartPortal_13
+  - first:
+      213: 8920544600338281523
+    second: VeilheartPortal_14
+  - first:
+      213: -5538534881461841373
+    second: VeilheartPortal_15
+  - first:
+      213: 5974853691246152546
+    second: VeilheartPortal_16
+  - first:
+      213: -8873716451204328213
+    second: VeilheartPortal_17
+  - first:
+      213: 3838612463752180159
+    second: VeilheartPortal_18
+  - first:
+      213: 4834848544894154946
+    second: VeilheartPortal_19
+  - first:
+      213: -1937295595491150209
+    second: VeilheartPortal_20
+  - first:
+      213: 1273508254577312340
+    second: VeilheartPortal_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VeilheartPortal
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 30
+        width: 826
+        height: 1222
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fdf85440859484fb4df814a1ee0019f
+      internalID: -1504222909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 59dde32a1f11dcd469719c238d424774
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VeilheartPortal: -1504222909
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
