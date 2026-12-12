@@ -13,7 +13,8 @@ namespace NeonVeil
             bool open = parry.Reflections > 0;
             barrier.enabled = !open;
             beam.enabled = !open;
-            if (label != null) label.text = open ? "OVERRIDE ACCEPTED" : "PARRY TO OVERRIDE";
+            string prompt = open ? "OVERRIDE ACCEPTED" : "PARRY TO OVERRIDE";
+            if (label != null && label.text != prompt) label.text = prompt;
         }
     }
 }

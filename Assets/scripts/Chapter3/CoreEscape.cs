@@ -73,8 +73,8 @@ namespace NeonVeil
             if (consoleLabel != null)
             {
                 // The countdown replaces the console prompt once the seal engages.
-                consoleLabel.gameObject.SetActive(!IsSealed);
-                if (!IsSealed) consoleLabel.text = "[E] SEAL CORE";
+                string prompt = IsSealed ? string.Empty : "[E] SEAL CORE";
+                if (consoleLabel.text != prompt) consoleLabel.text = prompt;
             }
             if (game.State == ChapterGame.GameState.Dying || game.State == ChapterGame.GameState.GameOver)
             {
