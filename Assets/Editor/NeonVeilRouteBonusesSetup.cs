@@ -104,21 +104,11 @@ namespace NeonVeil.Editor
 
         private static void Core(Transform root, ChapterGame game)
         {
-            var art = SpriteNamed("Assets/Sprites/Chapter3/CoreProps.png", "CoreDeck");
-            Deck(root, "Core optional cache approach", 243f, 247.5f, 5.45f, art, .25f);
-            Deck(root, "Core Resonance supply cache", 249.5f, 260f, 7.45f, art, .55f);
-            var source = Object.FindObjectsByType<ResonanceSeal>().First(s => s.name == "Alien growth lock 30");
-            var seal = Object.Instantiate(source.gameObject, root).GetComponent<ResonanceSeal>();
-            seal.name = "Optional supply-cache growth lock";
-            seal.transform.position = new Vector2(253f, 7.45f);
-            Set(seal, "hideWhenBroken", true);
-            foreach (var label in seal.GetComponentsInChildren<TextMesh>(true)) label.gameObject.SetActive(false);
-            // This optional seal is deliberately not added to CoreEscape.resonanceSeals.
-            Bonus(root, game, BonusPickup.BonusKind.Repair, new Vector2(258.6f, 8.4f));
+            Bonus(root, game, BonusPickup.BonusKind.Repair, new Vector2(265f, LandingHeight(265f, 2f, root) + .95f));
             Bonus(root, game, BonusPickup.BonusKind.Repair, new Vector2(229f, LandingHeight(229f, 3.3f, root) + .95f));
             Bonus(root, game, BonusPickup.BonusKind.Repair, new Vector2(371f, LandingHeight(371f, 3f, root) + .95f));
             Bonus(root, game, BonusPickup.BonusKind.SpeedBoost, new Vector2(332.5f, LandingHeight(332.5f, 3f, root) + .95f));
-            Hint(root, game, 242f, 4.2f, "OPTIONAL REPAIR CACHE\nJump across below, or climb and break the growth for a repair kit.");
+
         }
 
         private static void Bonus(Transform root, ChapterGame game, BonusPickup.BonusKind kind, Vector2 position)

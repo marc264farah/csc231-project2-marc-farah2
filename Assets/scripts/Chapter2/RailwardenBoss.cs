@@ -42,11 +42,17 @@ namespace NeonVeil
         public float WarningRemaining => state == BossState.SweepWarning ? Mathf.Max(0f, stateUntil - Time.time) : 0f;
         public bool IsSweepActive => state == BossState.Sweeping;
         public Vector2 CorePosition => (Vector2)transform.position + new Vector2(coreOffset.x * -facing, coreOffset.y);
-        public string Status => state == BossState.Exposed ? $"CORE EXPOSED - {followUpHits} STRIKES LEFT" :
+        public string Status => state == BossState.Exposed ? (followUpHits == 1 ? "CORE OPEN - 1 STRIKE LEFT" : "CORE OPEN - 2 STRIKES LEFT") :
             state == BossState.SweepWarning ? (Time.time - stateStarted < .75f ? "BLUE 1/2 - GET READY" : Time.time - stateStarted < 1.3f ? "BLUE 2/2 - GET READY" : "JUMP NOW - RED NEXT") :
             state == BossState.Sweeping ? "RAIL SWEEP - STAY ABOVE THE BEAM" : "PARRY THE AMBER PULSE";
 
-        private void Awake() { health = GetComponent<EnemyHealth>(); }
+        private Vector3 visualRest;
+        private bool secondTone, sweepContact;
+        private void Awake()
+        {
+            health = GetComponent<EnemyHealth>();
+            visualRest = visual.transform.localPosition;
+        }
         private void Start() { ResetEncounter(); }
 
         private void Update()
@@ -57,9 +63,16 @@ namespace NeonVeil
             if (frames != null && frames.Length == 6 && state != BossState.Dormant)
             {
                 int frame = Time.time < hurtUntil ? 4 : state == BossState.Exposed ? 3 :
-                    state == BossState.Recovering ? (Time.time > stateUntil - 1.3f ? 0 : 2) :
+                    state == BossState.Recovering ? (Time.time - stateStarted < .18f ? 2 : 0) :
                     state == BossState.Charging || state == BossState.SweepWarning ? 1 : 2;
                 visual.sprite = frames[frame];
+                float recoil = state == BossState.Recovering && sweepPending
+                    ? Mathf.Sin(Mathf.Clamp01((Time.time - stateStarted) / .18f) * Mathf.PI) : 0;
+                if (visual.transform != transform)
+                    visual.transform.localPosition = visualRest - Vector3.right * (facing * .13f * recoil);
+                visual.color = state == BossState.Exposed ? new Color(.72f, 1f, 1f) :
+                    state == BossState.Charging ? Color.Lerp(Color.white, new Color(1f,.75f,.48f),
+                        Mathf.Clamp01(Time.time - stateStarted)) : Color.white;
             }
             if (state == BossState.Dormant)
             {
@@ -73,16 +86,29 @@ namespace NeonVeil
             if (state == BossState.SweepWarning)
             {
                 float elapsed = Time.time - stateStarted;
+                if (elapsed >= .75f && !secondTone)
+                {
+                    secondTone = true;
+                    NeonAudio.Instance?.Play(NeonAudio.Cue.BlueTwo);
+                }
                 sweepBeam.enabled = elapsed < .55f || (elapsed >= .75f && elapsed < 1.3f);
                 sweepBeam.color = new Color(.15f, .55f, 1f, .95f);
             }
-            if (state == BossState.Sweeping && sweepBeam.bounds.Intersects(player.GetComponent<Collider2D>().bounds))
+            if (state == BossState.Sweeping && Time.time < stateUntil && !sweepContact &&
+                sweepBeam.bounds.Intersects(player.GetComponent<Collider2D>().bounds))
+            {
+                sweepContact = true;
                 player.TakeDamage(1, sweepBeam.transform.position);
+            }
             if (Time.time < stateUntil) return;
             switch (state)
             {
                 case BossState.Charging:
-                    Vector2 muzzle = (Vector2)transform.position + new Vector2(muzzleOffset.x * -facing, muzzleOffset.y);
+                    // At point-blank range the cannon may extend behind the player.
+                    // Keep the pulse on the telegraphed side so a frontal parry works.
+                    float offset = Mathf.Min(Mathf.Abs(muzzleOffset.x),
+                        Mathf.Max(0f, Mathf.Abs(player.transform.position.x - transform.position.x) - .75f));
+                    Vector2 muzzle = (Vector2)transform.position + new Vector2(offset * facing, muzzleOffset.y);
                     Vector2 aim = (Vector2)player.transform.position - muzzle;
                     if (aim.x * facing < 0.25f) aim.x = facing * 0.25f;
                     var shot = Instantiate(projectilePrefab, muzzle, Quaternion.identity);
@@ -110,12 +136,34 @@ namespace NeonVeil
         private void SetState(BossState next, float duration)
         {
             state = next;
+            if (next == BossState.SweepWarning)
+            {
+                secondTone = false;
+                NeonAudio.Instance?.Play(NeonAudio.Cue.Blue);
+            }
+            if (next == BossState.Sweeping)
+            {
+                sweepContact = false;
+                NeonAudio.Instance?.Play(NeonAudio.Cue.Sweep);
+            }
+            if (next == BossState.Dormant || next == BossState.Defeated)
+            {
+                visual.color = Color.white;
+                if (visual.transform != transform) visual.transform.localPosition = visualRest;
+            }
             stateStarted = Time.time;
             stateUntil = Time.time + duration;
             int frame = next == BossState.Charging || next == BossState.SweepWarning ? 1 :
                 next == BossState.Recovering || next == BossState.Sweeping ? 2 :
                 next == BossState.Exposed ? 3 : next == BossState.Defeated ? 5 : 0;
             if (frames != null && frames.Length > frame) visual.sprite = frames[frame];
+                float recoil = state == BossState.Recovering && sweepPending
+                    ? Mathf.Sin(Mathf.Clamp01((Time.time - stateStarted) / .18f) * Mathf.PI) : 0;
+                if (visual.transform != transform)
+                    visual.transform.localPosition = visualRest - Vector3.right * (facing * .13f * recoil);
+                visual.color = state == BossState.Exposed ? new Color(.72f, 1f, 1f) :
+                    state == BossState.Charging ? Color.Lerp(Color.white, new Color(1f,.75f,.48f),
+                        Mathf.Clamp01(Time.time - stateStarted)) : Color.white;
             sweepBeam.enabled = next == BossState.SweepWarning || next == BossState.Sweeping;
             sweepBeam.color = next == BossState.Sweeping ? new Color(1f, .08f, .12f, .95f) : new Color(.15f, .55f, 1f, .95f);
         }
@@ -147,12 +195,19 @@ namespace NeonVeil
         public void OnDefeated()
         {
             SetState(BossState.Defeated, 0f);
+            foreach (var shot in FindObjectsByType<TransitProjectile>())
+                if (shot.FromRailwarden) { shot.gameObject.SetActive(false); Destroy(shot.gameObject); }
             SetBarriers(false);
             if (defeatSparks != null) defeatSparks.Play();
             NeonAudio.Instance?.Play(NeonAudio.Cue.BossDefeat);
             game.ShowObjectiveHint(game.EnemyDefeats >= game.RequiredDefeats ? "RAILWARDEN DISABLED\nThe exit is open. Reach the transit gate." : "RAILWARDEN DISABLED\nDefeat the remaining hostiles to unlock extraction.");
         }
 
+        internal void RestoreEncounter(int hp)
+        {
+            health.RestoreValue(hp);
+            if (IsDefeated) { SetState(BossState.Defeated,0); SetBarriers(false); }
+        }
         public void ResetEncounter()
         {
             if (IsDefeated) return;

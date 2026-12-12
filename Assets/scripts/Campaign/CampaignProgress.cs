@@ -5,7 +5,38 @@ namespace NeonVeil
     // Only chapter progress is reset by New Game. Audio preferences are kept.
     public static class CampaignProgress
     {
-        private const string Prefix = "NeonVeil.Campaign.";
+        internal static string Prefix
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (UnityEditor.SessionState.GetBool("NeonVeil.Testing", false)) return "NeonVeil.Preview.";
+#endif
+                return "NeonVeil.Campaign.";
+            }
+        }
+        public static string Slot(int index) => Prefix + "Checkpoint." + index;
+        public static float Best(int index) => PlayerPrefs.GetFloat(Prefix + "Best." + index, 0);
+        public static bool Archive(int index) => PlayerPrefs.GetInt(Prefix + "Archive." + index, 0) == 1;
+        // A grade rewards exploration, survival and pace independently. It never gates a chapter.
+        public static int TargetMinutes(int index) => index == 0 ? 5 : index == 1 ? 7 : 9;
+        public static int RunScore(int index, float seconds, int cells, int total, int deaths)
+        {
+            int score = 1;
+            if (deaths == 0) score++;
+            if (total > 0 && cells >= total) score++;
+            if (seconds <= TargetMinutes(index) * 60f) score++;
+            return score;
+        }
+        public static string Rank(int score) => score switch { 4 => "S", 3 => "A", 2 => "B", 1 => "C", _ => "-" };
+        public static int BestScore(int index) => PlayerPrefs.GetInt(Prefix + "Rank." + index, 0);
+        public static void RecordRun(int index, float seconds, int cells, int total, int deaths)
+        {
+            int score = RunScore(index, seconds, cells, total, deaths);
+            if (score > BestScore(index)) PlayerPrefs.SetInt(Prefix + "Rank." + index, score);
+            if (Best(index) <= 0 || seconds < Best(index)) PlayerPrefs.SetFloat(Prefix + "Best." + index, seconds);
+            if (total > 0 && cells >= total) PlayerPrefs.SetInt(Prefix + "Archive." + index, 1);
+        }
         public static bool HasProgress => PlayerPrefs.GetInt(Prefix + "Started", 0) == 1;
 
         public static bool IsCompleted(CampaignDefinition campaign, int index)
@@ -51,7 +82,10 @@ namespace NeonVeil
         public static void NewGame(CampaignDefinition campaign)
         {
             for (int i = 0; i < campaign.LevelCount; i++)
+                {
+                PlayerPrefs.DeleteKey(Slot(i));
                 PlayerPrefs.DeleteKey(Prefix + "Completed." + campaign.GetLevel(i).Id);
+            }
             PlayerPrefs.DeleteKey(Prefix + "Started");
             PlayerPrefs.DeleteKey(Prefix + "LastLevel");
             PlayerPrefs.Save();

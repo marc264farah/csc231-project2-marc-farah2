@@ -29,7 +29,7 @@ namespace NeonVeil
         public bool IsCharging => charged > 0;
         public float DefensiveRemaining => Mathf.Max(0f, defensiveReadyAt - Time.time);
         public bool IsShielded => isActiveAndEnabled && game != null && game.CanPlay && !player.IsDead && chargeProtected && IsCharging &&
-            action != null && action.IsPressed() && Remaining <= 0 && !player.IsPhasing && charged < chargeTime;
+            action != null && action.Held() && Remaining <= 0 && !player.IsPhasing && charged < chargeTime;
         private void Awake() { player = GetComponent<Subject09Controller>(); action = inputActions != null ? inputActions.FindAction("Player/Interact", false) : null; ringProperties = new MaterialPropertyBlock(); if (ringMaterial != null && chargeArt != null) chargeArt.sharedMaterial = ringMaterial; }
         private void OnEnable() { action?.Enable(); }
         private void OnDisable() { action?.Disable(); ResetCharge(); }
@@ -38,14 +38,14 @@ namespace NeonVeil
             // Pause retains charge and defense time; death/retry use ResetCharge.
             if (game == null || !game.CanPlay || player.IsDead || action == null) { if (chargeArt != null) chargeArt.enabled = false; UpdateChargeSound(false); return; }
             // Console interaction remains available during either defensive cooldown.
-            if (!action.IsPressed()) consolePress = false;
+            if (!action.Held()) consolePress = false;
             if (consolePress) return;
-            if (action.WasPressedThisFrame() && core != null && core.IsNearConsole && !core.IsSealed)
+            if (action.Press() && core != null && core.IsNearConsole && !core.IsSealed)
             {
                 consolePress = true; EndChargeDefense(); core.TrySeal(); charged = 0; StopChargeSound(); return;
             }
             var shield = GetComponent<PlayerShield>();
-            if (action.IsPressed() && Remaining <= 0 && !player.IsPhasing && shield?.IsBusy != true && GetComponent<EnergyParry>()?.IsBusy != true)
+            if (action.Held() && Remaining <= 0 && !player.IsPhasing && shield?.IsBusy != true && GetComponent<EnergyParry>()?.IsBusy != true)
             {
                 if (charged <= 0f)
                 {
@@ -54,6 +54,8 @@ namespace NeonVeil
                     chargeProtected = DefensiveRemaining <= 0f && (shield == null || shield.Remaining <= 0f);
                     GetComponent<Subject09Combat>()?.CancelAttackChain();
                 }
+                if (charged < chargeTime && charged + Time.deltaTime >= chargeTime)
+                    NeonAudio.Instance?.Play(NeonAudio.Cue.BreakReady);
                 charged += Time.deltaTime;
                 if (charged >= chargeTime) EndChargeDefense();
             }

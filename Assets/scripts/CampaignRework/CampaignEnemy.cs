@@ -79,6 +79,10 @@ namespace NeonVeil
             else if (Flies) frame = (int)(Time.time * 7f) % 4;
             else if (walking) frame = Mathf.Min(3, (int)(walkDistance / WalkCycleDistance * 4f));
             visual.sprite = frames[frame];
+            if (!health.IsDefeated)
+                visual.color = state == State.Windup
+                    ? Color.Lerp(Color.white, new Color(1f, .64f, .24f), Mathf.Clamp01((Time.time - stateStarted) / WindupDuration))
+                    : Color.white;
             visual.flipX = facing < 0;
             if (meleeArc != null) meleeArc.enabled = false;
             if (kind == EnemyKind.RailGuard)
@@ -104,7 +108,7 @@ namespace NeonVeil
             {
                 // Portal guards know their arena target rather than idling at the
                 // opposite spawn's short patrol boundary. Ordinary detection stays local.
-                bool arenaTarget = summoned && player.transform.position.x >= 628f && player.transform.position.x <= 649f && Mathf.Abs(difference.y) < 6f;
+                bool arenaTarget = summoned && player.transform.position.x >= 625f && player.transform.position.x <= 649f && Mathf.Abs(difference.y) < 6f;
                 bool nearby = arenaTarget || (Mathf.Abs(difference.x) < (Flies ? 10f : 6f) && Mathf.Abs(difference.y) < 3.2f);
                 if (nearby && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                 float attackRange = kind == EnemyKind.RailGuard ? 2.3f : 2.45f;
@@ -135,8 +139,8 @@ namespace NeonVeil
             {
                 if (state == State.Windup)
                 {
-                    // Lock artwork, muzzle and hit direction together at the strike.
-                    if (Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
+                    // A dash past a winding-up melee guard should dodge the committed swing.
+                    if (Flies && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                     struck = false; ChangeState(State.Strike, .22f);
                 }
                 else if (state == State.Strike) ChangeState(State.Recover, RecoveryDuration);

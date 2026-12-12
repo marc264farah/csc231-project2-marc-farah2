@@ -32,7 +32,7 @@ namespace NeonVeil
             {
                 case BonusKind.Repair:
                     if (!player.RestoreHealth(repairAmount)) return false;
-                    message = "REPAIR KIT\n+1 health restored.";
+                    message = "REPAIR   +" + repairAmount + " HP";
                     break;
                 case BonusKind.PhaseCoolant:
                     var combat = player.GetComponent<Subject09Combat>();
@@ -42,14 +42,15 @@ namespace NeonVeil
                     break;
                 case BonusKind.SpeedBoost:
                     if (!player.ApplySpeedBoost()) return false;
-                    message = "SPEED BOOST\n+25% movement speed for 4 seconds.";
+                    message = "SPEED   +25%   /   4s";
                     break;
                 default: return false;
             }
             collected = true;
+            game.ScheduleSave();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Collect);
             player.GetComponent<Subject09Presentation>()?.PlayPickup(transform.position);
-            game.ShowObjectiveHint(message);
+            game.PickupNotice(message);
             // A bonus is used once per chapter attempt and does not affect energy-cell objectives.
             gameObject.SetActive(false);
             return true;

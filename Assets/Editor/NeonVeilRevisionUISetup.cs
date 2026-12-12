@@ -47,7 +47,7 @@ namespace NeonVeil.Editor
                     "\n\n" + Tip("RAILWARDEN", "Parry an amber pulse, then slash twice. For the sweep, jump as the second blue flash fades. Red deals damage."),
                 Tip("NEW   /   RESONANCE BREAK", "Hold E, then release at full charge to break locks or Brute armor. Protection ends at full charge and shares Q's cooldown.") +
                     "\n\n" + Tip("CORE CONSOLE", $"Break three locks and defeat {CoreEscape.RequiredKills} aliens. Tap E to seal the core. You have {clock} to sprint past enemies and break the exit lock.") +
-                    "\n\n" + Tip("SOVEREIGN   /   NO TIME LIMIT", "Parry a cyan shot, release Resonance by the cracked shield, then slash the core. Watch for portal reinforcements.")
+                    "\n\n" + Tip("SOVEREIGN   /   NO TIME LIMIT", "Parry violet shots (cyan on return), release Resonance by the cracked shield, then slash the core. Watch for portal reinforcements.")
             };
             var card = story.transform.parent;
             var button = card.GetComponentInChildren<Button>(true);

@@ -6,7 +6,7 @@ namespace NeonVeil
     [RequireComponent(typeof(EnemyHealth), typeof(Rigidbody2D), typeof(BoxCollider2D))]
     public class VeilheartBoss : MonoBehaviour
     {
-        private enum State { Dormant, PhaseShift, Charging, RakeWarning, Raking, ReturnWarning, ReturnRaking, RuptureWarning, Rupture, Recovery, Summoning, Cracked, Exposed, Defeated }
+        private enum State { Dormant, PhaseShift, Charging, Flight, RakeWarning, Raking, ReturnWarning, ReturnRaking, RuptureWarning, Rupture, Recovery, Summoning, Cracked, Exposed, Defeated }
         [SerializeField] private ChapterGame game;
         [SerializeField] private Subject09Controller player;
         [SerializeField] private CoreEscape core;
@@ -44,16 +44,36 @@ namespace NeonVeil
         private Sprite[] ActiveFrames => secondPhase && HasTransformedArt ? phaseTwoFrames : frames;
         public Vector2 CorePosition => (Vector2)transform.position + Vector2.up * 1.9f;
         public string Status => state == State.Defeated ? (DefeatSequenceComplete ? "VEILHEART DESTROYED - EVACUATION GATE OPEN" : "VEILHEART COLLAPSING - PORTALS CLOSING") :
-            state == State.Summoning ? "ALIEN PORTALS - CLEAR THE SUMMONED GUARD" :
+            state == State.Summoning ? "PORTALS OPEN  /  CLEAR THE GUARDS" :
+            state == State.Recovery ? "REGROUP  /  WATCH THE CORE" :
+            state == State.Flight && pulse != null && pulse.IsReflected ? "REFLECTED  /  MOVE IN AND CHARGE E" :
             state == State.PhaseShift ? "PHASE 2 - TRANSFORMING: HEALTH RESTORED" : state == State.Cracked ? "SHIELD CRACKED - RELEASE RESONANCE NEAR THE CORE" :
-            state == State.Exposed ? $"CORE OPEN - {strikesLeft} SWORD STRIKES LEFT" :
+            state == State.Exposed ? (strikesLeft == 1 ? "CORE OPEN - ONE LAST STRIKE" : $"CORE OPEN - {strikesLeft} STRIKES LEFT") :
             IsDoubleSweep ? "RETURN SCYTHE - DASH CLEAR OF THE SECOND SWEEP" :
             state == State.RakeWarning || state == State.Raking ? (secondPhase ? "DOUBLE SCYTHE - A SECOND SWEEP WILL FOLLOW" : "SCYTHE SWEEP - KEEP YOUR DISTANCE") :
             state == State.RuptureWarning || state == State.Rupture ? "GROUND RUPTURE - JUMP OR MOVE OFF THE MARK" :
-            "FACE THE CYAN SHOT AND PARRY [RMB]";
+            "FACE THE VIOLET SHOT AND PARRY [RMB]";
         private bool IsOffensiveState(State value) => value == State.Charging || value == State.RakeWarning || value == State.Raking || value == State.ReturnWarning || value == State.ReturnRaking || value == State.RuptureWarning || value == State.Rupture || value == State.Recovery;
 
-        private void Awake() { health = GetComponent<EnemyHealth>(); firstPhaseScale = visual.transform.localScale; }
+        private readonly System.Collections.Generic.Dictionary<Sprite,float> footOffsets = new();
+        private Rigidbody2D motor;
+        private Vector2 home, motionStart, motionEnd;
+        private TransitProjectile pulse;
+        private void Awake()
+        {
+            health = GetComponent<EnemyHealth>();
+            firstPhaseScale = visual.transform.localScale;
+            motor = GetComponent<Rigidbody2D>();
+            home = motor.position;
+        }
+
+        private void FixedUpdate()
+        {
+            if (!game.CanPlay || !IsActive || IsDefeated || player.IsDead || player.transform.position.x < 625f) return;
+            if (!IsSweeping && state != State.Recovery) return;
+            float progress = Mathf.Clamp01((Time.time - started) / Mathf.Max(.01f,stateDuration));
+            motor.MovePosition(Vector2.Lerp(motionStart, motionEnd, Mathf.SmoothStep(0, 1, progress)));
+        }
         private void Start()
         {
             Physics2D.IgnoreCollision(GetComponent<Collider2D>(), player.GetComponent<Collider2D>());
@@ -61,30 +81,37 @@ namespace NeonVeil
         }
         private void Update()
         {
-            if (!game.CanPlay) return;
+            if (!game.CanPlay || player.IsDead) return;
             if (state == State.Defeated)
             {
                 if (!DefeatSequenceComplete && Time.time >= until) CompleteDefeatSequence();
                 return;
             }
             if (IsDefeated) return;
+            if (state != State.Dormant && (!core.CanFaceBoss || player.transform.position.x < 625f))
+            {
+                ResetEncounter();
+                return;
+            }
             if (state == State.Dormant)
             {
                 if (core.CanFaceBoss && player.transform.position.x >= 629f)
                 {
                     ArenaReached = true;
-                    game.SetSection(6, "06  VEILHEART SOVEREIGN", "Parry its cyan shot. Release Resonance near its cracked shield, then slash the core.");
+                    game.SetSection(6, "06  VEILHEART SOVEREIGN", "Parry its violet shot. Release Resonance near its cracked shield, then slash the core.");
                     game.ActivateCheckpoint(6, new Vector2(631, .95f));
-                    game.ShowObjectiveHint("VEILHEART SOVEREIGN\nParry the cyan shot, release a charged Resonance Break nearby, then use your sword.");
+                    game.ShowObjectiveHint("VEILHEART SOVEREIGN\nParry the violet shot, release a charged Resonance Break nearby, then use your sword.");
                     if (phaseChangePending && !secondPhase) BeginSecondPhase();
                     else Change(State.Charging, 1.25f);
                 }
                 return;
             }
-            if (!IsSweeping && state != State.ReturnWarning && Mathf.Abs(player.transform.position.x - transform.position.x) > .4f)
+            if (!IsSweeping && state != State.RakeWarning && state != State.ReturnWarning && Mathf.Abs(player.transform.position.x - transform.position.x) > .4f)
                 facing = player.transform.position.x < transform.position.x ? -1 : 1;
             visual.flipX = facing < 0;
-            heartHalo.color = state == State.Cracked ? new Color(1f, .65f, .15f, .7f) : state == State.Exposed ? new Color(.35f, 1f, 1f, .9f) : secondPhase ? new Color(.95f, .3f, 1f, .5f + Mathf.Sin(Time.time * (state == State.PhaseShift ? 22f : 9f)) * .2f) : new Color(.35f, 1f, 1f, .28f + Mathf.Sin(Time.time * 3) * .08f);
+            heartHalo.color = state == State.PhaseShift && PlayOptions.QuietMotion ? new Color(.95f,.3f,1f,.52f) : state == State.Cracked ? new Color(1f, .65f, .15f, .7f) : state == State.Exposed ? new Color(.35f, 1f, 1f, .9f) : secondPhase ? new Color(.95f, .3f, 1f, .5f + Mathf.Sin(Time.time * (state == State.PhaseShift ? 22f : 9f)) * .2f) : new Color(.35f, 1f, 1f, .28f + Mathf.Sin(Time.time * 3) * .08f);
+            if (state == State.Charging)
+                heartHalo.color = new Color(.83f,.32f,1f,Mathf.Lerp(.28f,1f,Mathf.Clamp01((Time.time-started)/stateDuration)));
             CropRing(heartHalo);
             int pose = Time.time < hurtUntil ? 4 : state == State.Exposed || state == State.Cracked ? 3 :
                 state == State.PhaseShift || state == State.Summoning || state == State.Charging || state == State.RakeWarning || state == State.ReturnWarning || state == State.RuptureWarning ? 1 : IsSweeping ? 2 : 0;
@@ -104,16 +131,30 @@ namespace NeonVeil
                 if (burst && !dealtHit && new Bounds(rupturePosition + Vector2.up * .45f, new Vector3(2.5f, .9f, 1)).Intersects(player.GetComponent<Collider2D>().bounds))
                 { dealtHit = true; player.TakeDamage(1, rupturePosition); }
             }
+            if (state == State.Flight)
+            {
+                // End a miss promptly once the shot has passed, without cutting off a returning parry.
+                if (pulse == null || !pulse.gameObject.activeInHierarchy ||
+                    (!pulse.IsReflected && Vector2.Dot(pulse.Direction, player.transform.position - pulse.transform.position) < -2f))
+                    until = Time.time;
+            }
             if (Time.time < until) return;
             switch (state)
             {
                 case State.PhaseShift: BeginNextPattern(); break;
                 case State.Charging:
-                    Vector2 muzzle = CorePosition + Vector2.right * facing * 1.05f;
+                    float gap = Mathf.Abs(player.transform.position.x - transform.position.x);
+                    Vector2 muzzle = CorePosition + Vector2.right * facing * Mathf.Clamp(gap - .75f, 0, 1.05f);
                     var shot = Instantiate(projectile, muzzle, Quaternion.identity);
-                    shot.SetAppearance(shotFrames, .85f, .7f, new Color(.35f, .9f, 1f), heartHalo.sharedMaterial);
-                    shot.LaunchFromCoreBoss(game, (Vector2)player.transform.position - muzzle, secondPhase ? 8.2f : 5.8f, this);
+                    shot.SetAppearance(shotFrames, .85f, .7f, new Color(.85f, .32f, 1f), heartHalo.sharedMaterial);
+                    pulse = shot;
+                    Vector2 aim = (Vector2)player.transform.position - muzzle;
+                    if (Mathf.Abs(aim.x) < .08f) aim.x = facing * .08f;
+                    shot.LaunchFromCoreBoss(game, aim, secondPhase ? 8.2f : 5.8f, this);
                     NeonAudio.Instance?.Play(NeonAudio.Cue.Shot);
+                    Change(State.Flight, 4.6f); break;
+                case State.Flight:
+                    if (pulse != null) Destroy(pulse.gameObject);
                     Change(State.RakeWarning, .85f); break;
                 case State.RakeWarning: Change(State.Raking, .25f); break;
                 case State.Raking:
@@ -148,13 +189,26 @@ namespace NeonVeil
         private void Change(State next, float duration)
         {
             state = next; started = Time.time;
+            motionStart = motionEnd = motor.position;
+            if (IsSweeping)
+            {
+                float gap = Mathf.Max(0, (player.transform.position.x - motor.position.x) * facing - 1.5f);
+                motionEnd.x = Mathf.Clamp(motor.position.x + facing * Mathf.Min(gap, secondPhase ? 1.8f : 1.2f), home.x - 3.5f, home.x + 3f);
+            }
+            if (next == State.Recovery) motionEnd = home;
+            if (next == State.Rupture || next == State.PhaseShift) NeonAudio.Instance?.Play(NeonAudio.Cue.Rumble);
             stateDuration = IsOffensiveState(next) ? duration / AttackSpeed : duration;
+            if (next == State.RuptureWarning || next == State.RakeWarning || next == State.ReturnWarning)
+                stateDuration = Mathf.Max(.56f, stateDuration);
+            if (IsSweeping) stateDuration = Mathf.Max(.2f, stateDuration);
             until = Time.time + stateDuration; dealtHit = false;
             ruptureArt.enabled = next == State.Rupture || next == State.RuptureWarning;
         }
         public void ReceiveReflection()
         {
             if (!game.CanPlay || !IsActive || IsDefeated || state == State.Exposed || state == State.PhaseShift) return;
+            if (state == State.Cracked) return;
+            if (pulse != null) Destroy(pulse.gameObject);
             summons?.CancelWave();
             Change(State.Cracked, 6f);
             player.GetComponent<Subject09Presentation>()?.PlayImpact(CorePosition);
@@ -190,6 +244,7 @@ namespace NeonVeil
             if (secondPhase) return;
             secondPhase = true; phaseChangePending = false;
             health.RestoreHealth();
+            game.ScheduleSave();
             summons?.ScheduleTransformedWave();
             Change(State.PhaseShift, 1.2f);
             ApplyPose(1);
@@ -201,8 +256,14 @@ namespace NeonVeil
             if (active == null || active.Length <= pose || active[pose] == null) return;
             visual.sprite = active[pose];
             visual.transform.localScale = secondPhase && HasTransformedArt ? phaseTwoScale : firstPhaseScale;
-            float feet = -visual.sprite.vertices.Min(v => v.y) * visual.transform.localScale.y;
-            float lunge = IsSweeping ? facing * Mathf.Sin(Mathf.Clamp01((Time.time - started) / stateDuration) * Mathf.PI) * .65f : 0;
+            if (!footOffsets.TryGetValue(visual.sprite, out float feet))
+            {
+                feet = -visual.sprite.vertices.Min(v => v.y) * visual.transform.localScale.y;
+                footOffsets.Add(visual.sprite, feet);
+            }
+            float lunge = IsSweeping ? facing * Mathf.Sin(Mathf.Clamp01((Time.time - started) / stateDuration) * Mathf.PI) * .26f : 0;
+            if (state == State.RakeWarning || state == State.ReturnWarning) lunge = -.22f * facing * Mathf.Clamp01((Time.time-started)/stateDuration);
+            if (state == State.Charging || state == State.Recovery) lunge = .06f * Mathf.Sin(Time.time * 4f);
             visual.transform.localPosition = new Vector3(lunge, feet, 0);
         }
         private void CropRing(SpriteRenderer ring)
@@ -218,7 +279,7 @@ namespace NeonVeil
             if (state == State.Defeated) return;
             heartHalo.enabled = false;
             DefeatSequenceComplete = VictoryCuePlayed = false;
-            Change(State.Defeated, 1.8f);
+            Change(State.Defeated, VeilheartSummons.FinishSeconds);
             ApplyPose(5);
             ClearProjectiles();
             summons?.BeginFinish();
@@ -243,9 +304,22 @@ namespace NeonVeil
         {
             foreach (var shot in FindObjectsByType<TransitProjectile>())
             {
+                if (!shot.FromSovereign) continue;
                 shot.gameObject.SetActive(false);
                 Destroy(shot.gameObject);
             }
+        }
+        internal void RestoreEncounter(int hp, int phase)
+        {
+            ArenaReached = true;
+            secondPhase = phase == 2;
+            health.RestoreValue(hp);
+            if (!IsDefeated) return;
+            heartHalo.enabled = false;
+            Change(State.Defeated, 0);
+            DefeatSequenceComplete = VictoryCuePlayed = true;
+            ApplyPose(5);
+            summons?.CompleteFinish();
         }
         public void ResetEncounter()
         {
@@ -258,9 +332,11 @@ namespace NeonVeil
                 else summons?.CancelWave();
                 return;
             }
+            motor.position = home;
             summons?.ResetEncounter();
             DefeatSequenceComplete = VictoryCuePlayed = false;
-            heartHalo.enabled = true; CropRing(heartHalo);
+            heartHalo.enabled = true;
+            CropRing(heartHalo);
             strikesLeft = 0; hurtUntil = 0; facing = -1;
             // Phase two stays latched after its heal, even when its health is above half.
             phaseChangePending = !secondPhase && CurrentHealth <= 6;

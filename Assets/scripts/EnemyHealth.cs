@@ -23,10 +23,24 @@ namespace NeonVeil
         private CombatFeedback feedback;
         private ChapterGame chapter;
 
+        public Vector3 HudAnchor => bodySprite != null ? new Vector3(bodySprite.bounds.center.x,bodySprite.bounds.max.y+.38f,0) : transform.position+Vector3.up*2;
         public int CurrentHealth => currentHealth;
         public int MaximumHealth => maximumHealth;
         public bool IsDefeated => currentHealth <= 0;
         public bool SuppressDefeatFeedback { get; set; }
+        public bool IsMajorBoss => IsBoss;
+        internal void RestoreValue(int value)
+        {
+            currentHealth = Mathf.Clamp(value, 0, maximumHealth);
+            if (healthFill != null)
+            {
+                var scale = fullHealthScale;
+                scale.x *= (float)currentHealth / maximumHealth;
+                healthFill.localScale = scale;
+            }
+            if (IsDefeated && TryGetComponent<Collider2D>(out var collider)) collider.enabled = false;
+        }
+
         private bool IsBoss => boss != null || coreBoss != null;
 
         private void Awake()
@@ -57,10 +71,11 @@ namespace NeonVeil
                 || (campaignEnemy != null && !campaignEnemy.AcceptsDamage(bladeStrike, damage));
             if (rejected)
             {
-                if (bladeStrike) feedback?.PlayBlocked(bodySprite);
+                if (bladeStrike) { feedback?.PlayBlocked(bodySprite); chapter?.ShowTarget(this,true); }
                 return;
             }
             currentHealth = Mathf.Max(0, currentHealth - damage);
+            if (IsBoss) chapter?.ScheduleSave();
             if (healthFill != null)
             {
                 Vector3 scale = fullHealthScale;
@@ -87,6 +102,7 @@ namespace NeonVeil
                 return;
             }
 
+            chapter?.ShowTarget(this,false);
             enemy?.OnHit();
             boss?.OnHit();
             coreBoss?.OnHit();

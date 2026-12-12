@@ -31,9 +31,38 @@ namespace NeonVeil
         public bool InEvacuation => IsSealed && (finalBoss == null || !finalBoss.ArenaReached) && remaining > 0;
         public bool CanFaceBoss => IsSealed && (finalSeal == null || finalSeal.IsBroken);
         public bool CanExtract => CanFaceBoss && (finalBoss == null || (finalBoss.IsDefeated && finalBoss.DefeatSequenceComplete));
-        private string Requirements => $"Locks {BrokenSeals}/{resonanceSeals.Length}   |   Aliens {RequiredKills - KillsLeft}/{RequiredKills}";
+        private int displayedLocks = -1, displayedKills = -1, displayedSeconds = -1;
+        private string requirements, escapeStatus;
+        private string Requirements
+        {
+            get
+            {
+                int locks = BrokenSeals, kills = RequiredKills - KillsLeft;
+                if (locks != displayedLocks || kills != displayedKills)
+                {
+                    displayedLocks = locks;
+                    displayedKills = kills;
+                    requirements = $"Locks {locks}/{resonanceSeals.Length}   |   Aliens {kills}/{RequiredKills}";
+                }
+                return requirements;
+            }
+        }
+        private string EscapeStatus
+        {
+            get
+            {
+                int seconds = Mathf.CeilToInt(remaining);
+                if (seconds != displayedSeconds)
+                {
+                    displayedSeconds = seconds;
+                    escapeStatus = seconds <= 20 ? $"EVAC   {seconds}s LEFT   /   RUN!" :
+                        $"EVAC {seconds / 60}:{seconds % 60:00}   |   SPRINT +20%";
+                }
+                return escapeStatus;
+            }
+        }
         public string StatusLine => finalBoss != null && finalBoss.ArenaReached ? (finalBoss.IsDefeated ? "VEILHEART DESTROYED" : $"VEILHEART {finalBoss.CurrentHealth}/12") :
-            !IsSealed ? Requirements : $"EVAC {Mathf.CeilToInt(remaining) / 60}:{Mathf.CeilToInt(remaining) % 60:00}   |   SPRINT +20%";
+            !IsSealed ? Requirements : EscapeStatus;
         public string ExtractionHint => finalBoss != null && finalBoss.IsDefeated && !finalBoss.DefeatSequenceComplete ? "CORE COLLAPSING\nWait for the evacuation gate to open." :
             finalBoss != null && !finalBoss.IsDefeated && finalBoss.ArenaReached ? "EXIT SHIELDED\nDefeat the Veilheart Sovereign." :
             !IsSealed ? "EXIT LOCKED\nSeal the core first. " + Requirements :
@@ -41,10 +70,15 @@ namespace NeonVeil
 
         private void Update()
         {
-            if (consoleLabel != null) consoleLabel.text = IsSealed ? "CORE SEALED" : "[E] SEAL CORE";
+            if (consoleLabel != null)
+            {
+                // The countdown replaces the console prompt once the seal engages.
+                consoleLabel.gameObject.SetActive(!IsSealed);
+                if (!IsSealed) consoleLabel.text = "[E] SEAL CORE";
+            }
             if (game.State == ChapterGame.GameState.Dying || game.State == ChapterGame.GameState.GameOver)
             {
-                if (IsSealed) ResetEscape();
+                if (IsSealed && (finalBoss == null || finalBoss.IsActive || !finalBoss.ArenaReached)) ResetEscape();
                 return;
             }
             entryBarrier.enabled = !IsSealed;
@@ -55,7 +89,9 @@ namespace NeonVeil
             if (!game.CanPlay || !IsSealed) return;
             // The evacuation traversal is timed; the final duel has its own checkpoint.
             if (finalBoss != null && finalBoss.ArenaReached) return;
+            float previous = remaining;
             remaining = Mathf.Max(0, remaining - Time.deltaTime);
+            if (previous > 20f && remaining <= 20f) NeonAudio.Instance?.Play(NeonAudio.Cue.Alarm);
             if (remaining <= 0f)
             {
                 game.ShowObjectiveHint("EVACUATION WINDOW LOST\nRespawn at the core checkpoint and try again.");

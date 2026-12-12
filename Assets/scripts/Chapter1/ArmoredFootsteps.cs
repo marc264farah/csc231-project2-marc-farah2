@@ -24,7 +24,7 @@ namespace NeonVeil
         {
             float speed = Mathf.Abs(body.linearVelocity.x);
             if (!game.CanPlay || player.IsDead || !player.IsGrounded || player.IsPhasing ||
-                speed < 1f || (presentation != null && presentation.IsHurtAction))
+                (speed < 1f && (presentation == null || !presentation.Running)) || (presentation != null && presentation.IsHurtAction))
             {
                 distance = 0;
                 return;

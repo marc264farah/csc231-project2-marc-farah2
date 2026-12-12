@@ -16,7 +16,7 @@ namespace NeonVeil
 
         private const float WarningSeconds = 1f;
         private const float WaveSeconds = 10f;
-        private const float FinishSeconds = 1.8f;
+        public const float FinishSeconds = 3.2f;
         private static readonly float[] SpawnSites = { 633f, 644.5f, 630.3f, 641f, 635.5f };
         private static ContactFilter2D SolidFilter => new ContactFilter2D { useLayerMask = true, layerMask = 1, useTriggers = false };
         private readonly RaycastHit2D[] floorHits = new RaycastHit2D[16];
@@ -25,6 +25,7 @@ namespace NeonVeil
         private readonly List<Portal> portals = new List<Portal>();
         private float nextWaveAt, waveStarted, finishStarted;
         private bool wave, spawned, finishing;
+        private int emerging;
         public bool FinishComplete { get; private set; }
         public bool VictoryCuePlayed => boss != null && boss.VictoryCuePlayed;
         public bool IsBusy => wave;
@@ -74,7 +75,8 @@ namespace NeonVeil
                 if (!crowded) portals.Add(CreatePortal(point, phase));
             }
             if (portals.Count == 0) return false;
-            waveStarted = Time.time; wave = true; spawned = false;
+            NeonAudio.Instance?.Play(NeonAudio.Cue.Rift);
+            waveStarted = Time.time; wave = true; spawned = false; emerging = 0;
             nextWaveAt = Time.time + (phase == 2 ? 17f : 20f);
             AnimatePortals(0f);
             return true;
@@ -151,32 +153,35 @@ namespace NeonVeil
             if (!wave) return;
             float age = Time.time - waveStarted;
             AnimatePortals(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(age / WarningSeconds)));
-            if (!spawned && age >= WarningSeconds)
+            if (!spawned && age >= WarningSeconds + .5f * emerging)
             {
-                spawned = true;
-                foreach (var portal in portals)
-                {
-                    if (LiveMinions >= 2) break;
-                    // A player can enter the warning. Cancel that spawn instead of
-                    // appearing on them or moving an already telegraphed portal.
-                    if (!IsAwayFromActors(portal.point) || !TrySpawnPoint(portal.point.x, out Vector2 floor) ||
-                        Mathf.Abs(floor.y - portal.point.y) > .12f) continue;
-                    var point = portal.point + Vector2.up * .03f;
-                    var clone = Instantiate(template.gameObject, point, Quaternion.identity);
-                    clone.name = "Veilheart summoned alien";
-                    var health = clone.GetComponent<EnemyHealth>();
-                    var enemy = clone.GetComponent<CampaignEnemy>();
-                    if (health == null || enemy == null) { clone.SetActive(false); Destroy(clone); continue; }
-                    // ConfigureSummon restores health, corpse tint, health bar,
-                    // colliders, physics and feedback even for a dead scene template.
-                    health.ConfigureSummon(2);
-                    enemy.ConfigureSummoned(game, player, point);
-                    clone.SetActive(true);
-                    clone.AddComponent<PortalEmergence>().Begin(enemy, game);
-                    minions.Add(health);
-                }
+                // Give each opening its own warning, even on slow frames.
+                int index = emerging++;
+                spawned = emerging >= portals.Count;
+                if (index < portals.Count && LiveMinions < 2) Spawn(portals[index]);
             }
             if (spawned && (LiveMinions == 0 || age >= WaveSeconds)) CancelWave();
+        }
+
+        private void Spawn(Portal portal)
+        {
+            // A player can enter the warning. Cancel that spawn instead of
+            // appearing on them or moving an already telegraphed portal.
+            if (!IsAwayFromActors(portal.point) || !TrySpawnPoint(portal.point.x, out Vector2 floor) ||
+                Mathf.Abs(floor.y - portal.point.y) > .12f) return;
+            var point = portal.point + Vector2.up * .03f;
+            var clone = Instantiate(template.gameObject, point, Quaternion.identity);
+            clone.name = "Veilheart summoned alien";
+            var health = clone.GetComponent<EnemyHealth>();
+            var enemy = clone.GetComponent<CampaignEnemy>();
+            if (health == null || enemy == null) { clone.SetActive(false); Destroy(clone); return; }
+            // ConfigureSummon restores health, corpse tint, health bar,
+            // colliders, physics and feedback even for a dead scene template.
+            health.ConfigureSummon(2);
+            enemy.ConfigureSummoned(game, player, point);
+            clone.SetActive(true);
+            clone.AddComponent<PortalEmergence>().Begin(enemy, game);
+            minions.Add(health);
         }
 
         private void AnimatePortals(float open)

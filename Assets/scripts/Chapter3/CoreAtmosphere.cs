@@ -15,7 +15,7 @@ namespace NeonVeil
         private void Update()
         {
             if (!game.CanPlay) return;
-            float pulse = .5f + .5f * Mathf.Sin(Time.time * (escape.IsSealed ? 1.1f : 3.1f));
+            float pulse = PlayOptions.QuietMotion ? .5f : .5f + .5f * Mathf.Sin(Time.time * (escape.IsSealed ? 1.1f : 3.1f));
             reactor.transform.localScale = reactorScale;
             reactor.color = escape.FinalBoss != null && escape.FinalBoss.IsDefeated ? new Color(.28f, .38f, .42f) :
                 escape.IsSealed ? new Color(.55f, .82f, .78f) : Color.white;

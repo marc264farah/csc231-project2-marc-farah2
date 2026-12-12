@@ -242,6 +242,8 @@ namespace NeonVeil
 
         private void SetState(EnemyState next, float duration = 0f)
         {
+            if (next == EnemyState.Waking && kind == EnemyKind.Mimic)
+                NeonAudio.Instance?.Play(NeonAudio.Cue.Rumble);
             state = next;
             stateStartedAt = Time.time;
             stateDuration = duration;

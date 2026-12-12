@@ -153,7 +153,7 @@ namespace NeonVeil.Editor
             camera.backgroundColor = Ink;
             FollowCamera2D follow = cameraObject.AddComponent<FollowCamera2D>();
             follow.SetTarget(target);
-            Set(follow, "offset", new Vector2(2.4f, 1.8f), "minimumY", 2.7f);
+            Set(follow, "offset", new Vector2(3f, .7f), "minimumY", -4f);
             return follow;
         }
 

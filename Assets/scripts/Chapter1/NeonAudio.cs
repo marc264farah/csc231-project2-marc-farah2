@@ -4,7 +4,8 @@ namespace NeonVeil
 {
     public class NeonAudio : MonoBehaviour
     {
-        public enum Cue { Jump, Land, Collect, Hurt, Win, Attack, Phase, Death, Parry, Shot, BossDefeat, Resonance, FootstepLeft, FootstepRight, ParryImpact, CoreSeal }
+        public enum Cue { Jump, Land, Collect, Hurt, Win, Attack, Phase, Death, Parry, Shot, BossDefeat, Resonance, FootstepLeft, FootstepRight, ParryImpact, CoreSeal, ShieldOn, Absorb, BreakReady, Scan, Alarm, Motor, Press, Blue, BlueTwo, Sweep, Rift, Rumble, HazardWarning }
+        private SignalBank signals;
 
         [SerializeField] private AudioSource music;
         [SerializeField] private AudioSource effects;
@@ -40,7 +41,7 @@ namespace NeonVeil
         private CampaignEnemy[] musicEnemies = new CampaignEnemy[0];
         private ChapterEnemy[] districtEnemies = new ChapterEnemy[0];
         private TransitTurret[] musicTurrets = new TransitTurret[0];
-        private float rescanAt;
+
         public float MusicIntensity { get; private set; }
 
 
@@ -48,6 +49,7 @@ namespace NeonVeil
         private const string MusicKey = "NeonVeil.MusicVolume";
         private const string EffectsKey = "NeonVeil.SfxVolume";
         private bool duckMusic;
+        private float focusUntil, focus, nextShotAt, nextImpactAt, nextScanAt, nearbyMix;
         private const string MutedKey = "NeonVeil.Muted";
 
         public static NeonAudio Instance { get; private set; }
@@ -59,6 +61,7 @@ namespace NeonVeil
         private void Awake()
         {
             Instance = this;
+            signals = new SignalBank();
             if (intensityLoop != null)
             {
                 intensityMusic = gameObject.AddComponent<AudioSource>();
@@ -77,6 +80,10 @@ namespace NeonVeil
 
         private void Start()
         {
+            // Authored patrols stay in the scene. Portal waves use the boss mix.
+            musicEnemies = FindObjectsByType<CampaignEnemy>(FindObjectsInactive.Include);
+            districtEnemies = FindObjectsByType<ChapterEnemy>(FindObjectsInactive.Include);
+            musicTurrets = FindObjectsByType<TransitTurret>(FindObjectsInactive.Include);
             chapter = FindAnyObjectByType<ChapterGame>();
             listener = FindAnyObjectByType<Subject09Controller>();
             railwarden = FindAnyObjectByType<RailwardenBoss>();
@@ -90,11 +97,23 @@ namespace NeonVeil
 
         private void OnDestroy()
         {
+            signals?.Release();
             if (Instance == this) Instance = null;
         }
 
-        public void Play(Cue cue)
+        public void Play(Cue cue) => Play(cue, 1f);
+
+        public void Play(Cue cue, float gain)
         {
+            // Keep the warning, impact and parry transients audible over the combat loop.
+            if (cue == Cue.Blue || cue == Cue.BlueTwo || cue == Cue.ParryImpact ||
+                cue == Cue.HazardWarning || cue == Cue.Hurt || cue == Cue.Alarm || cue == Cue.CoreSeal)
+                focusUntil = Time.unscaledTime + (cue == Cue.CoreSeal ? 1.25f : .32f);
+            if (cue == Cue.Shot)
+            {
+                if (Time.time < nextShotAt) return;
+                nextShotAt = Time.time + .055f;
+            }
             AudioClip clip = cue switch
             {
                 Cue.Jump => jump,
@@ -113,21 +132,31 @@ namespace NeonVeil
                 Cue.FootstepRight => NextFootstep(footstepRight),
                 Cue.Shot => shot != null ? shot : attack,
                 Cue.BossDefeat => bossDefeat != null ? bossDefeat : death,
-                _ => null
+                _ => signals?.Get(cue)
             };
             if (cue == Cue.Win) { duckMusic = true; ApplySettings(); }
 
             if (effects == null || clip == null) return;
-            effects.PlayOneShot(clip, cue == Cue.FootstepLeft || cue == Cue.FootstepRight ? .45f : 1f);
+            gain = Mathf.Clamp01(gain);
+            float level = cue switch
+            {
+                Cue.FootstepLeft or Cue.FootstepRight => .4f,
+                Cue.Shot => .62f,
+                Cue.Jump or Cue.Attack or Cue.Collect => .76f,
+                Cue.Phase or Cue.Land or Cue.Parry => .84f,
+                _ => 1f
+            };
+            effects.PlayOneShot(clip, gain * level);
             if ((cue == Cue.Land || cue == Cue.Hurt) && metalImpact != null)
-                effects.PlayOneShot(metalImpact, cue == Cue.Land ? 0.32f : 0.26f);
+                effects.PlayOneShot(metalImpact, gain * (cue == Cue.Land ? .28f : .22f));
             if (cue == Cue.Collect && collectResonance != null)
                 effects.PlayOneShot(collectResonance, 0.42f);
         }
 
         public void PlayBladeImpact(bool finisher = false)
         {
-            if (effects == null) return;
+            if (effects == null || Time.time < nextImpactAt) return;
+            nextImpactAt = Time.time + .06f;
             if (metalImpact != null) effects.PlayOneShot(metalImpact, finisher ? .42f : .28f);
         }
 
@@ -135,15 +164,9 @@ namespace NeonVeil
         {
             float target = 0f;
             bool playing = chapter != null && chapter.CanPlay && listener != null && !listener.IsDead;
-            if (playing)
+            if (playing && Time.time >= nextScanAt)
             {
-                if (Time.unscaledTime >= rescanAt)
-                {
-                    musicEnemies = FindObjectsByType<CampaignEnemy>();
-                    districtEnemies = FindObjectsByType<ChapterEnemy>();
-                    musicTurrets = FindObjectsByType<TransitTurret>();
-                    rescanAt = Time.unscaledTime + .75f;
-                }
+                nextScanAt = Time.time + .15f;
                 foreach (var enemy in musicEnemies)
                 {
                     if (enemy == null || !enemy.isActiveAndEnabled || enemy.GetComponent<EnemyHealth>().IsDefeated) continue;
@@ -162,9 +185,16 @@ namespace NeonVeil
                     Vector2 distance = turret.transform.position - listener.transform.position;
                     if (Mathf.Abs(distance.x) < 11f && Mathf.Abs(distance.y) < 4f) { target = Mathf.Max(target, .38f); break; }
                 }
+                nearbyMix = target;
+            }
+            if (playing)
+            {
+                target = nearbyMix;
                 if (railwarden != null && railwarden.IsActive && !railwarden.IsDefeated) target = .72f;
                 if (veilheart != null && veilheart.IsActive && !veilheart.IsDefeated) target = veilheart.Phase == 2 ? 1f : .72f;
             }
+            bool priority = Time.unscaledTime < focusUntil;
+            focus = Mathf.MoveTowards(focus, priority ? 1f : 0f, Time.unscaledDeltaTime * (priority ? 18f : 3f));
             MusicIntensity = Mathf.MoveTowards(MusicIntensity, target, Time.unscaledDeltaTime * (target > MusicIntensity ? .8f : .45f));
             if (intensityMusic != null)
             {
@@ -216,12 +246,12 @@ namespace NeonVeil
         {
             if (music != null)
             {
-                music.volume = MusicVolume * (duckMusic ? 0.18f : .85f + .06f * MusicIntensity);
+                music.volume = MusicVolume * (duckMusic ? .18f : (.85f - .08f * MusicIntensity) * (1f - .28f * focus));
                 music.mute = Muted;
             }
             if (intensityMusic != null)
             {
-                intensityMusic.volume = MusicVolume * intensityGain * MusicIntensity * (duckMusic ? 0f : 1f);
+                intensityMusic.volume = MusicVolume * intensityGain * MusicIntensity * (duckMusic ? 0f : 1f - .36f * focus);
                 intensityMusic.mute = Muted;
             }
             if (effects != null)

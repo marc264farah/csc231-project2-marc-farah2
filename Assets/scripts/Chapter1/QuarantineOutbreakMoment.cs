@@ -31,6 +31,12 @@ namespace NeonVeil
         {
             if (alarm != null && NeonAudio.Instance != null)
                 alarm.volume = NeonAudio.Instance.EffectsVolume * 0.45f;
+            if (game.CheckpointNumber >= 4 || player.position.x > triggerX + 60f)
+            {
+                if (triggered) ClearWarning();
+                triggered = armed = false;
+                return;
+            }
             if (!armed && player.position.x < triggerX - 4f)
                 armed = true;
 
@@ -42,9 +48,13 @@ namespace NeonVeil
 
             if (!game.CanPlay)
             {
+                if (game.State == ChapterGame.GameState.Paused)
+                {
+                    if (alarm != null && alarm.isPlaying) alarm.Pause();
+                    return;
+                }
                 ClearWarning();
-                if (game.State != ChapterGame.GameState.Paused)
-                    triggered = false;
+                triggered = false;
                 return;
             }
 
@@ -53,8 +63,9 @@ namespace NeonVeil
 
             if (Time.time < warningEndsAt)
             {
+                if (alarm != null && !alarm.isPlaying) alarm.UnPause();
                 ui.SetPriorityAlert(true);
-                float flash = Mathf.PingPong(Time.time * 5f, 1f);
+                float flash = PlayOptions.QuietMotion ? .7f : Mathf.PingPong(Time.time * 5f, 1f);
                 for (int i = 0; i < warningLights.Length; i++)
                     warningLights[i].color = Color.Lerp(normalColors[i],
                         new Color(1f, 0.18f, 0.25f, normalColors[i].a), flash);
@@ -68,13 +79,14 @@ namespace NeonVeil
             {
                 ClearWarning();
                 ui.ShowSection("04  QUARANTINE ZONE",
-                    "Mimics wake nearby and lunge. Keep space for a counterattack.");
+                    "Watch for amber eyes. Shield the lunge with Q, then counterattack.");
                 triggered = false;
             }
         }
 
         private void ClearWarning()
         {
+            if (alarm != null) alarm.Stop();
             ui.SetPriorityAlert(false);
             for (int i = 0; i < warningLights.Length; i++)
                 warningLights[i].color = normalColors[i];
@@ -95,7 +107,8 @@ namespace NeonVeil
                 purgeAlert.gameObject.SetActive(true);
                 purgeAlert.alpha = 1f;
             }
-            if (alarm != null)
+            if (alarm == null || alarm.clip == null) NeonAudio.Instance?.Play(NeonAudio.Cue.Alarm);
+            else
             {
                 if (NeonAudio.Instance != null)
                     alarm.volume = NeonAudio.Instance.EffectsVolume * 0.45f;

@@ -18,6 +18,11 @@ namespace NeonVeil
             deck = GetComponent<BoxCollider2D>();
             platform.SetPowered(false);
         }
+        public void ResetBoarding()
+        {
+            boarded = false;
+            platform.SetPowered(false);
+        }
         private void Update()
         {
             if (player == null || game == null) return;
@@ -30,7 +35,8 @@ namespace NeonVeil
             if (!player.IsGrounded || !above || !over) return;
             boarded = true;
             platform.SetPowered(true);
-            game.ShowObjectiveHint("FREIGHT RUN\nRide the cargo deck, parry incoming pulses, then jump to the far landing.");
+            NeonAudio.Instance?.Play(NeonAudio.Cue.Motor);
+            game.ShowObjectiveHint("FREIGHT RUN\nDeck departing. Parry amber shots and jump at the far stop.");
         }
     }
 }

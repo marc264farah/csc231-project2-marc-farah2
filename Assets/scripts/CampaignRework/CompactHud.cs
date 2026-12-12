@@ -32,12 +32,16 @@ namespace NeonVeil
         [SerializeField] private Image railWarningFrame;
 
         private string currentSection = "SUBJECT 09";
-        private string activeHint, queuedHint, checkpoint;
+        private string activeHint, queuedHint, checkpoint, lastNotice, formattedNotice;
         private float hintRemaining, checkpointRemaining;
         private bool priority;
         private string criticalAlert;
         private float criticalRemaining;
-        private int lastPhase, lastAbilityMask = -1;
+        private int lastPhase, lastAbilityMask = -1, lastBossHp = -1;
+        private int changedHeart = -1;
+        private float heartFeedbackUntil, bossHitUntil;
+        private bool healed;
+        private readonly int[] lastReadout = { -1, -1, -1, -1 };
         private float currentScale = 1f;
         private float lastWidth = -1f, lastHeight = -1f;
         private static readonly Color Cyan = new Color(.22f, .92f, 1f);
@@ -46,6 +50,12 @@ namespace NeonVeil
         public void ShowSection(string title, string instruction)
         {
             bool changed = currentSection != title;
+            if (changed)
+            {
+                // A delayed tutorial from the previous sector no longer applies here.
+                activeHint = queuedHint = null;
+                hintRemaining = 0;
+            }
             currentSection = title;
             if (changed && !priority && game != null && game.CanPlay && !string.IsNullOrEmpty(instruction))
                 ShowHint(instruction);
@@ -96,29 +106,149 @@ namespace NeonVeil
                 state == ChapterGame.GameState.Complete || state == ChapterGame.GameState.GameOver)
             {
                 priority = false;
+                leftUntil = rightUntil = toastUntil = targetUntil = 0;
                 activeHint = queuedHint = checkpoint = null;
                 hintRemaining = checkpointRemaining = 0f;
                 criticalAlert = null; criticalRemaining = 0f;
                 notificationCard.gameObject.SetActive(false);
                 if (railWarningCard != null) railWarningCard.gameObject.SetActive(false);
                 lastPhase = 0;
+                changedHeart = -1;
+                shownHealth = -1;
+                bossHitUntil = 0f;
             }
         }
 
+        private Text leftWarning, rightWarning;
+        private float leftUntil, rightUntil;
+        public void WarnIncoming(bool left)
+        {
+            if (leftWarning == null)
+            {
+                leftWarning = Chip("Left warning",vitalsCard.parent,88);
+                rightWarning = Chip("Right warning",vitalsCard.parent,88);
+                leftWarning.text = "<< SHOT";
+                rightWarning.text = "SHOT >>";
+                leftWarning.color = rightWarning.color = new Color(1f,.74f,.32f);
+                var l = (RectTransform)leftWarning.transform.parent;
+                var r = (RectTransform)rightWarning.transform.parent;
+                l.anchorMax = l.anchorMin = new Vector2(0,.5f);
+                r.anchorMax = r.anchorMin = new Vector2(1,.5f);
+                l.anchoredPosition = Vector2.right * 50;
+                r.anchoredPosition = Vector2.left * 50;
+                l.gameObject.SetActive(false);
+                r.gameObject.SetActive(false);
+            }
+            if (left) leftUntil = Time.time + .65f;
+            else rightUntil = Time.time + .65f;
+        }
+        private float toastUntil;
+        private float lastPerfect;
+        private int shownHealth = -1, shownMax = -1, shownCells = -1, shownTotal = -1;
+        private Text toast, target;
+        private float targetUntil;
+        private EnemyHealth targetEnemy;
+        private Camera view;
+        private readonly float[] previousCooldown = new float[4], readyUntil = new float[4];
+        private bool largeHud;
+        private Text Chip(string title, Transform parent, int width)
+        {
+            var panel = new GameObject(title, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            panel.transform.SetParent(parent,false);
+            panel.raycastTarget = false;
+            panel.color = new Color(.018f,.055f,.08f,.94f);
+            panel.rectTransform.sizeDelta = new Vector2(width,26);
+            var t = new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
+            t.transform.SetParent(panel.transform,false);
+            t.rectTransform.sizeDelta = new Vector2(width-8,26);
+            t.font = objective.font; t.fontSize = 13; t.fontStyle = FontStyle.Bold;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.raycastTarget = false;
+            t.color = Cyan;
+            return t;
+        }
+        public void Notify(string message)
+        {
+            if (toast == null)
+            {
+                toast = Chip("Suit feedback", vitalsCard,228);
+                var rect = (RectTransform)toast.transform.parent;
+                rect.anchorMin = rect.anchorMax = new Vector2(0,0);
+                rect.anchoredPosition = new Vector2(115,-17);
+            }
+            toast.text = message;
+            toastUntil = Time.time + 1.7f;
+        }
+        public void ShowTarget(EnemyHealth enemy, bool blocked)
+        {
+            if (enemy.IsMajorBoss || enemy.IsDefeated) return;
+            targetEnemy = enemy;
+            if (target == null) target = Chip("Target",vitalsCard.parent,96);
+            target.text = blocked ? "ARMORED" : $"{enemy.CurrentHealth} / {enemy.MaximumHealth}";
+            target.color = blocked ? new Color(1,.75f,.26f) : Cyan;
+            targetUntil = Time.time + 1.05f;
+        }
+        private void TrackFeedback()
+        {
+            if (toast != null) toast.transform.parent.gameObject.SetActive(Time.time < toastUntil && !player.IsDead);
+            if (leftWarning != null)
+            {
+                leftWarning.transform.parent.gameObject.SetActive(Time.time < leftUntil && !player.IsDead);
+                rightWarning.transform.parent.gameObject.SetActive(Time.time < rightUntil && !player.IsDead);
+            }
+            if (target == null) return;
+            var rect = (RectTransform)target.transform.parent;
+            if (view == null) view = Camera.main;
+            bool show = view != null && targetEnemy != null && !targetEnemy.IsDefeated &&
+                Time.time < targetUntil && !player.IsDead;
+            if (show)
+            {
+                var point = view.WorldToViewportPoint(targetEnemy.HudAnchor);
+                show = point.x > .04f && point.x < .96f && point.y > .05f && point.y < .74f;
+                rect.anchorMin = rect.anchorMax = new Vector2(point.x,point.y);
+                rect.anchoredPosition = Vector2.zero;
+                rect.localScale = Vector3.one * currentScale;
+            }
+            rect.gameObject.SetActive(show);
+        }
         public void Refresh()
         {
             if (game == null || player == null || combat == null) return;
             Layout();
-            healthCount.text = player.CurrentHealth + " / " + player.MaximumHealth;
-            cellCount.text = game.CellCount.ToString("00") + " / " + game.CellTotal.ToString("00");
+            TrackFeedback();
+            var hpTint = player.CurrentHealth <= Mathf.Max(1, player.MaximumHealth/4) ? new Color(1,.44f,.26f) : Cyan;
+            healthCount.color = hpTint;
+            if (shownHealth != player.CurrentHealth || shownMax != player.MaximumHealth)
+            {
+                if (shownHealth > 0 && shownMax == player.MaximumHealth && !player.IsDead)
+                {
+                    healed = player.CurrentHealth > shownHealth;
+                    changedHeart = healed ? shownHealth : player.CurrentHealth;
+                    heartFeedbackUntil = Time.time + .42f;
+                }
+                shownHealth = player.CurrentHealth;
+                shownMax = player.MaximumHealth;
+                healthCount.text = shownHealth + " / " + shownMax;
+            }
+            if (shownCells != game.CellCount || shownTotal != game.CellTotal)
+            {
+                shownCells = game.CellCount;
+                shownTotal = game.CellTotal;
+                cellCount.text = shownCells.ToString("00") + " / " + shownTotal.ToString("00");
+            }
             for (int i = 0; i < healthSegments.Length; i++)
             {
                 healthSegments[i].gameObject.SetActive(i < player.MaximumHealth);
-                healthSegments[i].color = i < player.CurrentHealth
-                    ? Cyan : Muted;
+                Color tint = i < player.CurrentHealth ? hpTint : Muted;
+                if (i == changedHeart && Time.time < heartFeedbackUntil && !PlayOptions.QuietMotion)
+                    tint = Color.Lerp(tint, healed ? new Color(.5f, 1f, .52f) : new Color(1f,.38f,.18f),
+                        Mathf.Clamp01((heartFeedbackUntil - Time.time) / .32f));
+                healthSegments[i].color = tint;
             }
             section.text = currentSection;
             objective.text = ObjectiveText();
+            objective.color = core != null && core.InEvacuation && core.Remaining <= 20f
+                ? new Color(1f, .68f, .31f) : new Color(.88f, .95f, 1f);
             bool musicMuted = NeonAudio.Instance != null && NeonAudio.Instance.Muted;
             musicState.text = musicMuted ? "MUSIC OFF" : "MUSIC ON";
             musicState.color = musicMuted ? new Color(.58f, .65f, .70f) : Cyan;
@@ -132,11 +262,14 @@ namespace NeonVeil
                 resonanceUnlocked ? resonance.Charge : 0f,
                 resonanceUnlocked && resonance.IsCharging, resonanceUnlocked);
             UpdateAbility(3, shieldUnlocked ? shield.Remaining : 0f, 0f, false, shieldUnlocked);
-            if (shieldUnlocked && shield.IsActive && abilityFills.Length > 3 && abilityStates.Length > 3)
+            if (parryUnlocked && parry.PerfectUntil > Time.time)
             {
-                abilityFills[3].fillAmount = 1f;
-                abilityFills[3].color = Cyan;
-                abilityStates[3].text = "ON";
+                if (lastPerfect != parry.PerfectUntil)
+                {
+                    lastPerfect = parry.PerfectUntil;
+                    Notify("PERFECT PARRY   /   DASH -0.6s");
+                }
+                abilityFills[0].color = new Color(1f, .8f, .24f);
             }
             if (player.IsDead)
             {
@@ -147,8 +280,10 @@ namespace NeonVeil
             }
             bool bossVisible = UpdateBoss();
             bool railWarningVisible = UpdateRailWarning();
-            if (bossVisible && railBoss != null && !priority && criticalRemaining <= 0f)
+            if (bossVisible && !priority)
             {
+                criticalAlert = null;
+                criticalRemaining = 0;
                 notificationCard.gameObject.SetActive(false);
                 activeHint = queuedHint = checkpoint = null;
                 hintRemaining = checkpointRemaining = 0;
@@ -183,6 +318,57 @@ namespace NeonVeil
                 : "Defeat hostiles  " + game.EnemyDefeats + " / " + game.RequiredDefeats;
         }
 
+        private void Awake()
+        {
+            // A darker inset keeps white type legible over both the sky and the vault.
+            foreach (var card in new[] { vitalsCard, abilityCard, objectiveCard, notificationCard, bossCard, railWarningCard })
+            {
+                if (card == null) continue;
+                var backing = card.Find("Smoked glass backing");
+                if (backing != null && backing.TryGetComponent<Image>(out var panel))
+                    panel.color = new Color(.015f, .035f, .055f, .87f);
+            }
+            foreach (var slot in abilitySlots)
+            {
+                foreach (var text in slot.GetComponentsInChildren<Text>(true))
+                {
+                    if (text.name == "Ability name") text.fontSize = 10;
+                    if (text.name == "Key") text.fontSize = 11;
+                    if (text.name == "Cooldown value")
+                    {
+                        text.fontSize = 12;
+                        var outline = text.gameObject.AddComponent<Outline>();
+                        outline.effectColor = new Color(0f,.035f,.06f,.95f);
+                        outline.effectDistance = new Vector2(1f,-1f);
+                    }
+                }
+            }
+            if (bossStatus != null) bossStatus.fontSize = 13;
+        }
+
+        private bool builtTrack;
+        private void BuildHealthTrack(int maximum)
+        {
+            // The default rounded UI sprite has transparent margins. Fill the full
+            // track instead and mark one division per damage point.
+            builtTrack = true;
+            bossFill.sprite = null;
+            bossFill.type = Image.Type.Simple;
+            var fill = bossFill.rectTransform;
+            for (int i = 1; i < maximum; i++)
+            {
+                var tick = new GameObject("Health division", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                tick.raycastTarget = false;
+                tick.color = new Color(.03f,.09f,.13f, .87f);
+                var rect = tick.rectTransform;
+                rect.SetParent(bossCard, false);
+                rect.anchoredPosition = fill.anchoredPosition + Vector2.right * (fill.rect.width * ((float)i / maximum - .5f));
+                rect.sizeDelta = new Vector2(2f, fill.rect.height);
+            }
+            fill.pivot = new Vector2(0f,.5f);
+            fill.anchoredPosition -= Vector2.right * (fill.rect.width * .5f);
+        }
+
         private void UpdateAbilityLayout(int mask)
         {
             if (mask == lastAbilityMask) return;
@@ -202,11 +388,21 @@ namespace NeonVeil
         private void UpdateAbility(int index, float remaining, float charge, bool charging, bool unlocked)
         {
             if (!unlocked || index >= abilityFills.Length || index >= abilityStates.Length) return;
+            if (previousCooldown[index] > 0 && remaining <= 0 && !PlayOptions.QuietMotion)
+                readyUntil[index] = Time.time + .18f;
+            previousCooldown[index] = remaining;
+            abilitySlots[index].localScale = Vector3.one * (1f + .08f * Mathf.Clamp01((readyUntil[index] - Time.time) / .18f));
             float total = index < abilityCooldowns.Length ? Mathf.Max(.01f, abilityCooldowns[index]) : 1f;
-            abilityFills[index].fillAmount = charging ? charge : 1f - Mathf.Clamp01(remaining / total);
-            abilityFills[index].color = charging ? new Color(.76f, .70f, 1f) : Color.white;
-            abilityStates[index].text = charging ? Mathf.RoundToInt(charge * 100f) + "%"
-                : remaining > .05f ? remaining.ToString("0.0") : "";
+            bool guarding = index == 3 && shield.IsActive;
+            abilityFills[index].fillAmount = guarding ? 1f : charging ? charge : 1f - Mathf.Clamp01(remaining / total);
+            abilityFills[index].color = guarding ? Cyan : charging ? new Color(.76f, .70f, 1f) : Color.white;
+            // Never round a live cooldown to "ready" or a partial charge to 100%.
+            int value = guarding ? -2 : charging ? 1000 + Mathf.FloorToInt(Mathf.Clamp01(charge) * 100f)
+                : Mathf.CeilToInt(remaining * 10f);
+            if (lastReadout[index] == value) return;
+            lastReadout[index] = value;
+            abilityStates[index].text = guarding ? "ON" : charging ? (value - 1000) + "%"
+                : value > 0 ? (value * .1f).ToString("0.0") : "";
         }
 
         private bool UpdateBoss()
@@ -221,12 +417,21 @@ namespace NeonVeil
             EnemyHealth health = isFinal ? finalHealth : railHealth;
             int maximum = health != null ? health.MaximumHealth : Mathf.Max(1, hp);
             int phase = isFinal ? final.Phase : 1;
-            bossName.text = (isFinal ? "VEILHEART SOVEREIGN" : "RAILWARDEN") + "   " + hp + " / " + maximum;
-            bossStatus.text = isFinal ? final.Status : railBoss.Status;
+            if (lastPhase != phase || hp != lastBossHp)
+            {
+                if (lastPhase == phase && hp < lastBossHp) bossHitUntil = Time.time + .2f;
+                bossName.text = (isFinal ? "VEILHEART SOVEREIGN" : "RAILWARDEN") + "   " + hp + " / " + maximum;
+                lastBossHp = hp;
+            }
+            if (isFinal) bossStatus.text = final.Status;
             float target = Mathf.Clamp01((float)hp / Mathf.Max(1, maximum));
-            bossFill.fillAmount = lastPhase != phase ? target
+            if (!builtTrack) BuildHealthTrack(maximum);
+            bossFill.fillAmount = lastPhase != phase || PlayOptions.QuietMotion ? target
                 : Mathf.MoveTowards(bossFill.fillAmount, target, Time.unscaledDeltaTime * 2.8f);
+            bossFill.rectTransform.localScale = new Vector3(bossFill.fillAmount, 1, 1);
             bossFill.color = isFinal && phase == 2 ? new Color(.80f, .38f, 1f) : Cyan;
+            if (!PlayOptions.QuietMotion && bossHitUntil > Time.time)
+                bossFill.color = Color.Lerp(bossFill.color, Color.white, (bossHitUntil - Time.time) / .2f);
             lastPhase = phase;
             for (int i = 0; i < phaseMarkers.Length; i++)
             {
@@ -282,8 +487,18 @@ namespace NeonVeil
             }
             notificationCard.gameObject.SetActive(!string.IsNullOrEmpty(message));
             if (string.IsNullOrEmpty(message)) return;
+            int split = message.IndexOf('\n');
+            if (notificationLabel.supportRichText && split > 0 && split < 46)
+            {
+                if (lastNotice != message)
+                {
+                    lastNotice = message;
+                    formattedNotice = "<b>" + message.Substring(0, split) + "</b>" + message.Substring(split);
+                }
+                message = formattedNotice;
+            }
             notificationLabel.text = message;
-            notificationLabel.resizeTextMaxSize = priority || critical ? 18 : 14;
+            notificationLabel.resizeTextMaxSize = priority || critical ? 18 : largeHud ? 17 : 15;
             notificationLabel.resizeTextMinSize = priority || critical ? 14 : 11;
             notificationLabel.fontStyle = priority || critical ? FontStyle.Bold : FontStyle.Normal;
             notificationFrame.color = priority ? new Color(1f, .46f, .49f) : critical ? new Color(1f, .78f, .3f) : Color.white;
@@ -293,9 +508,10 @@ namespace NeonVeil
         private void Layout()
         {
             float width = canvas.rect.width, height = canvas.rect.height;
-            if (Mathf.Abs(width - lastWidth) < .1f && Mathf.Abs(height - lastHeight) < .1f) return;
+            if (largeHud == PlayOptions.Large && Mathf.Abs(width - lastWidth) < .1f && Mathf.Abs(height - lastHeight) < .1f) return;
             lastWidth = width; lastHeight = height;
-            currentScale = Mathf.Clamp(Mathf.Min(1f, width / 1280f, height / 560f), .05f, 1f);
+            largeHud = PlayOptions.Large;
+            currentScale = Mathf.Clamp(Mathf.Min(largeHud ? 1.10f : 1f, width / (largeHud ? 1150f : 1280f), height / 560f), .05f, 1.10f);
             vitalsCard.localScale = abilityCard.localScale = objectiveCard.localScale =
                 bossCard.localScale = notificationCard.localScale = Vector3.one * currentScale;
             if (railWarningCard != null)
@@ -311,7 +527,7 @@ namespace NeonVeil
                     bossName.rectTransform.anchoredPosition = new Vector2(0, 9);
                     bossName.alignment = TextAnchor.MiddleCenter;
                     bossStatus.gameObject.SetActive(false);
-                    bossFill.rectTransform.anchoredPosition = new Vector2(0, -10);
+                    bossFill.rectTransform.anchoredPosition = new Vector2(builtTrack ? -bossFill.rectTransform.rect.width * .5f : 0f, -10);
                     ((RectTransform)bossCard.Find("Health track")).anchoredPosition = new Vector2(0, -10);
                 }
             }

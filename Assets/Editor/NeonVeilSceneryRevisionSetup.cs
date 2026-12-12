@@ -44,10 +44,10 @@ namespace NeonVeil.Editor
                 Color tint;
                 if (path == "Assets/Sprites/Backgrounds/IndustrialWall_Cooled.png"
                     || path == "Assets/Sprites/Backgrounds/IndustrialWall.png")
-                    tint = new Color(.72f, .79f, .85f, renderer.color.a);
+                    tint = new Color(.54f, .66f, .78f, renderer.color.a);
                 else if (path == "Assets/Sprites/Ground/IndustrialDeck_Cooled.png"
                     || path == "Assets/Sprites/Ground/IndustrialDeck.png")
-                    tint = new Color(.98f, .99f, 1f, renderer.color.a);
+                    tint = new Color(1f, 1f, 1f, renderer.color.a);
                 else continue;
                 renderer.color = tint;
                 EditorUtility.SetDirty(renderer);

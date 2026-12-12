@@ -32,7 +32,12 @@ namespace NeonVeil
         {
             if (!game.CanPlay || health.IsDefeated) return;
             Vector2 toPlayer = player.transform.position - transform.position;
-            if (Mathf.Abs(toPlayer.x) > detectionRange || Mathf.Abs(toPlayer.y) > 4f) return;
+            if (Mathf.Abs(toPlayer.x) > detectionRange || Mathf.Abs(toPlayer.y) > 4f)
+            {
+                // Reacquiring the player always gives the full warning before firing.
+                if (charging || recoilUntil > 0) ClearAim();
+                return;
+            }
             facing = toPlayer.x < 0f ? -1 : 1;
             // The imported turret points left; its muzzle and sprite share facing.
             visual.flipX = facing > 0;
@@ -50,7 +55,7 @@ namespace NeonVeil
                 charging = true;
                 nextShot = Time.time + chargeTime;
             }
-            visual.color = charging ? Color.Lerp(Color.white, new Color(1f, 0.65f, 0.2f), Mathf.PingPong(Time.time * 4f, 0.7f)) : Color.white;
+            visual.color = charging ? Color.Lerp(Color.white, new Color(1f, 0.65f, 0.2f), Mathf.Clamp01(1f - (nextShot - Time.time) / Mathf.Max(.01f, chargeTime))) : Color.white;
             if (gunVisual != null) gunVisual.color = visual.color;
             if (charging && Time.time >= nextShot)
             {
@@ -72,7 +77,19 @@ namespace NeonVeil
             reflectedDamage = false;
             player.GetComponent<Subject09Presentation>()?.PlayImpact(transform.position + Vector3.up * 0.6f);
         }
-        public void ResetEncounter() { charging = false; nextShot = Time.time + initialDelay; }
+        private void ClearAim()
+        {
+            charging = false;
+            recoilUntil = 0f;
+            visual.transform.localPosition = restPosition;
+            visual.color = Color.white;
+            if (gunVisual != null) gunVisual.color = Color.white;
+        }
+        public void ResetEncounter()
+        {
+            if (!health.IsDefeated) ClearAim();
+            nextShot = Time.time + initialDelay;
+        }
         public void OnDefeated() { visual.color = new Color(.3f, .4f, .45f); if (gunVisual != null) gunVisual.color = visual.color; }
     }
 }

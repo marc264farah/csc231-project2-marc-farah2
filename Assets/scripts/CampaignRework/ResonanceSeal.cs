@@ -13,10 +13,16 @@ namespace NeonVeil
         public void Break()
         {
             if (IsBroken || !game.CanPlay) return;
+            RestoreBroken();
+            game.ScheduleSave();
+            game.ShowObjectiveHint("GROWTH SHATTERED\nResonance Break also exposes the Carapace Brute's armor.");
+        }
+        public void RestoreBroken()
+        {
             IsBroken = true; barrier.enabled = false; visual.sprite = brokenArt;
             if (hideWhenBroken) { visual.enabled = false; if (label != null) label.gameObject.SetActive(false); }
             if (label != null) label.text = "ALIEN LOCK BROKEN";
-            game.ShowObjectiveHint("GROWTH SHATTERED\nResonance Break also exposes the Carapace Brute's armor.");
+
         }
     }
 }

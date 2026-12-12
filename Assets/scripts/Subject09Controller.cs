@@ -118,20 +118,20 @@ namespace NeonVeil
             }
 
             moveInput = moveAction.ReadValue<float>();
-            jumpHeld = jumpAction.IsPressed();
-            if (jumpAction.WasPressedThisFrame())
+            jumpHeld = jumpAction.Held();
+            if (jumpAction.Press())
                 jumpQueuedUntil = Time.time + jumpBuffer;
 
             if (!IsPhasing && Mathf.Abs(moveInput) > 0.01f)
                 Face(moveInput > 0 ? 1 : -1);
 
-            if (phaseAction.WasPressedThisFrame())
+            if (phaseAction.Press())
                 combat.TryPhase();
-            if (attackAction.WasPressedThisFrame())
+            if (attackAction.Press())
                 combat.TryAttack();
 
             bool groundFarBelow = !Physics2D.Raycast(body.position, Vector2.down, 2.6f, groundLayers);
-            presentation?.SetMovement(body.linearVelocity.x, IsGrounded, body.position.y, body.linearVelocity.y, groundFarBelow);
+            presentation?.SetMovement(body.linearVelocity.x, IsGrounded, body.position.y, body.linearVelocity.y, groundFarBelow, moveInput);
         }
 
         private void FixedUpdate()
@@ -154,8 +154,9 @@ namespace NeonVeil
                 groundedUntil = Time.time + coyoteTime;
                 if (!wasGrounded && previousVerticalVelocity < -2f)
                 {
-                    NeonAudio.Instance?.Play(NeonAudio.Cue.Land);
-                    presentation?.PlayLanding(body.position);
+                    float impact = Mathf.InverseLerp(2f, 14f, -previousVerticalVelocity);
+                    NeonAudio.Instance?.Play(NeonAudio.Cue.Land, Mathf.Lerp(.32f, 1f, impact));
+                    presentation?.PlayLanding(body.position, impact);
                 }
             }
 
@@ -178,7 +179,7 @@ namespace NeonVeil
             {
                 float platformVerticalSpeed = ridingPlatform != null ? ridingPlatform.Delta.y / Time.fixedDeltaTime : 0f;
                 ridingPlatform = null;
-                velocity.y = jumpSpeed + platformVerticalSpeed;
+                velocity.y = jumpSpeed + Mathf.Max(0f, platformVerticalSpeed);
                 jumpQueuedUntil = -1f;
                 groundedUntil = -1f;
                 IsGrounded = false;
@@ -211,7 +212,9 @@ namespace NeonVeil
             {
                 var support = groundHits[i].collider.GetComponent<MovingTransitPlatform>();
                 float supportSpeed = support != null ? support.Delta.y / Time.fixedDeltaTime : 0f;
-                if (groundHits[i].normal.y > 0.65f && body.linearVelocity.y - supportSpeed <= 0.1f)
+                if (groundHits[i].normal.y > 0.65f &&
+                    (body.linearVelocity.y - supportSpeed <= .1f ||
+                     (support != null && ridingPlatform == support && body.linearVelocity.y <= .1f)))
                     IsGrounded = true;
             }
         }
@@ -220,8 +223,8 @@ namespace NeonVeil
         {
             var platform = collision.collider.GetComponent<MovingTransitPlatform>();
             if (platform == null) return;
-            foreach (ContactPoint2D contact in collision.contacts)
-                if (contact.normal.y > 0.5f) ridingPlatform = platform;
+            for (int i = 0; i < collision.contactCount; i++)
+                if (collision.GetContact(i).normal.y > .5f) { ridingPlatform = platform; break; }
         }
 
         private void OnCollisionExit2D(Collision2D collision)

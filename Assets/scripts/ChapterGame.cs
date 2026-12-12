@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace NeonVeil
 {
-    public class ChapterGame : MonoBehaviour
+    public partial class ChapterGame : MonoBehaviour
     {
         public enum GameState { Title, Intro, Playing, Paused, Dying, GameOver, Complete, Loading, LevelSelect }
 
@@ -55,6 +55,7 @@ namespace NeonVeil
 
         private void Awake()
         {
+            PlayOptions.Read();
             campaignFlow = GetComponent<CampaignFlow>();
             pauseAction = inputActions.FindAction("Game/Pause", true);
             checkpoint = startPoint.position;
@@ -71,6 +72,8 @@ namespace NeonVeil
             CellTotal = FindObjectsByType<EnergyCell>().Length;
             ui.ShowSection(currentSectionName, currentInstruction);
             ui.Show(State);
+            if (campaignFlow != null && campaignFlow.LevelIndex == 0) gameObject.AddComponent<DistrictDeckTrim>();
+            PrepareRun();
             campaignFlow?.OnChapterReady();
         }
 
@@ -105,9 +108,10 @@ namespace NeonVeil
         public void BeginLevel()
         {
             if (State != GameState.Intro) return;
-            campaignFlow?.RecordStarted();
+            totalPausedTime = 0;
             runStartedAt = Time.unscaledTime;
             SetState(GameState.Playing, 1f);
+            StartRun();
         }
         public void Pause()
         {
@@ -141,13 +145,16 @@ namespace NeonVeil
             checkpointSectionName = currentSectionName;
             checkpointInstruction = currentInstruction;
             ui.ShowCheckpoint(number);
-            ui.ShowHint("CHECKPOINT SAVED\nAfter defeat, choose Respawn to continue here.");
+            ScheduleSave();
+            NeonAudio.Instance?.Play(NeonAudio.Cue.Scan);
         }
 
         public bool CollectCell()
         {
             if (!CanPlay) return false;
             CellCount++;
+            if (CellCount == CellTotal && !Practice) ui.PickupNotice("ALL CELLS   /   EXTRACT FOR FILE");
+            ScheduleSave();
             NeonAudio.Instance?.Play(NeonAudio.Cue.Collect);
             return true;
         }
@@ -172,6 +179,9 @@ namespace NeonVeil
             if (legacy == null && modern == null && turret == null) return;
             if (!countedEnemies.Add(health)) return;
             EnemyDefeats++;
+            ScheduleSave();
+            if (EnemyDefeats == requiredDefeats && requiredBoss == null && requiredCore == null)
+                ui.ShowHint("TOWER ACCESS GRANTED\nSeven hostiles down. Follow the route to the extraction beacon.");
         }
 
         public void WarnAboutMissingCells()
@@ -185,6 +195,8 @@ namespace NeonVeil
         public void ShowDeath()
         {
             if (!CanPlay) return;
+            Deaths++;
+            ScheduleSave();
             SetState(GameState.Dying, 1f);
             StartCoroutine(ShowGameOver());
         }
@@ -198,8 +210,13 @@ namespace NeonVeil
 
         public void RespawnAtCheckpoint()
         {
-            if (State != GameState.GameOver) return;
+            if (State != GameState.GameOver && State != GameState.Paused) return;
             totalPausedTime += Time.unscaledTime - pausedAt;
+            ReturnToCheckpoint();
+        }
+
+        private void ReturnToCheckpoint()
+        {
             foreach (ChapterEnemy enemy in enemies)
                 if (enemy != null && !enemy.IsDefeated)
                     enemy.ResetEncounter();
@@ -212,6 +229,7 @@ namespace NeonVeil
             foreach (TransitProjectile shot in FindObjectsByType<TransitProjectile>()) Destroy(shot.gameObject);
             foreach (TransitTurret turret in FindObjectsByType<TransitTurret>()) turret.ResetEncounter();
             foreach (MovingTransitPlatform platform in FindObjectsByType<MovingTransitPlatform>()) platform.ResetPlatform();
+            foreach (var ride in FindObjectsByType<FreightRideEncounter>()) ride.ResetBoarding();
             if (requiredBoss != null) requiredBoss.ResetEncounter();
             if (requiredCore != null) requiredCore.ResetEscape();
             player.Revive(checkpoint);
@@ -243,13 +261,16 @@ namespace NeonVeil
                 return false;
             }
             completedTime = Time.unscaledTime - runStartedAt - totalPausedTime;
-            campaignFlow?.RecordCompletion();
+            FinishRun();
             if (requiredCore == null || requiredCore.FinalBoss == null || !requiredCore.FinalBoss.VictoryCuePlayed)
                 NeonAudio.Instance?.Play(NeonAudio.Cue.Win);
             SetState(GameState.Complete, 0f);
             return true;
         }
 
+        public void WarnIncoming(bool left) => ui.WarnIncoming(left);
+        public void PickupNotice(string text) => ui.PickupNotice(text);
+        public void ShowTarget(EnemyHealth enemy,bool blocked) => ui.ShowTarget(enemy,blocked);
         public void ShowObjectiveHint(string message) { ui.ShowHint(message); }
         public void ShowCriticalAlert(string title, string message, float duration = 4f) { ui.ShowCriticalAlert(title, message, duration); }
 
@@ -263,8 +284,13 @@ namespace NeonVeil
 
         public void RestartChapter()
         {
+            if (!Practice && (State == GameState.Paused || State == GameState.GameOver)) ui.ConfirmRestart();
+            else RestartConfirmed();
+        }
+        internal void RestartConfirmed()
+        {
             if (State == GameState.Loading) return;
-            if (campaignFlow != null) { campaignFlow.RestartLevel(); return; }
+            if (campaignFlow != null) { canSave = dirty = false; campaignFlow.RestartLevel(); return; }
             SetState(GameState.Loading, 1f);
             Scene scene = gameObject.scene;
 #if UNITY_EDITOR
@@ -300,6 +326,7 @@ namespace NeonVeil
 
         private void SetState(GameState next, float timeScale)
         {
+            if (next == GameState.Paused || next == GameState.Loading) SaveNow();
             State = next;
             Time.timeScale = timeScale;
             ui.Show(next);

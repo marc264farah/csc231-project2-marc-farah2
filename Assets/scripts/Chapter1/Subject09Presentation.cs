@@ -41,6 +41,8 @@ namespace NeonVeil
         private Vector3 armorScale;
         private Vector3 armorPosition;
         private Pose movementPose;
+        private float lastStride = -1f;
+        public bool Running => movementPose == Pose.Run;
         private Pose actionPose;
         private bool jumpInProgress;
         private float jumpTakeoffHeight;
@@ -89,25 +91,32 @@ namespace NeonVeil
             jumpTakeoffHeight = takeoffHeight;
         }
 
-        public void SetMovement(float horizontal, bool grounded, float height, float verticalSpeed, bool groundFarBelow)
+        public void SetMovement(float horizontal, bool grounded, float height, float verticalSpeed, bool groundFarBelow, float intent)
         {
+            // A direction change takes velocity through zero for a physics tick.
+            bool moving = Mathf.Abs(horizontal) > .1f;
+            if (moving && grounded) lastStride = Time.time;
+            bool keepStride = Running && Time.time - lastStride < (Mathf.Abs(intent) > .01f ? .10f : .055f);
+            Pose stride = moving || keepStride ? Pose.Run : Pose.Idle;
             if (grounded)
             {
                 jumpInProgress = false;
                 lastGroundHeight = height;
-                movementPose = Mathf.Abs(horizontal) > 0.1f ? Pose.Run : Pose.Idle;
+                movementPose = stride;
             }
             else
             {
-                    // The ground probe keeps short drops in the movement pose; open shafts use Fall.
-                if (jumpInProgress && groundFarBelow && verticalSpeed < -0.25f && height < jumpTakeoffHeight - 0.4f)
+                // Commit to a descent until contact. Passing over the next deck must
+                // not bring back the standing/running pose while still in the air.
+                if (jumpInProgress && verticalSpeed < -.25f && height < jumpTakeoffHeight + .25f)
                     jumpInProgress = false;
                 if (jumpInProgress)
                     movementPose = Pose.Jump;
-                else if (groundFarBelow && verticalSpeed < -0.25f && height < lastGroundHeight - 0.1f)
+                else if (movementPose == Pose.Fall || (verticalSpeed < -.25f &&
+                         (groundFarBelow || height < lastGroundHeight - .32f)))
                     movementPose = Pose.Fall;
                 else
-                    movementPose = Mathf.Abs(horizontal) > 0.1f ? Pose.Run : Pose.Idle;
+                    movementPose = stride;
             }
         }
 
@@ -144,9 +153,17 @@ namespace NeonVeil
             NormalizeBody(renderedPose);
         }
 
+        private Sprite lastBodySprite;
+        private Pose lastBodyPose;
+        private float lastParentY;
         private void NormalizeBody(Pose pose)
         {
             if (armor == null || armor.sprite == null) return;
+            float parentY = armor.transform.parent != null ? armor.transform.parent.localPosition.y : 0f;
+            if (lastBodySprite == armor.sprite && lastBodyPose == pose && lastParentY == parentY) return;
+            lastBodySprite = armor.sprite;
+            lastBodyPose = pose;
+            lastParentY = parentY;
             if (armor.sprite.name.EndsWith("_IdleStyle", System.StringComparison.Ordinal))
             {
                 // Keep the source gait/tuck/recoil/collapse, including airborne run
@@ -263,16 +280,17 @@ namespace NeonVeil
             Burst(position, new Color(1f, 0.75f, 0.30f));
         }
 
-        public void PlayLanding(Vector2 position)
+        public void PlayLanding(Vector2 position, float strength = 1f)
         {
             Sprite sprite = landingArt != null ? landingArt : effectSquare;
             if (sprite == null) return;
             SpriteRenderer burst = CreateEffect("Painted Landing Burst", sprite);
-            burst.transform.position = position + Vector2.down * 0.68f;
+            burst.transform.position = position + Vector2.down * .79f;
             burst.transform.localScale = landingArt != null
                 ? new Vector3(0.28f, 0.17f, 1f) : new Vector3(0.5f, 0.12f, 1f);
-            StartCoroutine(FadeEffect(burst, new Color(1f, 1f, 1f, 0.88f),
-                0.26f, Vector2.zero));
+            burst.transform.localScale *= Mathf.Lerp(.55f, 1f, strength);
+            StartCoroutine(FadeEffect(burst, new Color(1f, 1f, 1f, Mathf.Lerp(.4f,.88f,strength)),
+                0.19f, Vector2.zero));
         }
         public void PlayPickup(Vector2 position)
         {
@@ -290,6 +308,7 @@ namespace NeonVeil
             actionEnds = 0f;
             jumpInProgress = false;
             lastGroundHeight = transform.position.y;
+            lastStride = -1f;
             movementPose = Pose.Idle;
             if (activeBlade != null) Destroy(activeBlade);
             if (phaseTrail != null)
@@ -355,7 +374,7 @@ namespace NeonVeil
             burst.transform.localScale = Vector3.one * (hitArt != null ? 0.34f : 0.5f);
             Color tint = hitArt != null ? Color.Lerp(Color.white, color, 0.15f) : color;
             tint.a = 0.93f;
-            StartCoroutine(FadeEffect(burst, tint, 0.26f, Vector2.zero));
+            StartCoroutine(FadeEffect(burst, tint, 0.19f, Vector2.zero));
         }
         private SpriteRenderer CreateEffect(string effectName, Sprite sprite)
         {

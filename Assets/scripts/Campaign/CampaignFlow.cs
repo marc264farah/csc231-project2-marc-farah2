@@ -5,7 +5,7 @@ namespace NeonVeil
 {
     public class CampaignFlow : MonoBehaviour
     {
-        private enum EntryScreen { Title, Intro, Playing, LevelSelect }
+        private enum EntryScreen { Title, Intro, Playing, LevelSelect, Resume, Duel }
         [SerializeField] private CampaignDefinition campaign;
         [SerializeField] private int levelIndex;
         private ChapterGame game;
@@ -13,6 +13,8 @@ namespace NeonVeil
         private static EntryScreen nextEntry = EntryScreen.Title;
 
         public CampaignDefinition Campaign => campaign;
+        public bool Resuming { get; private set; }
+        public bool Practice { get; private set; }
         public int LevelIndex => levelIndex;
 
         private void Awake() { game = GetComponent<ChapterGame>(); }
@@ -23,8 +25,10 @@ namespace NeonVeil
             nextEntry = EntryScreen.Title;
             if (entry == EntryScreen.LevelSelect) game.OpenLevelSelect();
             else if (entry == EntryScreen.Intro) game.StartChapter();
-            else if (entry == EntryScreen.Playing)
+            else if (entry == EntryScreen.Playing || entry == EntryScreen.Resume || entry == EntryScreen.Duel)
             {
+                Resuming = entry == EntryScreen.Resume;
+                Practice = entry == EntryScreen.Duel;
                 game.StartChapter();
                 game.BeginLevel();
             }
@@ -53,7 +57,15 @@ namespace NeonVeil
             }
         }
 
-        public void ContinueGame() { LoadLevel(ContinueLevelIndex); }
+        public void ContinueGame()
+        {
+            int index = ContinueLevelIndex;
+            Load(index, PlayerPrefs.HasKey(CampaignProgress.Slot(index)) ? EntryScreen.Resume : EntryScreen.Intro);
+        }
+        public void Duel(int index)
+        {
+            if (index > 0 && CampaignProgress.IsCompleted(campaign,index)) Load(index,EntryScreen.Duel);
+        }
 
         public void LoadLevel(int index) { Load(index, EntryScreen.Intro); }
 
@@ -66,11 +78,11 @@ namespace NeonVeil
             SceneManager.LoadSceneAsync(campaign.GetLevel(index).ScenePath);
         }
 
-        public void RestartLevel() { Load(levelIndex, EntryScreen.Playing); }
+        public void RestartLevel() { Load(levelIndex, Practice ? EntryScreen.Duel : EntryScreen.Playing); }
         public void NextLevel() { LoadLevel(levelIndex + 1); }
         public void RecordCompletion() { CampaignProgress.CompleteLevel(campaign, levelIndex); }
         public void RecordStarted() { CampaignProgress.BeginLevel(campaign, levelIndex); }
-        public void ReturnToTitle() { ReturnToMenu(campaign, false); }
+        public void ReturnToTitle() { game.SaveNow(); ReturnToMenu(campaign, false); }
 
         public static void ReturnToMenu(CampaignDefinition definition, bool selectLevels)
         {

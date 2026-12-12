@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace NeonVeil
 {
-    public class ChapterUI : MonoBehaviour
+    public partial class ChapterUI : MonoBehaviour
     {
         [SerializeField] private CampaignMenuUI campaignMenu;
         [SerializeField] private CampaignSettingsUI settingsMenu;
@@ -71,6 +71,7 @@ namespace NeonVeil
 
         private void Start()
         {
+            SetupExtras();
             if (NeonAudio.Instance == null) return;
             if (volume != null) volume.SetValueWithoutNotify(NeonAudio.Instance.Volume);
             if (mute != null) mute.SetIsOnWithoutNotify(NeonAudio.Instance.Muted);
@@ -79,6 +80,7 @@ namespace NeonVeil
 
         private void Update()
         {
+            UpdateDialog();
             if (!hudPanel.activeSelf) return;
             if (compactHud != null)
             {
@@ -143,6 +145,7 @@ namespace NeonVeil
 
         public void Show(ChapterGame.GameState state)
         {
+            Dismiss();
             settingsMenu?.HideForStateChange();
             campaignMenu?.Show(state);
             titlePanel.SetActive(state == ChapterGame.GameState.Title);
@@ -154,8 +157,17 @@ namespace NeonVeil
             compactHud?.OnScreenChanged(state);
             if (state == ChapterGame.GameState.Complete)
             {
+                if (core != null && !game.Practice) Epilogue();
                 int seconds = Mathf.FloorToInt(game.CompletionTime);
-                resultLabel.text = core != null ? $"CORE SEALED  |  CELLS {game.CellCount}/{game.CellTotal}  |  TIME {seconds / 60}:{seconds % 60:00}" : boss != null ? $"RAILWARDEN DISABLED  |  CELLS {game.CellCount}/{game.CellTotal}  |  TIME {seconds / 60}:{seconds % 60:00}" : $"ENEMIES  {game.EnemyDefeats}/{game.RequiredDefeats}    |    CELLS  {game.CellCount}/{game.CellTotal}    |    TIME  {seconds / 60}:{seconds % 60:00}";
+                string title = game.Practice ? "PRACTICE" : core != null ? "CORE SEALED" : boss != null ? "RAILWARDEN DOWN" : "EXTRACTED";
+                if (!game.Practice && Flow != null)
+                {
+                    int scoreValue = CampaignProgress.RunScore(Flow.LevelIndex, game.CompletionTime, game.CellCount, game.CellTotal, game.Deaths);
+                    title = $"RANK {CampaignProgress.Rank(scoreValue)}   /   {title}";
+                }
+                string score = game.Practice ? "" : $"   /   CELLS {game.CellCount}/{game.CellTotal}";
+                resultLabel.text = $"{title}{score}   /   {seconds / 60}:{seconds % 60:00}\nDEATHS {game.Deaths}";
+                if (parry != null && parry.isActiveAndEnabled) resultLabel.text += $"   /   PERFECT PARRIES {parry.PerfectReflections}";
             }
         }
 
@@ -166,6 +178,9 @@ namespace NeonVeil
             instructionLabel.text = instruction;
         }
 
+        public void WarnIncoming(bool left) => compactHud?.WarnIncoming(left);
+        public void PickupNotice(string text) { if (compactHud != null) compactHud.Notify(text); else ShowHint(text); }
+        public void ShowTarget(EnemyHealth enemy, bool blocked) => compactHud?.ShowTarget(enemy,blocked);
         public void ShowCheckpoint(int number = 0)
         {
             if (compactHud != null) { compactHud.ShowCheckpoint(number); return; }
@@ -196,7 +211,7 @@ namespace NeonVeil
             ShowHint(title + "\n" + message);
         }
 
-        public bool CloseSettingsOnEscape() { return settingsMenu != null && settingsMenu.CloseOnEscape(); }
+        public bool CloseSettingsOnEscape() { if (dialog != null) { Dismiss(); return true; } return settingsMenu != null && settingsMenu.CloseOnEscape(); }
 
         public void SetVolume(float amount)
         {

@@ -12,6 +12,8 @@ namespace NeonVeil
         [SerializeField, Min(0.1f)] private float activeTime = 1.25f;
 
         private bool powered = true;
+        private Subject09Controller subject;
+        private bool hitThisPulse;
         public bool IsPowered => powered;
         private float cycleTime;
         private Vector3 beamScale;
@@ -20,6 +22,7 @@ namespace NeonVeil
         private void Awake()
         {
             beamScale = beam.transform.localScale;
+            subject = FindAnyObjectByType<Subject09Controller>();
         }
 
         private void Start()
@@ -30,15 +33,22 @@ namespace NeonVeil
         private void Update()
         {
             if (!game.CanPlay || !powered) return;
+            bool safe = cycleTime < safeTime;
             cycleTime = Mathf.Repeat(cycleTime + Time.deltaTime, safeTime + warningTime + activeTime);
+            if (!IsActive) hitThisPulse = false;
+            if (safe && cycleTime >= safeTime && subject != null && Mathf.Abs(subject.transform.position.x - transform.position.x) < 6f)
+                NeonAudio.Instance?.Play(NeonAudio.Cue.HazardWarning);
             UpdateBeam();
         }
 
         private void OnTriggerStay2D(Collider2D other)
         {
-            if (!game.CanPlay || !IsActive) return;
+            if (!game.CanPlay || !IsActive || hitThisPulse) return;
             Subject09Controller player = other.GetComponent<Subject09Controller>();
-            if (player != null) player.TakeDamage(1, transform.position);
+            if (player == null) return;
+            int before = player.CurrentHealth;
+            player.TakeDamage(1, transform.position);
+            hitThisPulse = player.CurrentHealth < before;
         }
 
         public void SetPowered(bool value)
@@ -50,6 +60,7 @@ namespace NeonVeil
 
         public void ResetCycle()
         {
+            hitThisPulse = false;
             cycleTime = 0f;
             UpdateBeam();
         }
@@ -59,7 +70,7 @@ namespace NeonVeil
             beam.enabled = powered;
             if (!powered) return;
             float offset = transform.position.x * 0.37f;
-            float flicker = Mathf.Sin(Time.time * 18f + offset) * 0.5f +
+            float flicker = PlayOptions.QuietMotion ? 0f : Mathf.Sin(Time.time * 18f + offset) * 0.5f +
                 Mathf.Sin(Time.time * 31f + offset) * 0.25f;
             float width = 1f + flicker * (IsActive ? 0.14f : 0.08f);
             beam.transform.localScale = new Vector3(

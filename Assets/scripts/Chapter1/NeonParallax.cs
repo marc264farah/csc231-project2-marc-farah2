@@ -24,7 +24,8 @@ namespace NeonVeil
             nearLayer = near;
         }
 
-        private void Start()
+        // Capture the authored origin before Continue or a practice fight snaps the camera.
+        private void Awake()
         {
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
@@ -44,6 +45,7 @@ namespace NeonVeil
             lastCameraPosition = cameraTransform.position;
 
             MoveLayer(farLayer, delta, farFollow);
+            if (PlayOptions.QuietMotion) return;
             MoveLayer(middleLayer, delta, middleFollow);
             MoveLayer(nearLayer, delta, nearFollow);
         }

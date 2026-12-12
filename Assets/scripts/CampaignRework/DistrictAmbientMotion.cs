@@ -104,7 +104,7 @@ namespace NeonVeil
 
         private void Update()
         {
-            if (rest == null || game == null || player == null) return;
+            if (PlayOptions.QuietMotion || rest == null || game == null || player == null) return;
             if (!game.CanPlay || player.IsDead)
             {
                 if (player.IsDead || game.State == ChapterGame.GameState.Dying ||

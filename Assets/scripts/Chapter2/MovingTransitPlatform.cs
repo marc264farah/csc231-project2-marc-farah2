@@ -26,8 +26,16 @@ namespace NeonVeil
             float distance = Vector2.Distance(start, end);
             if (distance < 0.01f) return;
             poweredTime += Time.fixedDeltaTime;
-            float phase = Mathf.PingPong(poweredTime * speed / distance, 1f);
-            Vector2 target = Vector2.Lerp(start, end, phase);
+            // Keep the authored travel speed, with a short boarding window at both ends.
+            const float dwell = .38f;
+            float travel = distance / speed;
+            float leg = Mathf.PingPong(poweredTime, travel + dwell);
+            float phase = Mathf.Clamp01((leg - dwell * .5f) / travel);
+            // Short acceleration ramps preserve the travel time and boarding dwell.
+            float ramp = Mathf.Min(.16f, .22f / travel);
+            float edge = Mathf.Min(phase, 1f - phase);
+            float eased = (edge < ramp ? edge * edge / (2f * ramp) : edge - .5f * ramp) / (1f - ramp);
+            Vector2 target = Vector2.Lerp(start, end, phase < .5f ? eased : 1f - eased);
             Delta = target - body.position;
             body.MovePosition(target);
         }

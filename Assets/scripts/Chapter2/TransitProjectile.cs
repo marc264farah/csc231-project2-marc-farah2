@@ -22,6 +22,9 @@ namespace NeonVeil
         private Vector3 visualScale;
         private MaterialPropertyBlock spriteProperties;
         private bool fadeSpriteEdges;
+        private Sprite lastEdgeSprite;
+        public bool FromRailwarden => boss != null;
+        public bool FromSovereign => coreBoss != null;
         public bool IsReflected { get; private set; }
         public Vector2 Direction { get; private set; }
 
@@ -62,6 +65,11 @@ namespace NeonVeil
             Physics2D.IgnoreCollision(ownCollider, sourceCollider);
             speed = shotSpeed;
             damage = shotDamage;
+            if (damage > 0 && Camera.main != null)
+            {
+                float x = Camera.main.WorldToViewportPoint(transform.position).x;
+                if ((x < 0 && direction.x > 0) || (x > 1 && direction.x < 0)) game.WarnIncoming(x < 0);
+            }
             expiresAt = Time.time + 6f;
             SetDirection(direction);
         }
@@ -69,7 +77,7 @@ namespace NeonVeil
         public void SetAppearance(Sprite[] frames, float width, float height, Color tint, Material edgeMaterial = null)
         {
             if (frames == null || frames.Length == 0) return;
-            baseTint = tint; animationFrames = frames; visual.sprite = frames[0];
+            baseTint = visual.color = tint; animationFrames = frames; visual.sprite = frames[0];
             if (edgeMaterial != null)
             {
                 visual.sharedMaterial = edgeMaterial;
@@ -84,9 +92,9 @@ namespace NeonVeil
         private void Update()
         {
             if (game == null || !game.CanPlay) return;
-            if (Time.time >= expiresAt) { Destroy(gameObject); return; }
+            if (Time.time >= expiresAt || (IsReflected && (sourceCollider == null || !sourceCollider.isActiveAndEnabled))) { Destroy(gameObject); return; }
             if (animationFrames != null && animationFrames.Length > 0) visual.sprite = animationFrames[(int)(Time.time * 16) % animationFrames.Length];
-            if (fadeSpriteEdges) UpdateSpriteEdges();
+            if (fadeSpriteEdges && lastEdgeSprite != visual.sprite) UpdateSpriteEdges();
             visual.color = IsReflected ? new Color(0.45f, 1f, 1f) : baseTint;
             visual.transform.localScale = visualScale * (1f + 0.1f * Mathf.Sin(Time.time * 35f));
         }
@@ -95,6 +103,7 @@ namespace NeonVeil
         {
             // Every animated atlas cell has its own UV rectangle. Keep the soft
             // outline inside that cell so no rectangular haze is visible in flight.
+            lastEdgeSprite = visual.sprite;
             var rect = visual.sprite.textureRect;
             var texture = visual.sprite.texture;
             visual.GetPropertyBlock(spriteProperties);
@@ -107,12 +116,46 @@ namespace NeonVeil
         public void Reflect(Collider2D playerCollider)
         {
             IsReflected = true;
+            // Recolour luminance, since multiplying amber or green pixels by cyan loses the blue channel.
+            var energy = playerCollider.GetComponent<PlayerShield>()?.EnergyMaterial;
+            if (energy != null && !fadeSpriteEdges && visual.sprite != null && !visual.sprite.packed)
+            {
+                visual.sharedMaterial = energy;
+                fadeSpriteEdges = true;
+                spriteProperties = new MaterialPropertyBlock();
+                UpdateSpriteEdges();
+            }
+            visual.color = new Color(.32f, 1f, 1f);
+            var echo = new GameObject("Return streak").AddComponent<SpriteRenderer>();
+            echo.transform.SetParent(visual.transform, false);
+            echo.transform.localPosition = Vector3.left * visual.sprite.bounds.size.x * .45f;
+            echo.transform.localScale = new Vector3(.8f, .55f, 1);
+            echo.sprite = visual.sprite;
+            echo.sharedMaterial = visual.sharedMaterial;
+            if (fadeSpriteEdges) echo.SetPropertyBlock(spriteProperties);
+            echo.color = new Color(.18f, .9f, 1, .4f);
+            echo.sortingLayerID = visual.sortingLayerID;
+            echo.sortingOrder = visual.sortingOrder - 1;
+            if (sourceCollider == null || !sourceCollider.isActiveAndEnabled)
+            {
+                Destroy(gameObject);
+                return;
+            }
             Physics2D.IgnoreCollision(ownCollider, sourceCollider, false);
             Physics2D.IgnoreCollision(ownCollider, playerCollider, true);
             Vector2 target = coreBoss != null ? coreBoss.CorePosition : boss != null ? boss.CorePosition : turret != null ? (Vector2)turret.transform.position + Vector2.up * .7f : campaignEnemy.ReflectionTarget;
             expiresAt = Time.time + 5f;
             speed *= 1.3f;
             SetDirection(target - body.position);
+        }
+
+        // A reflected shot tracks the shooter during its return, including strafing flyers.
+        private void FixedUpdate()
+        {
+            if (!IsReflected || game == null || !game.CanPlay || campaignEnemy == null ||
+                sourceCollider == null || !sourceCollider.isActiveAndEnabled) return;
+            Vector2 delta = campaignEnemy.ReflectionTarget - body.position;
+            if (delta.sqrMagnitude > .01f) SetDirection(delta);
         }
 
         private void SetDirection(Vector2 direction)

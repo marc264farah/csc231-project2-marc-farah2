@@ -83,7 +83,7 @@ namespace NeonVeil.Editor
             if (!panels.Contains(card)) panels.Add(card);
             CampaignSceneSetup.ArrayReferences(responsive, "headerPanels", panels.ToArray());
             // Introduce the combination before the final duel.
-            Tutorial2(root, game, ui, 623, 0, "VEILHEART AHEAD\nParry its cyan shot, release Resonance Break near the cracked shield, then slash its exposed core. Jump the ground marks.");
+            Tutorial2(root, game, ui, 623, 0, "VEILHEART AHEAD\nParry its violet shot, release Resonance Break near the cracked shield, then slash its exposed core. Jump the ground marks.");
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
         }
     }

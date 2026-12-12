@@ -21,6 +21,7 @@ namespace NeonVeil
         private MaterialPropertyBlock properties;
         private float activeUntil, readyAt, startedAt, impactUntil;
 
+        internal Material EnergyMaterial => ringMaterial;
         public float Duration => duration;
         public float Cooldown => cooldown;
         // Includes the active field, followed by one full second of recovery.
@@ -46,7 +47,7 @@ namespace NeonVeil
         private void OnDisable() { action?.Disable(); ResetShield(); }
         private void Update()
         {
-            if (action != null && action.WasPressedThisFrame()) TryShield();
+            if (action != null && action.Press()) TryShield();
         }
 
         public bool TryShield()
@@ -56,6 +57,7 @@ namespace NeonVeil
                 GetComponent<ResonanceBreak>()?.IsCharging == true ||
                 GetComponent<ResonanceBreak>()?.DefensiveRemaining > 0f) return false;
             startedAt = Time.time;
+            NeonAudio.Instance?.Play(NeonAudio.Cue.ShieldOn);
             activeUntil = startedAt + duration;
             readyAt = activeUntil + cooldown;
             impactUntil = 0f;
@@ -69,7 +71,7 @@ namespace NeonVeil
         {
             if (seconds > 0f) readyAt = Mathf.Max(readyAt, Time.time + seconds);
         }
-        public void AbsorbHit() { if (IsActive) impactUntil = Time.time + .12f; }
+        public void AbsorbHit() { if (IsActive && Time.time >= impactUntil) { impactUntil = Time.time + .12f; NeonAudio.Instance?.Play(NeonAudio.Cue.Absorb); } }
         public void ResetShield()
         {
             activeUntil = readyAt = impactUntil = 0f;

@@ -21,6 +21,7 @@ namespace NeonVeil
         private float guardStartedAt;
         [SerializeField, Range(.035f, .12f)] private float perfectWindow = .075f;
         public bool LastReflectionWasPerfect { get; private set; }
+        public float PerfectUntil { get; private set; }
         public int PerfectReflections { get; private set; }
 
         public bool IsGuarding => game.CanPlay && !player.IsDead && Time.time < guardUntil;
@@ -41,7 +42,7 @@ namespace NeonVeil
 
         private void Update()
         {
-            if (action.WasPressedThisFrame()) TryParry();
+            if (action.Press()) TryParry();
             if (guardArc != null)
             {
                 guardArc.enabled = IsGuarding;
@@ -74,6 +75,7 @@ namespace NeonVeil
             if (LastReflectionWasPerfect)
             {
                 PerfectReflections++;
+                PerfectUntil = Time.time + .75f;
                 combat.RefundPhaseCooldown(.6f);
             }
             guardUntil = 0f;
@@ -83,9 +85,16 @@ namespace NeonVeil
             return true;
         }
 
+        public void RestoreCounts(int reflected, int perfect)
+        {
+            Reflections = reflected;
+            PerfectReflections = perfect;
+        }
+
         public void ResetGuard()
         {
             guardUntil = readyAt = 0f;
+            PerfectUntil = 0f;
             guardStartedAt = -10f;
             LastReflectionWasPerfect = false;
             if (guardArc != null) guardArc.enabled = false;
