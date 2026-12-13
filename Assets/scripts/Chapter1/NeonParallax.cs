@@ -67,25 +67,28 @@ namespace NeonVeil
             Vector3 delta = cameraTransform.position - lastCameraPosition;
             lastCameraPosition = cameraTransform.position;
 
-            MoveLayer(farLayer, delta, farFollow);
-            if (!PlayOptions.QuietMotion)
-            {
-                MoveLayer(middleLayer, delta, middleFollow);
-                MoveLayer(nearLayer, delta, nearFollow);
-            }
             if (district)
             {
-                KeepCovered(middleLayer, 1.73f);
-                KeepCovered(nearLayer, 1.58f);
+                // Keep a fixed screen height for the skyline even through the tower
+                // ascent. Absolute placement also makes backtracking reversible.
+                PanDistrict(farLayer, delta.x * farFollow.x, 1.85f);
+                PanDistrict(middleLayer, PlayOptions.QuietMotion ? 0f : delta.x * middleFollow.x, 1.73f);
+                PanDistrict(nearLayer, PlayOptions.QuietMotion ? 0f : delta.x * nearFollow.x, 1.58f);
+                return;
             }
+
+            MoveLayer(farLayer, delta, farFollow);
+            if (PlayOptions.QuietMotion) return;
+            MoveLayer(middleLayer, delta, middleFollow);
+            MoveLayer(nearLayer, delta, nearFollow);
         }
 
-        private void KeepCovered(Transform layer, float center)
+        private void PanDistrict(Transform layer, float travel, float center)
         {
             if (layer == null) return;
             Vector3 position = layer.position;
-            float target = cameraTransform.position.y - center;
-            position.y = Mathf.Clamp(position.y, target - .37f, target + .37f);
+            position.x += travel;
+            position.y = cameraTransform.position.y - center;
             layer.position = position;
         }
 

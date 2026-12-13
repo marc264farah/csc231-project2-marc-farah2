@@ -10,20 +10,10 @@ namespace NeonVeil
         [SerializeField] private float minimumY = 2f;
         private Vector3 velocity;
 
-        private Subject09Controller groundedTarget;
-        private float landingHeight;
+        private bool districtRoute;
 
-        public void SetTarget(Transform player)
-        {
-            target = player;
-            groundedTarget = null;
-        }
-
-        internal void FollowLandingHeight(Subject09Controller player)
-        {
-            groundedTarget = player;
-            if (target != null) landingHeight = target.position.y;
-        }
+        public void SetTarget(Transform player) { target = player; }
+        internal void UseDistrictRoute() { districtRoute = true; }
 
         private void Start()
         {
@@ -39,23 +29,25 @@ namespace NeonVeil
         public void SnapToTarget()
         {
             if (target == null) return;
-            landingHeight = target.position.y;
             velocity = Vector3.zero;
             transform.position = TargetPosition();
         }
 
         private Vector3 TargetPosition()
         {
-            float y = target.position.y;
-            if (groundedTarget != null)
+            float y = target.position.y + offset.y;
+            if (districtRoute)
             {
-                // Track the floor through a jump. Keep the player in view on long
-                // drops or launches above the normal jump arc.
-                if (groundedTarget.IsGrounded) landingHeight = y;
-                y = Mathf.Clamp(landingHeight, y - 3.2f, y + 2.4f);
+                // Only horizontal route progress affects framing. Leave headroom
+                // above the high industrial cache and the final tower staircase.
+                float x = target.position.x;
+                float cache = Mathf.Min(Mathf.InverseLerp(286f, 322f, x),
+                                       Mathf.InverseLerp(385f, 348f, x));
+                float tower = Mathf.InverseLerp(650f, 686f, x);
+                y = 1.85f + Mathf.SmoothStep(0f, 1.7f, cache)
+                          + Mathf.SmoothStep(0f, 2.95f, tower);
             }
-            return new Vector3(target.position.x + offset.x,
-                Mathf.Max(minimumY, y + offset.y), transform.position.z);
+            return new Vector3(target.position.x + offset.x, Mathf.Max(minimumY, y), transform.position.z);
         }
     }
 }
