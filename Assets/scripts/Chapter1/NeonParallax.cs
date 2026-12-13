@@ -15,6 +15,23 @@ namespace NeonVeil
         [SerializeField] private Vector2 nearFollow = new Vector2(0.27f, 0.22f);
 
         private Vector3 lastCameraPosition;
+        private bool district;
+
+        // These original 8.7-unit strips predate the wider camera. Scale their
+        // spacing together with the artwork so neither the seams nor the cropped
+        // top/bottom edges show through the gaps between decks.
+        private static void FitDistrictStrip(Transform layer, string prefix)
+        {
+            if (layer == null) return;
+            foreach (Transform tile in layer)
+            {
+                if (!tile.name.StartsWith(prefix, System.StringComparison.Ordinal)) continue;
+                Vector3 p = tile.localPosition;
+                tile.localPosition = new Vector3(p.x * 1.6f, p.y + .38f, p.z);
+                tile.localScale = Vector3.Scale(tile.localScale, new Vector3(1.6f, 1.6f, 1));
+                if (tile.TryGetComponent<SpriteRenderer>(out var art)) art.color *= new Color(.85f, .89f, .94f, 1f);
+            }
+        }
 
         public void Setup(Transform camera, Transform far, Transform middle, Transform near)
         {
@@ -37,6 +54,12 @@ namespace NeonVeil
             }
 
             lastCameraPosition = cameraTransform.position;
+            district = nearLayer != null && nearLayer.name == "Near Infrastructure";
+            if (district)
+            {
+                FitDistrictStrip(middleLayer, "Painted city facades");
+                FitDistrictStrip(nearLayer, "Painted infrastructure");
+            }
         }
 
         private void LateUpdate()
@@ -45,9 +68,25 @@ namespace NeonVeil
             lastCameraPosition = cameraTransform.position;
 
             MoveLayer(farLayer, delta, farFollow);
-            if (PlayOptions.QuietMotion) return;
-            MoveLayer(middleLayer, delta, middleFollow);
-            MoveLayer(nearLayer, delta, nearFollow);
+            if (!PlayOptions.QuietMotion)
+            {
+                MoveLayer(middleLayer, delta, middleFollow);
+                MoveLayer(nearLayer, delta, nearFollow);
+            }
+            if (district)
+            {
+                KeepCovered(middleLayer, 1.73f);
+                KeepCovered(nearLayer, 1.58f);
+            }
+        }
+
+        private void KeepCovered(Transform layer, float center)
+        {
+            if (layer == null) return;
+            Vector3 position = layer.position;
+            float target = cameraTransform.position.y - center;
+            position.y = Mathf.Clamp(position.y, target - .37f, target + .37f);
+            layer.position = position;
         }
 
         private static void MoveLayer(Transform layer, Vector3 delta, Vector2 follow)

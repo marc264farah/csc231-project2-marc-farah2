@@ -57,6 +57,8 @@ namespace NeonVeil
         {
             PlayOptions.Read();
             campaignFlow = GetComponent<CampaignFlow>();
+            if (campaignFlow != null && campaignFlow.LevelIndex == 0 && cameraFollow != null)
+                cameraFollow.FollowLandingHeight(player);
             pauseAction = inputActions.FindAction("Game/Pause", true);
             checkpoint = startPoint.position;
             currentSectionName = checkpointSectionName = initialSectionName;

@@ -23,7 +23,7 @@ namespace NeonVeil
             {
                 float distance = Mathf.Max(0, Mathf.Abs(x - 63.5f) - 32f);
                 float bloom = Mathf.Exp(-.24f * (distance + Mathf.Abs(y - 54)));
-                Color c = y < 39 ? new Color(.008f, .025f, .05f, .9f * (1f - y / 39f)) :
+                Color c = y < 39 ? new Color(.025f, .065f, .095f, .52f * (1f - y / 39f)) :
                     new Color(.12f, .84f, 1f, bloom * .48f);
                 if (y >= 53 && y <= 55 && distance < 1f) c = new Color(.48f, .96f, 1f, .82f);
                 if (y == 0 || y == 2) c = new Color(.19f, .27f, .32f);
@@ -40,13 +40,6 @@ namespace NeonVeil
                 Place(face, edge, b.max.y - .11f, .22f, true);
                 if (b.size.y < 2.7f) continue;
                 Place(face, basePlate, b.min.y + .55f, 1.1f, false);
-                // Continue the heavy foundation into shadow below the camera.
-                var support = MakeChild(face, face.sprite, -1);
-                support.drawMode = face.drawMode;
-                support.size = face.size;
-                support.flipY = true;
-                support.color = new Color(.16f, .21f, .25f);
-                support.transform.position += Vector3.down * (support.bounds.max.y - b.min.y - .045f);
             }
         }
 
@@ -69,14 +62,14 @@ namespace NeonVeil
             var strip = MakeChild(face, art, 1);
             float span = face.bounds.size.x;
             strip.transform.position = new Vector3(face.bounds.center.x, y, face.transform.position.z);
-            strip.drawMode = repeat ? SpriteDrawMode.Tiled : SpriteDrawMode.Sliced;
-            strip.size = new Vector2(span / Mathf.Abs(face.transform.lossyScale.x), height / Mathf.Abs(face.transform.lossyScale.y));
-            if (repeat)
+            int count = repeat ? Mathf.Max(1, Mathf.RoundToInt(span / 3.8f)) : 1;
+            if (count > 1)
             {
-                int count = Mathf.Max(1, Mathf.RoundToInt(span / 3.8f));
-                strip.size = new Vector2(count * art.bounds.size.x, strip.size.y);
-                strip.transform.localScale = new Vector3(span / (strip.size.x * Mathf.Abs(face.transform.lossyScale.x)), 1f, 1f);
+                strip.drawMode = SpriteDrawMode.Tiled;
+                strip.size = new Vector2(count * art.bounds.size.x, art.bounds.size.y);
             }
+            strip.transform.localScale = new Vector3(span / (count * art.bounds.size.x * Mathf.Abs(face.transform.lossyScale.x)),
+                height / (art.bounds.size.y * Mathf.Abs(face.transform.lossyScale.y)), 1f);
         }
 
         private void OnDestroy()

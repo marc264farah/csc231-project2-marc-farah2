@@ -45,7 +45,7 @@ namespace NeonVeil
         private float currentScale = 1f;
         private float lastWidth = -1f, lastHeight = -1f;
         private static readonly Color Cyan = new Color(.22f, .92f, 1f);
-        private static readonly Color Muted = new Color(.22f, .30f, .35f);
+        private SuitHealthDisplay suitHealth;
 
         public void ShowSection(string title, string instruction)
         {
@@ -182,10 +182,15 @@ namespace NeonVeil
         public void ShowTarget(EnemyHealth enemy, bool blocked)
         {
             if (enemy.IsMajorBoss || enemy.IsDefeated) return;
+            if (!blocked)
+            {
+                if (targetEnemy == enemy) targetUntil = 0;
+                return;
+            }
             targetEnemy = enemy;
             if (target == null) target = Chip("Target",vitalsCard.parent,96);
-            target.text = blocked ? "ARMORED" : $"{enemy.CurrentHealth} / {enemy.MaximumHealth}";
-            target.color = blocked ? new Color(1,.75f,.26f) : Cyan;
+            target.text = "ARMORED";
+            target.color = new Color(1,.75f,.26f);
             targetUntil = Time.time + 1.05f;
         }
         private void TrackFeedback()
@@ -239,7 +244,7 @@ namespace NeonVeil
             for (int i = 0; i < healthSegments.Length; i++)
             {
                 healthSegments[i].gameObject.SetActive(i < player.MaximumHealth);
-                Color tint = i < player.CurrentHealth ? hpTint : Muted;
+                Color tint = i < player.CurrentHealth ? hpTint : Color.clear;
                 if (i == changedHeart && Time.time < heartFeedbackUntil && !PlayOptions.QuietMotion)
                     tint = Color.Lerp(tint, healed ? new Color(.5f, 1f, .52f) : new Color(1f,.38f,.18f),
                         Mathf.Clamp01((heartFeedbackUntil - Time.time) / .32f));
@@ -318,8 +323,18 @@ namespace NeonVeil
                 : "Defeat hostiles  " + game.EnemyDefeats + " / " + game.RequiredDefeats;
         }
 
+        private void OnDestroy() => suitHealth?.Release();
+
         private void Awake()
         {
+            if (healthSegments != null && healthSegments.Length > 0)
+            {
+                suitHealth = new SuitHealthDisplay(vitalsCard, healthSegments);
+                healthCount.alignment = TextAnchor.MiddleRight;
+                healthCount.rectTransform.anchoredPosition = new Vector2(1f, 17f);
+                var heading = vitalsCard.Find("Health heading");
+                if (heading != null) ((RectTransform)heading).anchoredPosition = new Vector2(-99f,17f);
+            }
             // A darker inset keeps white type legible over both the sky and the vault.
             foreach (var card in new[] { vitalsCard, abilityCard, objectiveCard, notificationCard, bossCard, railWarningCard })
             {

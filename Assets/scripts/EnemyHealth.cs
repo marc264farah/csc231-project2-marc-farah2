@@ -8,10 +8,10 @@ namespace NeonVeil
         [SerializeField, Min(1)] private int maximumHealth = 3;
         [SerializeField] private SpriteRenderer bodySprite;
         [SerializeField] private Transform healthFill;
-        [SerializeField, HideInInspector] private Vector3 authoredHealthFillScale;
-
         private int currentHealth;
-        private Vector3 fullHealthScale;
+        private SpriteRenderer gauge;
+        private EnemyGaugeArt gaugeArt;
+        private bool organicGauge;
         private Color normalColor;
         private Coroutine hitFlash;
         private Coroutine defeatRoutine;
@@ -23,7 +23,8 @@ namespace NeonVeil
         private CombatFeedback feedback;
         private ChapterGame chapter;
 
-        public Vector3 HudAnchor => bodySprite != null ? new Vector3(bodySprite.bounds.center.x,bodySprite.bounds.max.y+.38f,0) : transform.position+Vector3.up*2;
+        public Vector3 HudAnchor => gauge != null ? gauge.transform.position + Vector3.up * .46f :
+            bodySprite != null ? new Vector3(bodySprite.bounds.center.x,bodySprite.bounds.max.y+.38f,0) : transform.position+Vector3.up*2;
         public int CurrentHealth => currentHealth;
         public int MaximumHealth => maximumHealth;
         public bool IsDefeated => currentHealth <= 0;
@@ -32,12 +33,7 @@ namespace NeonVeil
         internal void RestoreValue(int value)
         {
             currentHealth = Mathf.Clamp(value, 0, maximumHealth);
-            if (healthFill != null)
-            {
-                var scale = fullHealthScale;
-                scale.x *= (float)currentHealth / maximumHealth;
-                healthFill.localScale = scale;
-            }
+            RefreshGauge();
             if (IsDefeated && TryGetComponent<Collider2D>(out var collider)) collider.enabled = false;
         }
 
@@ -55,11 +51,40 @@ namespace NeonVeil
             if (feedback == null) feedback = gameObject.AddComponent<CombatFeedback>();
             currentHealth = maximumHealth;
             if (bodySprite != null) normalColor = bodySprite.color;
-            if (healthFill != null)
-            {
-                if (authoredHealthFillScale == Vector3.zero) authoredHealthFillScale = healthFill.localScale;
-                fullHealthScale = authoredHealthFillScale;
-            }
+            // Retire both parts of the old plain bar, including the empty tray on death.
+            if (healthFill != null) healthFill.gameObject.SetActive(false);
+            var tray = transform.Find("Health tray");
+            if (tray != null) tray.gameObject.SetActive(false);
+        }
+
+        private void Start()
+        {
+            if (IsBoss || chapter == null || (turret != null && turret.IsTraining)) return;
+            if (!chapter.TryGetComponent(out gaugeArt)) gaugeArt = chapter.gameObject.AddComponent<EnemyGaugeArt>();
+            // A portal clone can already contain the template's gauge child.
+            var child = transform.Find("Armor gauge");
+            gauge = child != null ? child.GetComponent<SpriteRenderer>() : new GameObject("Armor gauge").AddComponent<SpriteRenderer>();
+            gauge.transform.SetParent(transform, false);
+            if (bodySprite != null) gauge.sortingLayerID = bodySprite.sortingLayerID;
+            gauge.sortingOrder = 24;
+            organicGauge = feedback != null && feedback.UsesAlienTheme(bodySprite);
+            float top = TryGetComponent<Collider2D>(out var hitbox) ? hitbox.bounds.max.y : transform.position.y + 1f;
+            if (bodySprite != null && bodySprite.enabled) top = Mathf.Max(top, bodySprite.bounds.max.y);
+            Vector3 origin = transform.position;
+            // The original district socket sits between the silhouette and the attack cue.
+            gauge.transform.position = enemy != null && healthFill != null
+                ? healthFill.position : new Vector3(origin.x, top + .24f, origin.z);
+            if (enemy != null) enemy.AttachWarning(gaugeArt, gauge.transform.position);
+            Vector3 scale = transform.lossyScale;
+            gauge.transform.localScale = new Vector3(1f / Mathf.Abs(scale.x), 1f / Mathf.Abs(scale.y), 1);
+            RefreshGauge();
+        }
+
+        private void RefreshGauge()
+        {
+            if (gauge == null) return;
+            gauge.enabled = !IsDefeated;
+            if (gauge.enabled) gauge.sprite = gaugeArt.Get(currentHealth, maximumHealth, organicGauge);
         }
 
         public void TakeDamage(int damage, bool bladeStrike = false)
@@ -76,12 +101,7 @@ namespace NeonVeil
             }
             currentHealth = Mathf.Max(0, currentHealth - damage);
             if (IsBoss) chapter?.ScheduleSave();
-            if (healthFill != null)
-            {
-                Vector3 scale = fullHealthScale;
-                scale.x *= (float)currentHealth / maximumHealth;
-                healthFill.localScale = scale;
-            }
+            RefreshGauge();
 
             if (IsDefeated)
             {
@@ -96,7 +116,6 @@ namespace NeonVeil
                 if (collider != null) collider.enabled = false;
                 var body = GetComponent<Rigidbody2D>();
                 if (body != null) body.simulated = false;
-                if (healthFill != null) healthFill.gameObject.SetActive(false);
                 if (!IsBoss && !SuppressDefeatFeedback) feedback?.PlayDefeat(bodySprite);
                 defeatRoutine = StartCoroutine(Defeat());
                 return;
@@ -127,13 +146,7 @@ namespace NeonVeil
                 normalColor = Color.white;
                 bodySprite.color = normalColor;
             }
-            if (healthFill != null)
-            {
-                if (authoredHealthFillScale == Vector3.zero) authoredHealthFillScale = healthFill.localScale;
-                fullHealthScale = authoredHealthFillScale;
-                healthFill.localScale = fullHealthScale;
-                healthFill.gameObject.SetActive(true);
-            }
+            RefreshGauge();
             var collider = GetComponent<Collider2D>();
             if (collider != null) collider.enabled = true;
             var body = GetComponent<Rigidbody2D>();
@@ -144,7 +157,7 @@ namespace NeonVeil
         {
             currentHealth = maximumHealth;
             if (bodySprite != null) bodySprite.color = Color.white;
-            if (healthFill != null) healthFill.localScale = fullHealthScale;
+            RefreshGauge();
         }
 
         private IEnumerator Defeat()

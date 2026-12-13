@@ -10,7 +10,20 @@ namespace NeonVeil
         [SerializeField] private float minimumY = 2f;
         private Vector3 velocity;
 
-        public void SetTarget(Transform player) { target = player; }
+        private Subject09Controller groundedTarget;
+        private float landingHeight;
+
+        public void SetTarget(Transform player)
+        {
+            target = player;
+            groundedTarget = null;
+        }
+
+        internal void FollowLandingHeight(Subject09Controller player)
+        {
+            groundedTarget = player;
+            if (target != null) landingHeight = target.position.y;
+        }
 
         private void Start()
         {
@@ -26,14 +39,23 @@ namespace NeonVeil
         public void SnapToTarget()
         {
             if (target == null) return;
+            landingHeight = target.position.y;
             velocity = Vector3.zero;
             transform.position = TargetPosition();
         }
 
         private Vector3 TargetPosition()
         {
+            float y = target.position.y;
+            if (groundedTarget != null)
+            {
+                // Track the floor through a jump. Keep the player in view on long
+                // drops or launches above the normal jump arc.
+                if (groundedTarget.IsGrounded) landingHeight = y;
+                y = Mathf.Clamp(landingHeight, y - 3.2f, y + 2.4f);
+            }
             return new Vector3(target.position.x + offset.x,
-                Mathf.Max(minimumY, target.position.y + offset.y), transform.position.z);
+                Mathf.Max(minimumY, y + offset.y), transform.position.z);
         }
     }
 }

@@ -258,6 +258,15 @@ namespace NeonVeil
             if (strikeEffect != null) strikeEffect.enabled = false;
         }
 
+        internal void AttachWarning(EnemyGaugeArt art, Vector3 gaugeCenter)
+        {
+            if (warning == null || kind == EnemyKind.TrainingDrone) return;
+            warning.sprite = art.AttackAlert();
+            warning.transform.localScale = Vector3.one;
+            warning.transform.position = gaugeCenter + Vector3.up * .43f;
+            warning.sortingOrder = 25;
+        }
+
         public void OnHit()
         {
             hitUntil = Time.time + 0.18f;
