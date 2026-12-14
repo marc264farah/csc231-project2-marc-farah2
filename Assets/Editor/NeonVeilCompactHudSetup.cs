@@ -87,7 +87,7 @@ namespace NeonVeil.Editor
 
             var abilities = Frame(root, "Abilities", frame, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -16), new Vector2(246, 76));
             var slots = new RectTransform[4]; var fills = new Image[4]; var states = new Text[4];
-            string[] names = { "DASH", "PARRY", "BREAK", "SHIELD" }; string[] keys = { "SHIFT", "RMB", "HOLD E", "Q" };
+            string[] names = { "PHASE", "PARRY", "BREAK", "SHIELD" }; string[] keys = { "SHIFT", "RMB", "HOLD E", "Q" };
             bool[] unlocked = { true, parry != null && parry.enabled, resonance != null && resonance.enabled, true };
             int slotCount = unlocked.Count(value => value), nextSlot = 0;
             abilities.sizeDelta = new Vector2(slotCount * 74f + 24f, 76f);

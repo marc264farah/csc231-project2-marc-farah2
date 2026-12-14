@@ -29,6 +29,11 @@ namespace NeonVeil
         private SideSwordSlash sword;
         private readonly HashSet<EnemyHealth> damagedEnemies = new HashSet<EnemyHealth>();
         private readonly Collider2D[] enemies = new Collider2D[16];
+        private readonly List<Collider2D> struck = new List<Collider2D>();
+        private const float BladeGlowReach = 1.15f;
+        private bool sweepStarted;
+        private Vector2 sweepGrip;
+        private float sweepAngle;
         private readonly RaycastHit2D[] obstacles = new RaycastHit2D[8];
         private float nextBlade;
         private float nextPhase;
@@ -42,6 +47,8 @@ namespace NeonVeil
         public bool IsAttacking => bladeActive && Time.time < nextBlade;
         public float BladeReach => bladeReach;
         public float PhaseRemaining => Mathf.Max(0f, nextPhase - Time.time);
+        public float PhaseReach => phaseSpeed * phaseDuration;
+        public float PhaseSpeed => phaseSpeed;
         public int ComboStep => IsAttacking ? 1 : 0;
         public bool HasBufferedAttack => queuedUntil >= Time.time;
         public float SwingProgress => swingDuration > 0 ? Mathf.Clamp01((Time.time - swingStartedAt) / swingDuration) : 1;
@@ -115,6 +122,7 @@ namespace NeonVeil
             if (!player.IsGrounded) airAttackUsed = true;
             queuedUntil = -1f;
             damagedEnemies.Clear();
+            sweepStarted = false;
             presentation?.PlayAttack(0, swingDuration);
             NeonAudio.Instance?.Play(NeonAudio.Cue.Attack);
         }
@@ -140,6 +148,8 @@ namespace NeonVeil
         }
 
         public void CheckPhaseHit(float travel) => DamageEnemies(travel + .55f, 1.45f, phaseDamage);
+
+        public void ScalePhaseCooldown(float factor) { phaseCooldown = Mathf.Max(.25f, phaseCooldown * Mathf.Clamp(factor, .3f, 1f)); }
 
         public void RefreshPhaseCooldown()
         {
@@ -170,21 +180,40 @@ namespace NeonVeil
             var filter = new ContactFilter2D();
             filter.SetLayerMask(enemyLayers);
             filter.useTriggers = true;
-            int count;
+            struck.Clear();
             if (bladeStrike && sword != null)
             {
                 if (!sword.TryGetBladeSegment(out Vector2 grip, out Vector2 tip)) return;
+                // The hit area is the whole visible blade, glow included, swept from where
+                // it was on the previous tick: the slash jumps tens of degrees between
+                // painted frames, and everything the arc passed through is struck.
                 Vector2 axis = tip - grip;
-                count = Physics2D.OverlapCapsule((grip + tip) * .5f, new Vector2(axis.magnitude + .14f, .32f),
-                    CapsuleDirection2D.Horizontal, Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg, filter, enemies);
+                float length = axis.magnitude * BladeGlowReach;
+                float angle = Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg;
+                float fromAngle = sweepStarted ? sweepAngle : angle;
+                Vector2 fromGrip = sweepStarted ? sweepGrip : grip;
+                int steps = 1 + Mathf.CeilToInt(Mathf.Abs(Mathf.DeltaAngle(fromAngle, angle)) / 12f);
+                sweepStarted = true; sweepAngle = angle; sweepGrip = grip;
+                for (int s = 1; s <= steps; s++)
+                {
+                    float t = (float)s / steps, a = Mathf.LerpAngle(fromAngle, angle, t);
+                    Vector2 g = Vector2.Lerp(fromGrip, grip, t), direction = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
+                    int found = Physics2D.OverlapCapsule(g + direction * (length * .5f), new Vector2(length + .2f, .42f),
+                        CapsuleDirection2D.Horizontal, a, filter, enemies);
+                    for (int i = 0; i < found; i++) if (!struck.Contains(enemies[i])) struck.Add(enemies[i]);
+                }
             }
-            else count = Physics2D.OverlapBox(center, new Vector2(reach, height), 0, filter, enemies);
-            bool hit = false;
-            for (int i = 0; i < count; i++)
+            else
             {
-                EnemyHealth enemy = enemies[i].GetComponentInParent<EnemyHealth>();
+                int found = Physics2D.OverlapBox(center, new Vector2(reach, height), 0, filter, enemies);
+                for (int i = 0; i < found; i++) struck.Add(enemies[i]);
+            }
+            bool hit = false;
+            for (int i = 0; i < struck.Count; i++)
+            {
+                EnemyHealth enemy = struck[i].GetComponentInParent<EnemyHealth>();
                 if (enemy == null || enemy.IsDefeated || damagedEnemies.Contains(enemy)) continue;
-                Vector2 target = enemies[i].bounds.center;
+                Vector2 target = struck[i].bounds.center;
                 if (IsBlocked(origin, target)) continue;
                 damagedEnemies.Add(enemy);
                 int before = enemy.CurrentHealth;
@@ -193,7 +222,13 @@ namespace NeonVeil
                 hit = true;
                 presentation?.PlayImpact(target);
             }
-            if (hit && bladeStrike) NeonAudio.Instance?.PlayBladeImpact(false);
+            if (hit && bladeStrike)
+            {
+                NeonAudio.Instance?.PlayBladeImpact(false);
+                game?.HitStop(.045f);
+                FollowCamera2D.Shake(.06f, .1f);
+            }
+            else if (hit) FollowCamera2D.Shake(.12f, .16f);
         }
 
         private bool IsBlocked(Vector2 origin, Vector2 target)

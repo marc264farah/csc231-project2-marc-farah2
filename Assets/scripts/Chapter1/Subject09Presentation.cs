@@ -8,7 +8,7 @@ namespace NeonVeil
     public class Subject09Presentation : MonoBehaviour
     {
         // These values match the Pose parameter in the Subject 09 Animator Controller.
-        public enum Pose { Idle, Run, Jump, Fall, Hurt, Death, Attack, Phase, Parry, AttackReturn, AttackFinish }
+        public enum Pose { Idle, Run, Jump, Fall, Hurt, Death, Attack, Phase, Parry, AttackReturn, AttackFinish, Land, Roll, Drop }
 
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer armor;
@@ -27,8 +27,8 @@ namespace NeonVeil
         [SerializeField] private float attackVisualScale = 1.1f;
         [SerializeField] private float parryVisualScale = 1.1f;
         [SerializeField] private float matchedAirVisualScale = 1.22f;
-        private static readonly float[] MatchedAirBoots = { 2.1525f, 1.9125f, 1.0025f, 2.0425f, 2.0125f, 2.0125f, 2.0025f, 1.9625f };
         private static readonly float[] MatchedFallBoots = { 2f, 2.104294f, 2.116564f };
+        private static readonly float[] MatchedAirBoots = { 2.1525f, 1.9125f, 1.0025f, 2.0425f, 2.0125f, 2.0125f, 2.0025f, 1.9625f };
         private readonly Dictionary<Sprite, float> bootOffsets = new Dictionary<Sprite, float>();
         private Pose renderedPose;
 
@@ -48,6 +48,7 @@ namespace NeonVeil
         private float jumpTakeoffHeight;
         private float lastGroundHeight;
         private float actionEnds;
+        private float landStarted;
         private bool dead;
         private Coroutine phaseTrail;
         private GameObject activeBlade;
@@ -89,9 +90,11 @@ namespace NeonVeil
         {
             jumpInProgress = true;
             jumpTakeoffHeight = takeoffHeight;
+            // A new jump cuts a landing crouch or roll short.
+            if (actionPose == Pose.Land || actionPose == Pose.Roll) actionEnds = 0f;
         }
 
-        public void SetMovement(float horizontal, bool grounded, float height, float verticalSpeed, bool groundFarBelow, float intent)
+        public void SetMovement(float horizontal, bool grounded, float height, float verticalSpeed, bool groundFarBelow, float intent, bool lethalFall = false)
         {
             // A direction change takes velocity through zero for a physics tick.
             bool moving = Mathf.Abs(horizontal) > .1f;
@@ -108,13 +111,25 @@ namespace NeonVeil
             {
                 // Commit to a descent until contact. Passing over the next deck must
                 // not bring back the standing/running pose while still in the air.
-                if (jumpInProgress && verticalSpeed < -.25f && height < jumpTakeoffHeight + .25f)
+                // Coming back down from a jump stays in the descent pose until contact.
+                // The panicked Fall only plays when no landing is reachable (a fall off
+                // the map); every survivable drop uses the calm descending Drop frame.
+                if (lethalFall || movementPose == Pose.Fall)
+                {
                     jumpInProgress = false;
+                    movementPose = Pose.Fall;
+                    return;
+                }
+                if (jumpInProgress && verticalSpeed < -.25f && height < jumpTakeoffHeight + .25f)
+                {
+                    jumpInProgress = false;
+                    movementPose = Pose.Drop;
+                }
                 if (jumpInProgress)
                     movementPose = Pose.Jump;
-                else if (movementPose == Pose.Fall || (verticalSpeed < -.25f &&
+                else if (movementPose == Pose.Drop || (verticalSpeed < -.25f &&
                          (groundFarBelow || height < lastGroundHeight - .32f)))
-                    movementPose = Pose.Fall;
+                    movementPose = Pose.Drop;
                 else
                     movementPose = stride;
             }
@@ -123,7 +138,15 @@ namespace NeonVeil
         private void Update()
         {
             Pose pose = movementPose;
-            if (dead) pose = Pose.Death;
+            // Landing is detected in the physics step, so for a frame or two the
+            // movement pose can still read "falling". Only a fall that persists (rolling
+            // off a ledge) or walking out of a standing crouch ends a landing here; a
+            // new jump ends it in BeginJump.
+            if (!dead && Time.time < actionEnds && (actionPose == Pose.Land || actionPose == Pose.Roll) &&
+                Time.time > landStarted + .12f &&
+                (movementPose == Pose.Jump || movementPose == Pose.Fall || movementPose == Pose.Drop ||
+                 (actionPose == Pose.Land && movementPose == Pose.Run))) actionEnds = 0f;
+            if (dead) pose = fellToDeath ? Pose.Fall : Pose.Death;
             else if (Time.time < actionEnds) pose = actionPose;
 
             renderedPose = pose;
@@ -151,6 +174,142 @@ namespace NeonVeil
                 animator.Update(0);
             }
             NormalizeBody(renderedPose);
+            SpinRoll();
+            TumbleFall();
+        }
+
+        // Landing roll (a high landing while running): he touches down in the Landing
+        // crouch, tucks and rolls once along the deck, and comes up through the crouch
+        // (the Roll clip swaps those frames). While the tucked frame turns about its
+        // own middle it is lifted every tick so its lowest painted point stays on the
+        // deck, neither sinking nor floating, and two faint afterimages trail the turn
+        // so it reads as one quick tumble. The controller carries him forward meanwhile.
+        // 13.5 u/s: a jump onto the same height (about 12) or a walk off a low ledge
+        // lands normally; jumping down a deck or dropping 3+ units rolls.
+        private const float RollDuration = .62f;
+        private const float RollSpinStart = .08f, RollSpinEnd = .48f;
+        private const float HighLandingSpeed = 13.5f;
+        private const float TuckBottom = 1.0025f, GroundBottom = 2.1f;
+        private const float RollTuckScale = .94f;
+        private const string TuckFrame = "Subject09_AirHurtDeathMatched_2_IdleStyle";
+        // The tucked frame's painted silhouette (convex outline and centre of mass, in
+        // sprite units), measured from its alpha: the sprite mesh spans the whole cell.
+        private static readonly Vector2 TuckCentre = new Vector2(-.01f, .58f);
+        private static readonly Vector2[] TuckHull =
+        {
+            new Vector2(-1.44f, 0.75f), new Vector2(-1.28f, -0.85f), new Vector2(-1.24f, -0.97f), new Vector2(-1.15f, -0.99f),
+            new Vector2(-0.16f, -0.87f), new Vector2(-0.05f, -0.82f), new Vector2(0.95f, 0.02f), new Vector2(1.46f, 0.83f),
+            new Vector2(1.44f, 1.04f), new Vector2(1.08f, 1.72f), new Vector2(0.81f, 1.92f), new Vector2(0.60f, 1.94f),
+            new Vector2(-0.86f, 1.47f), new Vector2(-1.05f, 1.31f), new Vector2(-1.41f, 0.85f)
+        };
+        private readonly SpriteRenderer[] rollGhosts = new SpriteRenderer[2];
+        private readonly Dictionary<Sprite, Vector2> spriteCentres = new Dictionary<Sprite, Vector2>();
+        private bool rolling;
+        public bool IsRolling => !dead && Time.time < actionEnds && actionPose == Pose.Roll;
+
+        private void SpinRoll()
+        {
+            if (armor == null) return;
+            bool spinning = renderedPose == Pose.Roll && armor.sprite != null && armor.sprite.name == TuckFrame;
+            if (!spinning)
+            {
+                if (rolling)
+                {
+                    rolling = false;
+                    armor.transform.localRotation = Quaternion.identity;
+                    lastBodySprite = null;
+                    foreach (var ghost in rollGhosts) if (ghost != null) ghost.enabled = false;
+                }
+                return;
+            }
+            rolling = true;
+            lastBodySprite = null; // let NormalizeBody place the frame afresh every tick
+            float s = Mathf.Clamp01((Time.time - landStarted - RollSpinStart) / (RollSpinEnd - RollSpinStart));
+            // Half linear, half eased: a steady tumble that settles into the crouch.
+            float turn = -360f * (.5f * s + .5f * s * s * (3f - 2f * s));
+            Transform t = armor.transform;
+            Vector3 scale = t.localScale * RollTuckScale;
+            // Where the deck is in the art's parent space: the unrotated tuck's bottom
+            // lowered to the standing frames' boots.
+            float ground = t.localPosition.y - (GroundBottom - TuckBottom) * armorScale.y - TuckBottom * t.localScale.y;
+            Vector3 rest = t.localPosition;
+            PlaceTucked(t, rest, scale, ground, turn, 0f);
+            for (int i = 0; i < rollGhosts.Length; i++)
+            {
+                SpriteRenderer ghost = RollGhost(i);
+                if (ghost == null) continue;
+                float lag = 30f * (i + 1);
+                bool show = s > 0f && s < 1f && Mathf.Abs(turn) > lag * .5f;
+                ghost.enabled = show;
+                if (!show) continue;
+                ghost.sprite = armor.sprite;
+                ghost.color = new Color(.62f, .82f, 1f, i == 0 ? .3f : .14f);
+                PlaceTucked(ghost.transform, rest, scale, ground, turn + lag, -.14f * (i + 1));
+            }
+        }
+
+        // Turns the tucked frame by `turn` degrees about its painted middle and rests its
+        // lowest painted point on `ground`.
+        private void PlaceTucked(Transform target, Vector3 rest, Vector3 scale, float ground, float turn, float behind)
+        {
+            Vector2 centre = TuckCentre;
+            var spin = Quaternion.Euler(0f, 0f, turn);
+            float lowest = float.PositiveInfinity;
+            foreach (var v in TuckHull)
+                lowest = Mathf.Min(lowest, (spin * Vector3.Scale(v - centre, scale)).y);
+            Vector3 scaledCentre = Vector3.Scale(centre, scale);
+            Vector3 hub = new Vector3(rest.x + scaledCentre.x + behind, ground - lowest, rest.z);
+            target.localScale = scale;
+            target.localRotation = spin;
+            target.localPosition = hub - spin * scaledCentre;
+        }
+
+        private SpriteRenderer RollGhost(int index)
+        {
+            if (rollGhosts[index] != null) return rollGhosts[index];
+            if (armor.transform.parent == null) return null;
+            var ghost = new GameObject("Roll afterimage " + index, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            ghost.transform.SetParent(armor.transform.parent, false);
+            ghost.sharedMaterial = armor.sharedMaterial;
+            ghost.sortingLayerID = armor.sortingLayerID;
+            ghost.sortingOrder = armor.sortingOrder - 1 - index;
+            ghost.enabled = false;
+            return rollGhosts[index] = ghost;
+        }
+
+        // The lethal fall tumbles: the flail tips slowly over backward as he drops and
+        // darkens as he falls away into the pit.
+        private float fallStarted = -1f;
+        private void TumbleFall()
+        {
+            if (armor == null) return;
+            if (renderedPose != Pose.Fall || armor.sprite == null)
+            {
+                if (fallStarted >= 0f)
+                {
+                    fallStarted = -1f;
+                    armor.transform.localRotation = Quaternion.identity;
+                    lastBodySprite = null;
+                }
+                return;
+            }
+            if (fallStarted < 0f) fallStarted = Time.time;
+            lastBodySprite = null;
+            float t = Time.time - fallStarted;
+            float tilt = 40f * Mathf.SmoothStep(0f, 1f, t / .55f) + 6f * Mathf.Sin(t * 11f) * Mathf.Clamp01(t / .2f);
+            if (!spriteCentres.TryGetValue(armor.sprite, out Vector2 centre))
+            {
+                Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+                foreach (var v in armor.sprite.vertices) { min = Vector2.Min(min, v); max = Vector2.Max(max, v); }
+                centre = (min + max) * .5f;
+                spriteCentres[armor.sprite] = centre;
+            }
+            Transform art = armor.transform;
+            var spin = Quaternion.Euler(0f, 0f, tilt);
+            Vector3 scaledCentre = Vector3.Scale(centre, art.localScale);
+            art.localRotation = spin;
+            art.localPosition += scaledCentre - spin * scaledCentre;
+            armor.color = Color.Lerp(armor.color, Color.black, .5f * Mathf.Clamp01((t - .1f) / .6f));
         }
 
         private Sprite lastBodySprite;
@@ -188,14 +347,16 @@ namespace NeonVeil
                 armor.transform.localPosition = armorPosition + Vector3.up * ((scale - 1f) * bottom * armorScale.y);
                 return;
             }
+            // The roll opens and closes in the Landing crouch frames.
+            if (pose == Pose.Roll) pose = Pose.Land;
             if (pose == Pose.Run)
             {
                 armor.transform.localScale = armorScale;
                 armor.transform.localPosition = armorPosition;
                 return;
             }
-            float factor = pose == Pose.Idle ? idleVisualScale : pose == Pose.Run || pose == Pose.Phase ? runVisualScale :
-                pose == Pose.Jump || pose == Pose.Fall || pose == Pose.Death ? airVisualScale :
+            float factor = pose == Pose.Idle || pose == Pose.Land ? idleVisualScale : pose == Pose.Run || pose == Pose.Phase ? runVisualScale :
+                pose == Pose.Jump || pose == Pose.Fall || pose == Pose.Drop || pose == Pose.Death ? airVisualScale :
                 pose == Pose.Hurt ? hurtVisualScale : pose == Pose.Parry ? parryVisualScale : attackVisualScale;
             armor.transform.localScale = armorScale * factor;
             float belowPivot;
@@ -210,15 +371,13 @@ namespace NeonVeil
                 bootOffsets[armor.sprite] = belowPivot;
             }
             // Align feet to the accepted idle baseline without scaling to the sword's glow bounds.
-            float height = pose == Pose.Idle ? .06f + (idleVisualScale - 1.16f) * armorScale.y * 1.85f :
+            float height = pose == Pose.Idle || pose == Pose.Land ? .06f + (idleVisualScale - 1.16f) * armorScale.y * 1.85f :
                 .06f + (belowPivot * factor - 2.1624f) * armorScale.y;
             if (pose == Pose.Hurt || pose == Pose.Death || pose == Pose.Parry)
             {
                 // These painted poses have transparent padding below their boots/body.
                 // Anchor the visible pixels, including Death's intermediate Fall frame.
-                float visibleBottom = name == "Subject09_Hurt" ? 1.615f :
-                    name == "Subject09_Fall" ? 1.94f : name == "Subject09_Death" ? 1.545f :
-                    name == "Subject09_SideStrikePreserved" ? 2.24f : belowPivot;
+                float visibleBottom = name == "Subject09_SideStrikePreserved" ? 2.24f : belowPivot;
                 height = visibleBottom * factor * armorScale.y - .9f - armorPosition.y;
             }
             if (armor.transform.parent != null) height -= armor.transform.parent.localPosition.y;
@@ -241,11 +400,22 @@ namespace NeonVeil
             Burst(transform.position, HurtColor);
         }
 
-        public void PlayDeath()
+        // A fall off the map keeps flailing as he drops out of view; every other
+        // death plays the collapse.
+        private bool fellToDeath;
+
+        public void CancelAction()
+        {
+            if (dead || actionPose == Pose.Phase) return;
+            actionEnds = 0f;
+        }
+
+        public void PlayDeath(bool fell = false)
         {
             if (dead) return;
             dead = true;
-            Burst(transform.position, HurtColor);
+            fellToDeath = fell;
+            if (!fell) Burst(transform.position, HurtColor);
         }
 
         public void PlayAttack(int comboIndex = 0, float duration = .32f)
@@ -271,6 +441,7 @@ namespace NeonVeil
         {
             if (dead) return;
             ShowAction(Pose.Phase, 0.22f);
+            NeonPostFX.Phase();
             if (phaseTrail != null) StopCoroutine(phaseTrail);
             phaseTrail = StartCoroutine(LeavePhaseTrail());
         }
@@ -280,7 +451,7 @@ namespace NeonVeil
             Burst(position, new Color(1f, 0.75f, 0.30f));
         }
 
-        public void PlayLanding(Vector2 position, float strength = 1f)
+        public void PlayLanding(Vector2 position, float strength = 1f, bool moving = false, float fallSpeed = 0f)
         {
             Sprite sprite = landingArt != null ? landingArt : effectSquare;
             if (sprite == null) return;
@@ -291,6 +462,22 @@ namespace NeonVeil
             burst.transform.localScale *= Mathf.Lerp(.55f, 1f, strength);
             StartCoroutine(FadeEffect(burst, new Color(1f, 1f, 1f, Mathf.Lerp(.4f,.88f,strength)),
                 0.19f, Vector2.zero));
+            // Never interrupt another action (attack, hurt, parry).
+            if (dead || Time.time < actionEnds) return;
+            landStarted = Time.time;
+            if (moving)
+            {
+                // Only a high landing (a drop of about 3.5 units or more, i.e. more than a
+                // full jump on flat ground) is absorbed with a roll; ordinary jumps and
+                // small drops keep the stride.
+                if (fallSpeed >= HighLandingSpeed) ShowAction(Pose.Roll, RollDuration);
+            }
+            else if (strength > .15f)
+            {
+                // Standing landing: absorb the drop in a crouch and rise with the full
+                // Landing sequence; bigger drops stay down a little longer.
+                ShowAction(Pose.Land, Mathf.Lerp(.3f, .44f, strength));
+            }
         }
         public void PlayPickup(Vector2 position)
         {
@@ -305,6 +492,7 @@ namespace NeonVeil
         public void ResetPresentation()
         {
             dead = false;
+            fellToDeath = false;
             actionEnds = 0f;
             jumpInProgress = false;
             lastGroundHeight = transform.position.y;

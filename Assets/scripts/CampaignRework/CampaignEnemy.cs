@@ -41,6 +41,7 @@ namespace NeonVeil
         private bool walkRequested;
         private bool walking;
         private bool summoned;
+        private VeilheartBoss arenaOwner;
         public EnemyKind Kind => kind;
         public bool IsSummoned => summoned;
         public int Facing => facing;
@@ -108,7 +109,7 @@ namespace NeonVeil
             {
                 // Portal guards know their arena target rather than idling at the
                 // opposite spawn's short patrol boundary. Ordinary detection stays local.
-                bool arenaTarget = summoned && player.transform.position.x >= 625f && player.transform.position.x <= 649f && Mathf.Abs(difference.y) < 6f;
+                bool arenaTarget = summoned && arenaOwner != null && arenaOwner.InReach(player.transform.position) && Mathf.Abs(difference.y) < 6f;
                 bool nearby = arenaTarget || (Mathf.Abs(difference.x) < (Flies ? 10f : 6f) && Mathf.Abs(difference.y) < 3.2f);
                 if (nearby && Mathf.Abs(difference.x) > .25f) facing = difference.x > 0 ? 1 : -1;
                 float attackRange = kind == EnemyKind.RailGuard ? 2.3f : 2.45f;
@@ -259,9 +260,9 @@ namespace NeonVeil
         }
         // Only portal clones lose armor. The scene template and ordinary AI retain
         // their authored rules, strike timings and response to uninterrupted hits.
-        public void ConfigureSummoned(ChapterGame owner, Subject09Controller subject, Vector2 point)
+        public void ConfigureSummoned(ChapterGame owner, Subject09Controller subject, Vector2 point, VeilheartBoss arena = null)
         {
-            game = owner; player = subject; summoned = true;
+            game = owner; player = subject; summoned = true; arenaOwner = arena;
             reflectionOnly = requiresBladeFinisher = false;
             body = GetComponent<Rigidbody2D>(); health = GetComponent<EnemyHealth>();
             home = point;

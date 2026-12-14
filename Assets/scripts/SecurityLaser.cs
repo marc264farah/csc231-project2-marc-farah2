@@ -72,13 +72,22 @@ namespace NeonVeil
             float offset = transform.position.x * 0.37f;
             float flicker = PlayOptions.QuietMotion ? 0f : Mathf.Sin(Time.time * 18f + offset) * 0.5f +
                 Mathf.Sin(Time.time * 31f + offset) * 0.25f;
-            float width = 1f + flicker * (IsActive ? 0.14f : 0.08f);
+            bool warning = !IsActive && cycleTime >= safeTime;
+            // Colour is backed up by shape so the states read without colour vision:
+            // safe = faint hairline, warning = thin blinking beam, active = thick solid beam.
+            float stateWidth = IsActive ? 1.45f : warning ? .6f : .35f;
+            float width = stateWidth * (1f + flicker * (IsActive ? 0.14f : 0.08f));
             beam.transform.localScale = new Vector3(
                 beamScale.x * width, beamScale.y, beamScale.z);
+            if (warning)
+            {
+                float blinkRate = PlayOptions.QuietMotion ? 4f : 8f;
+                beam.enabled = Mathf.Repeat((cycleTime - safeTime) * blinkRate, 1f) < .6f;
+            }
 
             if (IsActive)
                 beam.color = new Color(1f, 0.12f, 0.30f, 0.95f + flicker * 0.05f);
-            else if (cycleTime >= safeTime)
+            else if (warning)
                 beam.color = new Color(1f, 0.75f, 0.16f, 0.78f + flicker * 0.08f);
             else
                 beam.color = new Color(0.28f, 0.72f, 0.94f, 0.20f + flicker * 0.04f);

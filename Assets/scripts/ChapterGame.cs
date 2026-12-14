@@ -8,7 +8,7 @@ namespace NeonVeil
 {
     public partial class ChapterGame : MonoBehaviour
     {
-        public enum GameState { Title, Intro, Playing, Paused, Dying, GameOver, Complete, Loading, LevelSelect }
+        public enum GameState { Title, Intro, Playing, Paused, Dying, GameOver, Complete, Loading, LevelSelect, Cinematic }
 
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private Subject09Controller player;
@@ -40,6 +40,11 @@ namespace NeonVeil
         private string lastBlockedExtractionHint;
         private float repeatBlockedHintAt;
         private bool warnedAboutMissingCells;
+        private BladeHitPause hitPause;
+        private Coroutine slowMotion;
+        private BossIntro bossIntro;
+        private InputAction skipJump, skipAttack;
+        private float cinematicStartedAt;
 
         public GameState State { get; private set; }
         public bool CanPlay => State == GameState.Playing;
@@ -52,14 +57,25 @@ namespace NeonVeil
         public int CurrentSection => currentSection;
         public int CheckpointNumber { get; private set; }
         public float CompletionTime => completedTime;
+        public int LevelIndex => campaignFlow != null ? campaignFlow.LevelIndex : 0;
 
         private void Awake()
         {
             PlayOptions.Read();
             campaignFlow = GetComponent<CampaignFlow>();
+            // Chapter 1 follows the player like the later chapters, but its painted
+            // district ends just above the route: keep the frame inside the art,
+            // with extra room over the raised cache (x 286-385) and the final tower.
             if (campaignFlow != null && campaignFlow.LevelIndex == 0 && cameraFollow != null)
-                cameraFollow.UseDistrictRoute();
+            {
+                cameraFollow.HoldHeightDuringJumps(true);
+                cameraFollow.SetCeiling(x => 2.4f
+                    + Mathf.SmoothStep(0f, 1.7f, Mathf.Min(Mathf.InverseLerp(286f, 322f, x), Mathf.InverseLerp(385f, 348f, x)))
+                    + Mathf.SmoothStep(0f, 2.95f, Mathf.InverseLerp(650f, 686f, x)));
+            }
             pauseAction = inputActions.FindAction("Game/Pause", true);
+            skipJump = inputActions.FindAction("Player/Jump");
+            skipAttack = inputActions.FindAction("Player/Attack");
             checkpoint = startPoint.position;
             currentSectionName = checkpointSectionName = initialSectionName;
             currentInstruction = checkpointInstruction = initialInstruction;
@@ -72,9 +88,18 @@ namespace NeonVeil
             enemies = FindObjectsByType<ChapterEnemy>();
             lasers = FindObjectsByType<SecurityLaser>();
             CellTotal = FindObjectsByType<EnergyCell>().Length;
+            if (campaignFlow != null) SuitUpgrades.Apply(player);
             ui.ShowSection(currentSectionName, currentInstruction);
             ui.Show(State);
-            if (campaignFlow != null && campaignFlow.LevelIndex == 0) gameObject.AddComponent<DistrictDeckTrim>();
+            if (campaignFlow != null && campaignFlow.LevelIndex == 0)
+            {
+                gameObject.AddComponent<DistrictDeckTrim>();
+                gameObject.AddComponent<DistrictPits>();
+            }
+            gameObject.AddComponent<NeonAtmosphere>();
+            if (!Practice) gameObject.AddComponent<PurgeControl>();
+            gameObject.AddComponent<NeonPostFX>();
+            HiddenPoster.Place(LevelIndex);
             PrepareRun();
             campaignFlow?.OnChapterReady();
         }
@@ -92,6 +117,17 @@ namespace NeonVeil
 
         private void Update()
         {
+            if (State == GameState.Cinematic)
+            {
+                // An intro that is no longer running must not leave play frozen.
+                if (bossIntro == null || !bossIntro.Running) { SetState(GameState.Playing, 1f); return; }
+                // Presses in the first moments are the ones that were already under way
+                // when the intro began (an attack, a jump): they do not skip it.
+                if (Time.unscaledTime - cinematicStartedAt > .3f &&
+                    (pauseAction.WasPressedThisFrame() || (skipJump?.WasPressedThisFrame() ?? false) ||
+                     (skipAttack?.WasPressedThisFrame() ?? false))) bossIntro.Skip();
+                return;
+            }
             if (pauseAction.WasPressedThisFrame())
             {
                 if (ui.CloseSettingsOnEscape()) return;
@@ -266,14 +302,62 @@ namespace NeonVeil
             FinishRun();
             if (requiredCore == null || requiredCore.FinalBoss == null || !requiredCore.FinalBoss.VictoryCuePlayed)
                 NeonAudio.Instance?.Play(NeonAudio.Cue.Win);
+            // Boss Rush chains straight into the next duel; its total is shown at the end.
+            if (Practice && campaignFlow != null && campaignFlow.AdvanceBossRush(completedTime))
+            {
+                SetState(GameState.Loading, 1f);
+                return true;
+            }
             SetState(GameState.Complete, 0f);
             return true;
+        }
+
+
+        // Freezes play for a short Timeline introduction. Skipped in practice duels and Boss Rush.
+        public void PlayBossIntro(Transform focus, string title, string subtitle)
+        {
+            if (Practice || State != GameState.Playing || focus == null) return;
+            PurgeControl.Hear(title);
+            var canvas = ui.GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+            if (bossIntro == null) bossIntro = BossIntro.For(canvas);
+            cinematicStartedAt = Time.unscaledTime;
+            player.PrepareForCinematic();
+            SetState(GameState.Cinematic, 0f);
+            bossIntro.Play(focus, title, subtitle, () =>
+            {
+                totalPausedTime += Time.unscaledTime - cinematicStartedAt;
+                if (State == GameState.Cinematic) SetState(GameState.Playing, 1f);
+            });
+        }
+        // A brief freeze on blade contact sells the weight of a hit ("hit-stop").
+        public void HitStop(float seconds)
+        {
+            if (hitPause == null && !TryGetComponent(out hitPause)) hitPause = gameObject.AddComponent<BladeHitPause>();
+            hitPause.Request(seconds);
+            NeonPostFX.Impact(seconds * 6f);
+        }
+
+        // Slow motion for big moments such as a boss kill. Pause, death and menus keep control of time.
+        public void SlowMotion(float scale, float realSeconds)
+        {
+            if (!CanPlay) return;
+            if (slowMotion != null) StopCoroutine(slowMotion);
+            slowMotion = StartCoroutine(SlowMotionRoutine(scale, realSeconds));
+        }
+
+        private IEnumerator SlowMotionRoutine(float scale, float realSeconds)
+        {
+            Time.timeScale = scale;
+            yield return new WaitForSecondsRealtime(realSeconds);
+            if (State == GameState.Playing && Mathf.Approximately(Time.timeScale, scale)) Time.timeScale = 1f;
+            slowMotion = null;
         }
 
         public void WarnIncoming(bool left) => ui.WarnIncoming(left);
         public void PickupNotice(string text) => ui.PickupNotice(text);
         public void ShowTarget(EnemyHealth enemy,bool blocked) => ui.ShowTarget(enemy,blocked);
-        public void ShowObjectiveHint(string message) { ui.ShowHint(message); }
+        public void ShowObjectiveHint(string message) { ui.ShowHint(message); PurgeControl.Hear(message); }
         public void ShowCriticalAlert(string title, string message, float duration = 4f) { ui.ShowCriticalAlert(title, message, duration); }
 
         private void ShowBlockedExtractionHint(string message)

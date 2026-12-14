@@ -50,6 +50,13 @@ namespace NeonVeil
             }
         }
 
+        public void WidenWindows(int level)
+        {
+            if (level <= 0) return;
+            guardTime += .04f * level;
+            perfectWindow = Mathf.Min(.12f, perfectWindow + .015f * level);
+        }
+
         public bool TryParry()
         {
             if (!game.CanPlay || player.IsDead || player.IsPhasing || combat.IsAttacking || Time.time < readyAt ||

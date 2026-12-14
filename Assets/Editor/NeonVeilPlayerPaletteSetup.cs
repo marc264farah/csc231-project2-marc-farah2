@@ -26,8 +26,8 @@ namespace NeonVeil.Editor
             if (shader == null) throw new InvalidOperationException("The player palette shader has not imported.");
             // Read decoded PNG bytes, never change source PNGs, importer flags, slices, clips or scenes.
             var target = Measure("IdleAttackMatched");
-            string[] sheets = { "SprintIdleMatched", "AirHurtDeathIdleMatched", "FallIdleMatched" };
-            string[] names = { "Sprint", "Air", "Fall" };
+            string[] sheets = { "SprintIdleMatched", "AirHurtDeathIdleMatched" };
+            string[] names = { "Sprint", "Air" };
             var measured = new Samples[sheets.Length];
             for (int i=0;i<sheets.Length;i++) measured[i] = Measure(sheets[i]);
             EnsureFolder("Assets","Resources"); EnsureFolder("Assets/Resources","NeonVeil");
@@ -77,7 +77,7 @@ namespace NeonVeil.Editor
                 if (!texture.LoadImage(File.ReadAllBytes(path),false)) throw new InvalidOperationException("Cannot decode palette reference: " + path);
                 var pixels = texture.GetPixels32();
                 var armor = new List<float>(); var red = new List<float>(); var green = new List<float>(); var blue = new List<float>();
-                int frames = sheet == "IdleAttackMatched" ? 4 : sheet == "FallIdleMatched" ? 3 : 8;
+                int frames = sheet == "IdleAttackMatched" ? 4 : 8;
                 var heads = new Rect[frames];
                 for (int i=0;i<frames;i++) heads[i] = PlayerPaletteMatch.HeadPixels(sheet,i);
                 for (int i=0;i<pixels.Length;i++)

@@ -139,7 +139,7 @@ namespace NeonVeil
             if (data.bossHP >= 0)
             {
                 requiredBoss?.RestoreEncounter(data.bossHP);
-                if (CheckpointNumber == 6 && requiredCore != null)
+                if (requiredCore != null && requiredCore.FinalBoss != null && CheckpointNumber == requiredCore.FinalBoss.ArenaCheckpoint)
                     requiredCore.FinalBoss?.RestoreEncounter(data.bossHP, data.phase);
             }
             ReturnToCheckpoint();
@@ -160,8 +160,8 @@ namespace NeonVeil
             {
                 foreach(var seal in FindObjectsByType<ResonanceSeal>()) seal.RestoreBroken();
                 requiredCore.FinalBoss.RestoreEncounter(12,1);
-                checkpoint = new Vector2(631,.95f);
-                checkpointSection = 6;
+                checkpoint = requiredCore.FinalBoss.ArenaSpawn;
+                checkpointSection = requiredCore.FinalBoss.ArenaCheckpoint;
                 checkpointSectionName = "SOVEREIGN  /  PRACTICE";
             }
             CheckpointNumber = checkpointSection;

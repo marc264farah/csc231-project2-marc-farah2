@@ -8,9 +8,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/NeonVeilChapter1.unity
     guid: 3803b4e0c7f121c45909c20049287802
-  - enabled: 0
-    path: Assets/Scenes/NeonVeilChapter2.unity
-    guid: 3cbc45ddd74001144b0202c0e0c96f51
   - enabled: 1
     path: Assets/Scenes/NeonVeilChapter2_Playable.unity
     guid: b71a0f3b634ee1f4690dfabbfd67e3cf

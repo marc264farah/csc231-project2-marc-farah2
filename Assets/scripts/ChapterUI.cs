@@ -61,13 +61,6 @@ namespace NeonVeil
         [SerializeField] private Text resonanceLabel;
         [SerializeField] private GameObject bossPanel;
         [SerializeField] private Text bossLabel;
-        private bool priorityAlert;
-        private float hideHintAt;
-        private float hideCheckpointAt;
-        private int lastHealth = -1;
-        private int lastCells = -1;
-        private int lastDefeats = -1;
-        private string lastPhaseText;
 
         private void Start()
         {
@@ -82,65 +75,7 @@ namespace NeonVeil
         {
             UpdateDialog();
             if (!hudPanel.activeSelf) return;
-            if (compactHud != null)
-            {
-                compactHud.Refresh();
-                return;
-            }
-            if (tutorialLabel != null)
-            {
-                float scale = Mathf.Min(1f, GetComponent<RectTransform>().rect.width / 1280f);
-                bool bossVisible = (boss != null && boss.IsActive && !boss.IsDefeated) || (core != null && core.FinalBoss != null && core.FinalBoss.IsActive && !core.FinalBoss.IsDefeated);
-                ((RectTransform)tutorialLabel.transform.parent).anchoredPosition = new Vector2(0, -(bossVisible ? 240f : 190f) * scale);
-            }
-            if (priorityAlert && hideCheckpointAt > Time.time) hideCheckpointAt += Time.deltaTime;
-            checkpointLabel.gameObject.SetActive(!priorityAlert && !(core != null && core.FinalBoss != null && core.FinalBoss.IsActive) && Time.time < hideCheckpointAt);
-            if (parry != null && parryLabel != null)
-                parryLabel.text = parry.Remaining > 0 ? $"PARRY [RMB] {parry.Remaining:0.0}s" : "PARRY [RMB] READY";
-            if (core != null) defeatLabel.text = core.StatusLine;
-            if (resonance != null && resonanceLabel != null)
-                resonanceLabel.text = resonance.Charge > 0 ? $"BREAK {Mathf.RoundToInt(resonance.Charge * 100)}%" : resonance.Remaining > 0 ? $"BREAK {resonance.Remaining:0.0}s" : "BREAK [HOLD E] READY";
-            if (boss != null && bossPanel != null)
-            {
-                bossPanel.SetActive(boss.IsActive && !boss.IsDefeated);
-                bossLabel.text = $"RAILWARDEN  {boss.CurrentHealth}/18\n{boss.Status}";
-                defeatLabel.text = boss.IsDefeated ? "RAILWARDEN DISABLED" : "OBJECTIVE: DISABLE RAILWARDEN";
-            }
-            if (core != null && core.FinalBoss != null && bossPanel != null)
-            {
-                var finalBoss = core.FinalBoss;
-                bossPanel.SetActive(finalBoss.IsActive && !finalBoss.IsDefeated);
-                bossLabel.text = $"VEILHEART SOVEREIGN - PHASE {finalBoss.Phase}  {finalBoss.CurrentHealth}/12\n{finalBoss.Status}";
-            }
-            if (tutorialLabel != null && (Time.time >= hideHintAt || (core != null && core.FinalBoss != null && core.FinalBoss.IsActive)))
-                tutorialLabel.transform.parent.gameObject.SetActive(false);
-            if (lastHealth != player.CurrentHealth)
-            {
-                lastHealth = player.CurrentHealth;
-                healthLabel.text = $"HEALTH  {lastHealth}/{player.MaximumHealth}";
-            }
-
-            if (lastCells != game.CellCount)
-            {
-                lastCells = game.CellCount;
-                cellLabel.text = $"ENERGY CELLS  {lastCells}/{game.CellTotal}";
-            }
-
-            if (boss == null && core == null && defeatLabel != null && lastDefeats != game.EnemyDefeats)
-            {
-                lastDefeats = game.EnemyDefeats;
-                defeatLabel.text = $"ENEMIES  {lastDefeats}/{game.RequiredDefeats}";
-            }
-
-            float remaining = combat.PhaseRemaining;
-            string phase = remaining > 0f ? $"PHASE [SHIFT] {remaining:0.0}s" : "PHASE [SHIFT] READY";
-            if (lastPhaseText != phase)
-            {
-                lastPhaseText = phase;
-                phaseLabel.text = phase;
-            }
-            if (checkpointLabel.gameObject.activeSelf && Time.time >= hideCheckpointAt)
-                checkpointLabel.gameObject.SetActive(false);
+            compactHud?.Refresh();
         }
 
         public void Show(ChapterGame.GameState state)
@@ -167,49 +102,25 @@ namespace NeonVeil
                 }
                 string score = game.Practice ? "" : $"   /   CELLS {game.CellCount}/{game.CellTotal}";
                 resultLabel.text = $"{title}{score}   /   {seconds / 60}:{seconds % 60:00}\nDEATHS {game.Deaths}";
+                if (CampaignFlow.BossRushFinished)
+                {
+                    int total = Mathf.FloorToInt(CampaignFlow.BossRushTime), best = Mathf.FloorToInt(CampaignFlow.BestBossRush);
+                    resultLabel.text = $"BOSS RUSH   /   TOTAL {total / 60}:{total % 60:00}   /   BEST {best / 60}:{best % 60:00}\nDEATHS {game.Deaths}";
+                }
                 if (parry != null && parry.isActiveAndEnabled) resultLabel.text += $"   /   PERFECT PARRIES {parry.PerfectReflections}";
             }
         }
 
-        public void ShowSection(string section, string instruction)
-        {
-            if (compactHud != null) { compactHud.ShowSection(section, instruction); return; }
-            sectionLabel.text = section;
-            instructionLabel.text = instruction;
-        }
-
+        // The compact HUD owns every in-game readout. The older label fields above
+        // stay serialized only because the editor scene builders still read them.
+        public void ShowSection(string section, string instruction) => compactHud?.ShowSection(section, instruction);
         public void WarnIncoming(bool left) => compactHud?.WarnIncoming(left);
-        public void PickupNotice(string text) { if (compactHud != null) compactHud.Notify(text); else ShowHint(text); }
+        public void PickupNotice(string text) => compactHud?.Notify(text);
         public void ShowTarget(EnemyHealth enemy, bool blocked) => compactHud?.ShowTarget(enemy,blocked);
-        public void ShowCheckpoint(int number = 0)
-        {
-            if (compactHud != null) { compactHud.ShowCheckpoint(number); return; }
-            checkpointLabel.text = number > 0 ? $"CHECKPOINT {number}  SAVED" : "CHECKPOINT SAVED";
-            checkpointLabel.gameObject.SetActive(!priorityAlert);
-            hideCheckpointAt = Time.time + 2.2f;
-        }
-
-        public void SetPriorityAlert(bool active)
-        {
-            if (compactHud != null) { compactHud.SetPriority(active); return; }
-            priorityAlert = active;
-            checkpointLabel.gameObject.SetActive(!active && Time.time < hideCheckpointAt);
-        }
-
-        public void ShowHint(string message)
-        {
-            if (compactHud != null) { compactHud.ShowHint(message); return; }
-            if (tutorialLabel == null) return;
-            tutorialLabel.text = message;
-            tutorialLabel.transform.parent.gameObject.SetActive(true);
-            hideHintAt = Time.time + 5f;
-        }
-
-        public void ShowCriticalAlert(string title, string message, float duration = 4f)
-        {
-            if (compactHud != null) { compactHud.ShowCriticalAlert(title, message, duration); return; }
-            ShowHint(title + "\n" + message);
-        }
+        public void ShowCheckpoint(int number = 0) => compactHud?.ShowCheckpoint(number);
+        public void SetPriorityAlert(bool active) => compactHud?.SetPriority(active);
+        public void ShowHint(string message) => compactHud?.ShowHint(message);
+        public void ShowCriticalAlert(string title, string message, float duration = 4f) => compactHud?.ShowCriticalAlert(title, message, duration);
 
         public bool CloseSettingsOnEscape() { if (dialog != null) { Dismiss(); return true; } return settingsMenu != null && settingsMenu.CloseOnEscape(); }
 

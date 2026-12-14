@@ -148,8 +148,9 @@ namespace NeonVeil
                     optionHelp.text = "Press an unused letter for " + PlayOptions.Actions[index] + ".";
                 });
             }
-            AddButton(dialog,"Reduced motion   " + (PlayOptions.QuietMotion?"ON":"OFF"),-148,-103,278,()=>{PlayOptions.Toggle(true);ShowControls();});
-            AddButton(dialog,"Larger HUD   " + (PlayOptions.Large?"ON":"OFF"),148,-103,278,()=>{PlayOptions.Toggle(false);ShowControls();});
+            AddButton(dialog,"Reduced motion   " + (PlayOptions.QuietMotion?"ON":"OFF"),-148,-66,278,()=>{PlayOptions.Toggle(true);ShowControls();});
+            AddButton(dialog,"Larger HUD   " + (PlayOptions.Large?"ON":"OFF"),148,-66,278,()=>{PlayOptions.Toggle(false);ShowControls();});
+            AddButton(dialog,"Screen effects   " + (PlayOptions.ScreenEffects?"ON":"OFF"),0,-116,278,()=>{PlayOptions.ToggleScreenEffects();ShowControls();});
         }
         public void ConfirmRestart()
         {
@@ -175,7 +176,44 @@ namespace NeonVeil
                     CampaignProgress.IsCompleted(Flow.Campaign,i);
             }
             Label(dialog,"Rank up for a deathless run, all cells, and finishing within " +
-                $"{CampaignProgress.TargetMinutes(0)} / {CampaignProgress.TargetMinutes(1)} / {CampaignProgress.TargetMinutes(2)} min.\nAll cells unlock a file. Boss practice leaves saves intact.",-112,614,52,15);
+                $"{CampaignProgress.TargetMinutes(0)} / {CampaignProgress.TargetMinutes(1)} / {CampaignProgress.TargetMinutes(2)} min. All cells unlock a file.",-88,640,34,13);
+            AddButton(dialog,"Suit upgrades",-215,-130,200,ShowUpgrades);
+            AddButton(dialog,"Data logs",0,-130,200,ShowLogs);
+            int rushBest = Mathf.FloorToInt(CampaignFlow.BestBossRush);
+            AddButton(dialog,rushBest > 0 ? $"Boss rush  {rushBest/60}:{rushBest%60:00}" : "Boss rush",215,-130,200,Flow.StartBossRush)
+                .interactable = Flow.BossRushUnlocked;
+        }
+        private void ShowUpgrades()
+        {
+            OpenDialog("SUIT UPGRADES");
+            Label(dialog,$"ENERGY CELLS AVAILABLE   {SuitUpgrades.Available}\nYour best cell count in each chapter funds upgrades. They apply when a chapter starts.",118,620,52,15);
+            for (int i=0;i<3;i++)
+            {
+                var kind = (SuitUpgrades.Kind)i;
+                int level = SuitUpgrades.Level(kind), cost = SuitUpgrades.NextCost(kind);
+                var name = Label(dialog,$"{SuitUpgrades.Names[i]}   LV {level}/{SuitUpgrades.MaxLevel}\n{SuitUpgrades.Effects[i]}",58-i*70,400,52,15);
+                name.alignment = TextAnchor.MiddleLeft;
+                name.rectTransform.anchoredPosition += Vector2.left*95;
+                AddButton(dialog,cost < 0 ? "Maxed" : $"Install  {cost} cells",215,58-i*70,200,()=>{
+                    if (SuitUpgrades.TryBuy(kind)) { NeonAudio.Instance?.Play(NeonAudio.Cue.Collect); ShowUpgrades(); }
+                }).interactable = cost > 0 && SuitUpgrades.Available >= cost;
+            }
+        }
+        private void ShowLogs()
+        {
+            OpenDialog("RECOVERED DATA LOGS");
+            for (int i=0;i<StoryLogs.All.Length;i++)
+            {
+                int id=i;
+                var entry = StoryLogs.All[i];
+                bool found = StoryLogs.IsFound(i);
+                int column = entry.Chapter, row = i % StoryLogs.PerChapter;
+                AddButton(dialog,found ? entry.Title : $"{column+1:00} / signal lost",-215+column*215,100-row*62,205,()=>{
+                    OpenDialog(entry.Title);
+                    Label(dialog,entry.Text,20,580,220,21);
+                }).interactable = found;
+            }
+            Label(dialog,"Data logs are hidden terminals in each chapter. Once found they stay found.",-110,620,30,14);
         }
         private void Epilogue()
         {

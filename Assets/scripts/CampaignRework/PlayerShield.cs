@@ -18,7 +18,7 @@ namespace NeonVeil
         private Subject09Controller player;
         private Collider2D playerCollider;
         private InputAction action;
-        private MaterialPropertyBlock properties;
+        private ShieldDome visual;
         private float activeUntil, readyAt, startedAt, impactUntil;
 
         internal Material EnergyMaterial => ringMaterial;
@@ -36,12 +36,9 @@ namespace NeonVeil
             playerCollider = GetComponent<Collider2D>();
             if (game == null) game = FindAnyObjectByType<ChapterGame>();
             action = inputActions != null ? inputActions.FindAction("Player/Shield", false) : null;
-            properties = new MaterialPropertyBlock();
-            if (shieldArt != null)
-            {
-                if (ringMaterial != null) shieldArt.sharedMaterial = ringMaterial;
-                shieldArt.enabled = false;
-            }
+            // The painted ring is kept as the sorting reference; the dome replaces its look.
+            if (shieldArt != null) shieldArt.enabled = false;
+            visual = new ShieldDome(transform, shieldArt);
         }
         private void OnEnable() { action?.Enable(); }
         private void OnDisable() { action?.Disable(); ResetShield(); }
@@ -61,6 +58,7 @@ namespace NeonVeil
             activeUntil = startedAt + duration;
             readyAt = activeUntil + cooldown;
             impactUntil = 0f;
+            visual?.Open(startedAt);
             // Walking, jumping and ordinary sword attacks stay available.
             return true;
         }
@@ -71,39 +69,28 @@ namespace NeonVeil
         {
             if (seconds > 0f) readyAt = Mathf.Max(readyAt, Time.time + seconds);
         }
-        public void AbsorbHit() { if (IsActive && Time.time >= impactUntil) { impactUntil = Time.time + .12f; NeonAudio.Instance?.Play(NeonAudio.Cue.Absorb); } }
+        public void AbsorbHit()
+        {
+            if (!IsActive || Time.time < impactUntil) return;
+            impactUntil = Time.time + .12f;
+            visual?.Impact(Time.time);
+            FollowCamera2D.Shake(.08f, .12f);
+            NeonAudio.Instance?.Play(NeonAudio.Cue.Absorb);
+        }
         public void ResetShield()
         {
             activeUntil = readyAt = impactUntil = 0f;
-            if (shieldArt != null) shieldArt.enabled = false;
+            visual?.Hide();
         }
 
         private void LateUpdate()
         {
-            if (shieldArt == null) return;
+            if (visual == null) return;
             // The frozen field remains visible behind the pause screen.
             if (game != null && game.State == ChapterGame.GameState.Paused) return;
-            shieldArt.enabled = IsActive && ringFrames != null && ringFrames.Length > 0;
-            if (!shieldArt.enabled) return;
-            float age = Time.time - startedAt;
-            shieldArt.sprite = ringFrames[Mathf.Min(ringFrames.Length - 1, (int)(age * 12f) % ringFrames.Length)];
-            if (shieldArt.sprite == null) { shieldArt.enabled = false; return; }
-            float open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(age / .06f));
-            float close = Mathf.Clamp01((activeUntil - Time.time) / .12f);
-            float pulse = 1f + Mathf.Sin(age * 26f) * .025f + (Time.time < impactUntil ? .07f : 0f);
+            if (!IsActive) { visual.Hide(); return; }
             Bounds body = playerCollider != null ? playerCollider.bounds : new Bounds(transform.position, new Vector3(.8f, 1.8f, 1f));
-            shieldArt.transform.position = body.center;
-            float height = body.size.y + .55f;
-            float width = Mathf.Max(body.size.x + .65f, height * .86f);
-            float size = Mathf.Lerp(.8f, 1f, open) * pulse;
-            shieldArt.transform.localScale = new Vector3(width / Mathf.Max(.01f, shieldArt.sprite.bounds.size.x),
-                height / Mathf.Max(.01f, shieldArt.sprite.bounds.size.y), 1f) * size;
-            shieldArt.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(age * 7f) * 7f);
-            shieldArt.color = new Color(.48f, .88f, 1f, open * close * (Time.time < impactUntil ? .85f : .58f));
-            var rect = shieldArt.sprite.textureRect;
-            var texture = shieldArt.sprite.texture;
-            properties.SetVector("_UVRect", new Vector4(rect.x / texture.width, rect.y / texture.height, rect.width / texture.width, rect.height / texture.height));
-            shieldArt.SetPropertyBlock(properties);
+            visual.Draw(body, Time.time - startedAt, activeUntil - Time.time, Time.time);
         }
     }
 }

@@ -30,11 +30,13 @@ namespace NeonVeil
         }
         public static string Rank(int score) => score switch { 4 => "S", 3 => "A", 2 => "B", 1 => "C", _ => "-" };
         public static int BestScore(int index) => PlayerPrefs.GetInt(Prefix + "Rank." + index, 0);
+        public static int BestCells(int index) => PlayerPrefs.GetInt(Prefix + "Cells." + index, 0);
         public static void RecordRun(int index, float seconds, int cells, int total, int deaths)
         {
             int score = RunScore(index, seconds, cells, total, deaths);
             if (score > BestScore(index)) PlayerPrefs.SetInt(Prefix + "Rank." + index, score);
             if (Best(index) <= 0 || seconds < Best(index)) PlayerPrefs.SetFloat(Prefix + "Best." + index, seconds);
+            if (cells > BestCells(index)) PlayerPrefs.SetInt(Prefix + "Cells." + index, cells);
             if (total > 0 && cells >= total) PlayerPrefs.SetInt(Prefix + "Archive." + index, 1);
         }
         public static bool HasProgress => PlayerPrefs.GetInt(Prefix + "Started", 0) == 1;
@@ -88,6 +90,9 @@ namespace NeonVeil
             }
             PlayerPrefs.DeleteKey(Prefix + "Started");
             PlayerPrefs.DeleteKey(Prefix + "LastLevel");
+            // Suit upgrades belong to one campaign: a new game refunds nothing and starts the bank at zero.
+            for (int i = 0; i < campaign.LevelCount; i++) PlayerPrefs.DeleteKey(Prefix + "Cells." + i);
+            SuitUpgrades.Reset();
             PlayerPrefs.Save();
         }
     }

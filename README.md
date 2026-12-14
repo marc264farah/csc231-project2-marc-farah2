@@ -83,7 +83,7 @@ The repository includes a Web desktop release build profile. The enabled campaig
 2. `Assets/Scenes/NeonVeilChapter2_Playable.unity`
 3. `Assets/Scenes/NeonVeilChapter3.unity`
 
-`NeonVeilChapter2.unity` is not enabled in the current build configuration. Use the playable version listed above. The older Chapter 1 Windows ZIP is no longer present in the current repository.
+The older Chapter 1 Windows ZIP is no longer present in the current repository.
 
 ## Project structure
 

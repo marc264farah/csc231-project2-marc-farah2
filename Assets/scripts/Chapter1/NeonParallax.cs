@@ -16,6 +16,14 @@ namespace NeonVeil
 
         private Vector3 lastCameraPosition;
         private bool district;
+        // The district strips sit at a fixed screen height around the level's base
+        // camera height and take a fraction of any rise above or below it (depth).
+        // Placement depends only on where the camera is, never on time, so the
+        // backdrop moves exactly when the camera does and is still the moment it
+        // stops. Past 2.5 units (the tower) they ride with the camera, edges hidden.
+        private float baseY;
+        private bool baseReady;
+        private ChapterGame game;
 
         // These original 8.7-unit strips predate the wider camera. Scale their
         // spacing together with the artwork so neither the seams nor the cropped
@@ -71,9 +79,17 @@ namespace NeonVeil
             {
                 // Keep a fixed screen height for the skyline even through the tower
                 // ascent. Absolute placement also makes backtracking reversible.
-                PanDistrict(farLayer, delta.x * farFollow.x, 1.85f);
-                PanDistrict(middleLayer, PlayOptions.QuietMotion ? 0f : delta.x * middleFollow.x, 1.73f);
-                PanDistrict(nearLayer, PlayOptions.QuietMotion ? 0f : delta.x * nearFollow.x, 1.58f);
+                float y = cameraTransform.position.y;
+                if (!baseReady)
+                {
+                    // The base is the gameplay camera height, not the title framing.
+                    if (game == null) game = FindAnyObjectByType<ChapterGame>();
+                    if (game == null || game.CanPlay) { baseY = y; baseReady = true; }
+                }
+                float lift = baseReady ? Mathf.Clamp(y - baseY, -2.5f, 2.5f) : 0f;
+                PanDistrict(farLayer, delta.x * farFollow.x, 1.85f, lift * (1f - farFollow.y));
+                PanDistrict(middleLayer, PlayOptions.QuietMotion ? 0f : delta.x * middleFollow.x, 1.73f, lift * (1f - middleFollow.y));
+                PanDistrict(nearLayer, PlayOptions.QuietMotion ? 0f : delta.x * nearFollow.x, 1.58f, lift * (1f - nearFollow.y));
                 return;
             }
 
@@ -83,12 +99,12 @@ namespace NeonVeil
             MoveLayer(nearLayer, delta, nearFollow);
         }
 
-        private void PanDistrict(Transform layer, float travel, float center)
+        private void PanDistrict(Transform layer, float travel, float center, float lag)
         {
             if (layer == null) return;
             Vector3 position = layer.position;
             position.x += travel;
-            position.y = cameraTransform.position.y - center;
+            position.y = cameraTransform.position.y - center - lag;
             layer.position = position;
         }
 

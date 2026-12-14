@@ -32,6 +32,7 @@ namespace NeonVeil
         private float stateStarted;
 
         public bool IsDefeated => health != null && health.IsDefeated;
+        private bool introShown;
         public bool IsActive => state != BossState.Dormant && state != BossState.Defeated;
         public bool CanBeDamaged => state == BossState.Exposed && (reflectedHit || followUpHits > 0);
         public int FollowUpHits => followUpHits;
@@ -79,7 +80,9 @@ namespace NeonVeil
                 if (player.transform.position.x >= triggerX)
                 {
                     SetBarriers(true);
+                    ExtendSweepToGate();
                     SetState(BossState.Charging, 1.05f);
+                    if (!introShown) { introShown = true; game.PlayBossIntro(transform, "THE RAILWARDEN", "Transit enforcement unit  /  line integrity above all"); }
                 }
                 return;
             }
@@ -218,6 +221,33 @@ namespace NeonVeil
             exitBarrier.enabled = true;
             exitBeam.enabled = true;
             SetState(BossState.Dormant, 0f);
+        }
+
+        // Detection is unchanged (triggerX). Once engaged, the floor sweep reaches all
+        // the way back to the entry gate, so there is no pocket out of its range.
+        private bool sweepExtended;
+        private void ExtendSweepToGate()
+        {
+            if (sweepExtended || sweepBeam == null || sweepBeam.sprite == null || entryBarrier == null) return;
+            sweepExtended = true;
+            // Span the whole arena floor, gate to gate, so there is no safe corner by
+            // the entrance once the fight starts. The beam is a flipbook whose frames are
+            // drawn at different lengths, so its width is locked rather than scaled once.
+            Transform t = sweepBeam.transform;
+            float left = entryBarrier.transform.position.x + .45f;
+            float right = exitBarrier != null ? exitBarrier.transform.position.x - .45f : t.position.x + sweepBeam.sprite.bounds.max.x * Mathf.Abs(t.lossyScale.x);
+            float width = right - left;
+            if (width <= 1f) return;
+            var flipbook = sweepBeam.GetComponent<AnimatedWorldSprite>();
+            if (flipbook != null) flipbook.LockWidth(width);
+            else
+            {
+                Vector3 localScale = t.localScale;
+                localScale.x *= width / Mathf.Max(.001f, sweepBeam.sprite.bounds.size.x * Mathf.Abs(t.lossyScale.x));
+                t.localScale = localScale;
+            }
+            float scale = Mathf.Abs(t.lossyScale.x);
+            t.position = new Vector3((left + right) * .5f - sweepBeam.sprite.bounds.center.x * scale, t.position.y, t.position.z);
         }
 
         private void SetBarriers(bool closed)

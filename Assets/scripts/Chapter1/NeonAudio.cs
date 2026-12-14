@@ -49,6 +49,9 @@ namespace NeonVeil
         private const string MusicKey = "NeonVeil.MusicVolume";
         private const string EffectsKey = "NeonVeil.SfxVolume";
         private bool duckMusic;
+        // Purge Control announcements lower the music while they speak.
+        public bool VoiceSpeaking { get; set; }
+        private float voiceDuck = 1f;
         private float focusUntil, focus, nextShotAt, nextImpactAt, nextScanAt, nearbyMix;
         private const string MutedKey = "NeonVeil.Muted";
 
@@ -205,6 +208,7 @@ namespace NeonVeil
                 }
                 else if (!playing && intensityMusic.isPlaying) intensityMusic.Pause();
             }
+            voiceDuck = Mathf.MoveTowards(voiceDuck, VoiceSpeaking ? .42f : 1f, Time.unscaledDeltaTime * 2.5f);
             ApplySettings();
         }
 
@@ -246,12 +250,12 @@ namespace NeonVeil
         {
             if (music != null)
             {
-                music.volume = MusicVolume * (duckMusic ? .18f : (.85f - .08f * MusicIntensity) * (1f - .28f * focus));
+                music.volume = MusicVolume * voiceDuck * (duckMusic ? .18f : (.85f - .08f * MusicIntensity) * (1f - .28f * focus));
                 music.mute = Muted;
             }
             if (intensityMusic != null)
             {
-                intensityMusic.volume = MusicVolume * intensityGain * MusicIntensity * (duckMusic ? 0f : 1f - .36f * focus);
+                intensityMusic.volume = MusicVolume * voiceDuck * intensityGain * MusicIntensity * (duckMusic ? 0f : 1f - .36f * focus);
                 intensityMusic.mute = Muted;
             }
             if (effects != null)

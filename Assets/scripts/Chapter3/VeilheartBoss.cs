@@ -22,6 +22,27 @@ namespace NeonVeil
         [SerializeField] private SpriteRenderer heartHalo;
         private MaterialPropertyBlock ringProperties;
         [SerializeField] private Sprite[] ruptureFrames;
+
+        [Header("Arena (world X)")]
+        [Tooltip("Leaving the arena to the left of this X resets the fight.")]
+        [SerializeField] private float arenaStartX = 625f;
+        [Tooltip("Crossing this X wakes the boss.")]
+        [SerializeField] private float arenaTriggerX = 629f;
+        // Detection is unchanged (arenaTriggerX). Once it has seen the player it keeps
+        // fighting this much further out before giving up and resetting.
+        [SerializeField, Min(0f)] private float engagedLeash = 14f;
+        private float DisengageX => arenaStartX - engagedLeash;
+        [Tooltip("Right edge used by summoned guards to find the player.")]
+        [SerializeField] private float arenaEndX = 649f;
+        [SerializeField] private Vector2 arenaSpawn = new Vector2(631f, .95f);
+        [SerializeField, Min(1)] private int arenaCheckpoint = 6;
+
+        public Vector2 ArenaSpawn => arenaSpawn;
+        public int ArenaCheckpoint => arenaCheckpoint;
+        public bool InArena(Vector2 point) => point.x >= arenaStartX && point.x <= arenaEndX;
+        // Where an engaged fight still follows the player (summons chase this far too).
+        public bool InReach(Vector2 point) => point.x >= (IsActive ? DisengageX : arenaStartX) && point.x <= arenaEndX;
+
         private EnemyHealth health;
         private State state;
         private float until, started, hurtUntil;
@@ -34,6 +55,7 @@ namespace NeonVeil
         public bool DefeatSequenceComplete { get; private set; }
         public bool VictoryCuePlayed { get; private set; }
         public bool IsDefeated => health != null && health.IsDefeated;
+        private bool introShown;
         public bool IsActive => state != State.Dormant && state != State.Defeated;
         public int CurrentHealth => health.CurrentHealth;
         public int Phase => secondPhase ? 2 : 1;
@@ -49,7 +71,7 @@ namespace NeonVeil
             state == State.Flight && pulse != null && pulse.IsReflected ? "REFLECTED  /  MOVE IN AND CHARGE E" :
             state == State.PhaseShift ? "PHASE 2 - TRANSFORMING: HEALTH RESTORED" : state == State.Cracked ? "SHIELD CRACKED - RELEASE RESONANCE NEAR THE CORE" :
             state == State.Exposed ? (strikesLeft == 1 ? "CORE OPEN - ONE LAST STRIKE" : $"CORE OPEN - {strikesLeft} STRIKES LEFT") :
-            IsDoubleSweep ? "RETURN SCYTHE - DASH CLEAR OF THE SECOND SWEEP" :
+            IsDoubleSweep ? "RETURN SCYTHE - PHASE CLEAR OF THE SECOND SWEEP" :
             state == State.RakeWarning || state == State.Raking ? (secondPhase ? "DOUBLE SCYTHE - A SECOND SWEEP WILL FOLLOW" : "SCYTHE SWEEP - KEEP YOUR DISTANCE") :
             state == State.RuptureWarning || state == State.Rupture ? "GROUND RUPTURE - JUMP OR MOVE OFF THE MARK" :
             "FACE THE VIOLET SHOT AND PARRY [RMB]";
@@ -69,7 +91,7 @@ namespace NeonVeil
 
         private void FixedUpdate()
         {
-            if (!game.CanPlay || !IsActive || IsDefeated || player.IsDead || player.transform.position.x < 625f) return;
+            if (!game.CanPlay || !IsActive || IsDefeated || player.IsDead || player.transform.position.x < DisengageX) return;
             if (!IsSweeping && state != State.Recovery) return;
             float progress = Mathf.Clamp01((Time.time - started) / Mathf.Max(.01f,stateDuration));
             motor.MovePosition(Vector2.Lerp(motionStart, motionEnd, Mathf.SmoothStep(0, 1, progress)));
@@ -88,21 +110,22 @@ namespace NeonVeil
                 return;
             }
             if (IsDefeated) return;
-            if (state != State.Dormant && (!core.CanFaceBoss || player.transform.position.x < 625f))
+            if (state != State.Dormant && (!core.CanFaceBoss || player.transform.position.x < DisengageX))
             {
                 ResetEncounter();
                 return;
             }
             if (state == State.Dormant)
             {
-                if (core.CanFaceBoss && player.transform.position.x >= 629f)
+                if (core.CanFaceBoss && player.transform.position.x >= arenaTriggerX)
                 {
                     ArenaReached = true;
                     game.SetSection(6, "06  VEILHEART SOVEREIGN", "Parry its violet shot. Release Resonance near its cracked shield, then slash the core.");
-                    game.ActivateCheckpoint(6, new Vector2(631, .95f));
+                    game.ActivateCheckpoint(arenaCheckpoint, arenaSpawn);
                     game.ShowObjectiveHint("VEILHEART SOVEREIGN\nParry the violet shot, release a charged Resonance Break nearby, then use your sword.");
                     if (phaseChangePending && !secondPhase) BeginSecondPhase();
                     else Change(State.Charging, 1.25f);
+                    if (!introShown) { introShown = true; game.PlayBossIntro(transform, "VEILHEART SOVEREIGN", "The core that answers back"); }
                 }
                 return;
             }

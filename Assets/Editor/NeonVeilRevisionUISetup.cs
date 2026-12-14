@@ -40,10 +40,10 @@ namespace NeonVeil.Editor
             string Tip(string title, string tip) => "<color=#50E7FF><b>" + title + "</b></color>\n" + tip;
             string[] guides = {
                 Tip("MOVE   /   ATTACK", "A/D or arrows to move. Space to jump. Left click to slash. You get one slash per jump.") +
-                    "\n\n" + Tip("SHIFT   /   PHASE STRIKE      +      Q   /   SHIELD", "Dash through threats with Shift. Tap Q to block damage for half a second. Shield recharges in one second.") +
+                    "\n\n" + Tip("SHIFT   /   PHASE STRIKE      +      Q   /   SHIELD", "Phase through threats with Shift. Tap Q to block damage for half a second. Shield recharges in one second.") +
                     "\n\n" + Tip("EXTRACTION", $"Defeat {game.RequiredDefeats} enemies and reach the beacon. Green kits heal, boots boost speed and energy cells are optional."),
                 Tip("NEW   /   ENERGY PARRY", "Face a pulse and right-click just before impact to send it back. Q blocks damage without reflecting it.") +
-                    "\n\n" + Tip("TRANSIT GATE", $"Ride the freight lifts and dash across wide gaps. Defeat {game.RequiredDefeats} hostiles and disable the Railwarden.") +
+                    "\n\n" + Tip("TRANSIT GATE", $"Ride the freight lifts and phase across wide gaps. Defeat {game.RequiredDefeats} hostiles and disable the Railwarden.") +
                     "\n\n" + Tip("RAILWARDEN", "Parry an amber pulse, then slash twice. For the sweep, jump as the second blue flash fades. Red deals damage."),
                 Tip("NEW   /   RESONANCE BREAK", "Hold E, then release at full charge to break locks or Brute armor. Protection ends at full charge and shares Q's cooldown.") +
                     "\n\n" + Tip("CORE CONSOLE", $"Break three locks and defeat {CoreEscape.RequiredKills} aliens. Tap E to seal the core. You have {clock} to sprint past enemies and break the exit lock.") +

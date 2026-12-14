@@ -104,7 +104,7 @@ AnimationClip:
     - time: 0.24
       value: {fileID: -7271969267856862551, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
     - time: 0.32
-      value: {fileID: -638198513601243451, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+      value: {fileID: -7271969267856862551, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
     attribute: m_Sprite
     path: Pose/Subject 09 animated art
     classID: 212
@@ -162,7 +162,7 @@ AnimationClip:
     - {fileID: -3451158009073850048, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
     - {fileID: 1773035261973514330, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
     - {fileID: -7271969267856862551, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
-    - {fileID: -638198513601243451, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
+    - {fileID: -7271969267856862551, guid: 33bcc34066a8e1e4192b545c8ea0ae92, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

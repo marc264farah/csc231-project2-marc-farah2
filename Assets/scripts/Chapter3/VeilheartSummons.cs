@@ -4,6 +4,9 @@ using UnityEngine;
 namespace NeonVeil
 {
     // Portals borrow the ordinary alien actor; the boss decides when a wave may begin.
+    // A portal stays open once it has torn through: one in the first phase, a second
+    // in the second (never more than two). Each wave sends one alien out of every open
+    // portal; they only collapse when the Veilheart is destroyed (or the fight resets).
     public sealed class VeilheartSummons : MonoBehaviour
     {
         [SerializeField] private ChapterGame game;
@@ -15,6 +18,7 @@ namespace NeonVeil
         [SerializeField] private Material glowMaterial;
 
         private const float WarningSeconds = 1f;
+        private const int MaxPortals = 2;
         private const float WaveSeconds = 10f;
         public const float FinishSeconds = 3.2f;
         private static readonly float[] SpawnSites = { 633f, 644.5f, 630.3f, 641f, 635.5f };
@@ -47,11 +51,13 @@ namespace NeonVeil
             public SpriteRenderer art, glow;
             public Vector2 point;
             public int phase;
+            public float openedAt;
         }
 
         public void ResetEncounter()
         {
-            CancelWave(); finishing = false; FinishComplete = false;
+            wave = spawned = false;
+            ClearMinions(); CloseAll(); finishing = false; FinishComplete = false;
             nextWaveAt = Time.time + 5f;
         }
 
@@ -61,10 +67,13 @@ namespace NeonVeil
         {
             if (wave || finishing || game == null || !game.CanPlay || player == null || boss == null ||
                 template == null || template.Kind != CampaignEnemy.EnemyKind.CarapaceBrute || portalArt == null ||
-                Time.time < nextWaveAt || LiveMinions >= 2) return false;
+                Time.time < nextWaveAt) return false;
 
-            ClearMinions(); CloseAll();
-            int targetCount = phase == 2 ? 2 : 1;
+            // Top the open portals up to the phase's count first: the second one tears
+            // open as soon as the second phase asks for a wave, even while two aliens
+            // are still out (they cap the spawns, not the portals).
+            int before = portals.Count;
+            int targetCount = Mathf.Min(MaxPortals, phase == 2 ? 2 : 1);
             foreach (float x in SpawnSites)
             {
                 if (portals.Count >= targetCount) break;
@@ -74,11 +83,11 @@ namespace NeonVeil
                     if (Mathf.Abs(portal.point.x - point.x) < 3f) { crowded = true; break; }
                 if (!crowded) portals.Add(CreatePortal(point, phase));
             }
-            if (portals.Count == 0) return false;
-            NeonAudio.Instance?.Play(NeonAudio.Cue.Rift);
+            if (portals.Count > before) NeonAudio.Instance?.Play(NeonAudio.Cue.Rift);
+            if (portals.Count == 0 || LiveMinions >= 2) return false;
             waveStarted = Time.time; wave = true; spawned = false; emerging = 0;
             nextWaveAt = Time.time + (phase == 2 ? 17f : 20f);
-            AnimatePortals(0f);
+            AnimatePortals(1f);
             return true;
         }
 
@@ -133,7 +142,7 @@ namespace NeonVeil
                 block.SetVector("_UVRect", new Vector4(rect.x / texture.width, rect.y / texture.height, rect.width / texture.width, rect.height / texture.height));
                 glow.SetPropertyBlock(block);
             }
-            return new Portal { root = root, art = art, glow = glow, point = point, phase = phase };
+            return new Portal { root = root, art = art, glow = glow, point = point, phase = phase, openedAt = Time.time };
         }
 
         private void Update()
@@ -150,9 +159,9 @@ namespace NeonVeil
                 }
                 return;
             }
+            AnimatePortals(1f);
             if (!wave) return;
             float age = Time.time - waveStarted;
-            AnimatePortals(Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(age / WarningSeconds)));
             if (!spawned && age >= WarningSeconds + .5f * emerging)
             {
                 // Give each opening its own warning, even on slow frames.
@@ -160,7 +169,8 @@ namespace NeonVeil
                 spawned = emerging >= portals.Count;
                 if (index < portals.Count && LiveMinions < 2) Spawn(portals[index]);
             }
-            if (spawned && (LiveMinions == 0 || age >= WaveSeconds)) CancelWave();
+            // The wave is over; its aliens fight on and the portals stay open.
+            if (spawned && (LiveMinions == 0 || age >= WaveSeconds)) wave = spawned = false;
         }
 
         private void Spawn(Portal portal)
@@ -178,29 +188,35 @@ namespace NeonVeil
             // ConfigureSummon restores health, corpse tint, health bar,
             // colliders, physics and feedback even for a dead scene template.
             health.ConfigureSummon(2);
-            enemy.ConfigureSummoned(game, player, point);
+            enemy.ConfigureSummoned(game, player, point, boss);
             clone.SetActive(true);
             clone.AddComponent<PortalEmergence>().Begin(enemy, game);
             minions.Add(health);
         }
 
-        private void AnimatePortals(float open)
+        // `open` scales every portal (the collapse); each one also tears open over
+        // WarningSeconds after it first appears, and surges while it is about to spawn.
+        private void AnimatePortals(float collapse)
         {
+            float surge = wave && !spawned ? .14f * Mathf.Clamp01((Time.time - waveStarted) / WarningSeconds) : 0f;
             foreach (var portal in portals)
             {
                 if (portal.root == null) continue;
+                float open = collapse * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Time.time - portal.openedAt) / WarningSeconds));
                 portal.root.localScale = new Vector3(Mathf.Max(.02f, open), Mathf.Lerp(.82f, 1f, open), 1f);
                 portal.art.color = new Color(1f, 1f, 1f, open);
                 if (portal.glow == null) continue;
                 portal.glow.transform.Rotate(0f, 0f, Time.deltaTime * (portal.phase == 2 ? -28f : 17f));
-                portal.glow.color = new Color(.55f, .3f, 1f, (.22f + Mathf.Sin(Time.time * 5f) * .08f) * open);
+                portal.glow.color = new Color(.55f, .3f, 1f, (.22f + surge + Mathf.Sin(Time.time * 5f) * .08f) * open);
             }
         }
 
+        // Stops the current wave and removes its aliens (a cracked core); the portals
+        // themselves stay open.
         public void CancelWave()
         {
             wave = spawned = false;
-            ClearMinions(); CloseAll();
+            ClearMinions();
         }
 
         public void BeginFinish()
@@ -211,7 +227,12 @@ namespace NeonVeil
             // Let the last connections collapse even between active waves.
             if (portals.Count == 0 && portalArt != null)
                 foreach (float x in new[] { 632f, 644.5f })
-                    if (TrySpawnPoint(x, out Vector2 point)) portals.Add(CreatePortal(point, 2));
+                    if (TrySpawnPoint(x, out Vector2 point))
+                    {
+                        var portal = CreatePortal(point, 2);
+                        portal.openedAt = Time.time - WarningSeconds;  // already open, only collapsing
+                        portals.Add(portal);
+                    }
             AnimatePortals(1f);
         }
 

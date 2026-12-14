@@ -100,12 +100,13 @@ namespace NeonVeil
                 return;
             }
             currentHealth = Mathf.Max(0, currentHealth - damage);
-            if (IsBoss) chapter?.ScheduleSave();
+            if (IsBoss) { chapter?.ScheduleSave(); FollowCamera2D.Shake(.1f, .15f); }
             RefreshGauge();
 
             if (IsDefeated)
             {
                 chapter?.RecordEnemyDefeat(this);
+                if (IsBoss) { chapter?.SlowMotion(.3f, .9f); FollowCamera2D.Shake(.45f, .7f); }
                 if (hitFlash != null) { StopCoroutine(hitFlash); hitFlash = null; }
                 enemy?.OnDefeated();
                 boss?.OnDefeated();

@@ -125,6 +125,7 @@ namespace NeonVeil
             }
             GetComponent<Subject09Presentation>()?.PlayImpact(transform.position);
             NeonAudio.Instance?.Play(NeonAudio.Cue.Resonance);
+            FollowCamera2D.Shake(.18f, .22f);
         }
     }
 }

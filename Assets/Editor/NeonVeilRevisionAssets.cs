@@ -64,7 +64,7 @@ namespace NeonVeil.Editor
                 var h=new SerializedObject(hint);var message=h.FindProperty("message");
                 if(message==null)continue;
                 message.stringValue=message.stringValue.Replace("Colored supply cells restore health or ability cooldowns.","Green kits restore health. Blue boots briefly boost running speed.")
-                    .Replace("SHIFT cells refresh a cooling dash; they wait if your dash is already ready.","Blue boots boost running speed briefly. Green kits restore health.");
+                    .Replace("SHIFT cells refresh a cooling Phase Strike; they wait if it is already ready.","Blue boots boost running speed briefly. Green kits restore health.");
                 h.ApplyModifiedPropertiesWithoutUndo();
             }
             if(chapter==2&&!Object.FindObjectsByType<BonusPickup>(FindObjectsInactive.Include).Any(b=>b.Kind==BonusPickup.BonusKind.SpeedBoost))

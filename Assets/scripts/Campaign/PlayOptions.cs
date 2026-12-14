@@ -10,11 +10,14 @@ namespace NeonVeil
         private static readonly Key[] extra = new Key[6];
         public static bool QuietMotion { get; private set; }
         public static bool Large { get; private set; }
+        // Bloom, colour grade, vignette and grain (NeonPostFX). On by default.
+        public static bool ScreenEffects { get; private set; } = true;
         private static string Pref(string suffix) => CampaignProgress.Prefix + "Options." + suffix;
         public static void Read()
         {
             QuietMotion = PlayerPrefs.GetInt(Pref("Still")) != 0;
             Large = PlayerPrefs.GetInt(Pref("Large")) != 0;
+            ScreenEffects = PlayerPrefs.GetInt(Pref("NoScreenFx")) == 0;
             for (int i=0;i<extra.Length;i++) extra[i] = (Key)PlayerPrefs.GetInt(Pref(Actions[i]));
         }
         public static void Toggle(bool motion)
@@ -22,6 +25,12 @@ namespace NeonVeil
             if (motion) QuietMotion = !QuietMotion;
             else Large = !Large;
             PlayerPrefs.SetInt(Pref(motion ? "Still" : "Large"), (motion ? QuietMotion : Large) ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+        public static void ToggleScreenEffects()
+        {
+            ScreenEffects = !ScreenEffects;
+            PlayerPrefs.SetInt(Pref("NoScreenFx"), ScreenEffects ? 0 : 1);
             PlayerPrefs.Save();
         }
         public static string Describe(int i) => Actions[i] + "    /    " + (extra[i] == Key.None ? "–" : extra[i].ToString());

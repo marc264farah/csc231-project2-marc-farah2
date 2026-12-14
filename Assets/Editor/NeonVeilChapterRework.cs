@@ -225,9 +225,9 @@ namespace NeonVeil.Editor
             AnimationUtility.SetObjectReferenceCurve(clip, binding, new[] {
                 new ObjectReferenceKeyframe { time = 0, value = sprites[0] }, new ObjectReferenceKeyframe { time = .08f, value = sprites[1] },
                 new ObjectReferenceKeyframe { time = .16f, value = sprites[2] }, new ObjectReferenceKeyframe { time = .24f, value = sprites[3] },
-                new ObjectReferenceKeyframe { time = .32f, value = sprites[0] } });
+                new ObjectReferenceKeyframe { time = .32f, value = sprites[3] } }); // end on the follow-through, never back overhead
             var height = AnimationUtility.GetCurveBindings(clip).First(b => b.path == "Pose" && b.propertyName == "m_LocalPosition.y");
-            AnimationUtility.SetEditorCurve(clip, height, new AnimationCurve(new Keyframe(0, .34f), new Keyframe(.08f, .32f), new Keyframe(.16f, .16f), new Keyframe(.24f, .16f), new Keyframe(.32f, .34f)));
+            AnimationUtility.SetEditorCurve(clip, height, new AnimationCurve(new Keyframe(0, .34f), new Keyframe(.08f, .32f), new Keyframe(.16f, .16f), new Keyframe(.24f, .16f), new Keyframe(.32f, .16f)));
             EditorUtility.SetDirty(clip);
         }
         private static void ConfigureSideSword(Subject09Controller player)

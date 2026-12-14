@@ -49,6 +49,7 @@ namespace NeonVeil
 
         public void ShowSection(string title, string instruction)
         {
+            PurgeControl.Hear(title);
             bool changed = currentSection != title;
             if (changed)
             {
@@ -85,6 +86,7 @@ namespace NeonVeil
         public void ShowCriticalAlert(string title, string message, float duration = 4f)
         {
             if (duration <= 0f || string.IsNullOrEmpty(title) && string.IsNullOrEmpty(message)) return;
+            PurgeControl.Hear(title + " " + message);
             criticalAlert = string.IsNullOrEmpty(message) ? title : string.IsNullOrEmpty(title) ? message : title + "\n" + message;
             criticalRemaining = duration;
             DeferHint();
@@ -156,7 +158,9 @@ namespace NeonVeil
             var panel = new GameObject(title, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             panel.transform.SetParent(parent,false);
             panel.raycastTarget = false;
-            panel.color = new Color(.018f,.055f,.08f,.94f);
+            panel.sprite = HudSkin.Panel;
+            panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 2.4f;
             panel.rectTransform.sizeDelta = new Vector2(width,26);
             var t = new GameObject("Label",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
             t.transform.SetParent(panel.transform,false);
@@ -254,6 +258,8 @@ namespace NeonVeil
             objective.text = ObjectiveText();
             objective.color = core != null && core.InEvacuation && core.Remaining <= 20f
                 ? new Color(1f, .68f, .31f) : new Color(.88f, .95f, 1f);
+            bool pad = HudSkin.UsingGamepad;
+            if (keyLabels != null && pad != shownPad) ApplyInputHints(pad);
             bool musicMuted = NeonAudio.Instance != null && NeonAudio.Instance.Muted;
             musicState.text = musicMuted ? "MUSIC OFF" : "MUSIC ON";
             musicState.color = musicMuted ? new Color(.58f, .65f, .70f) : Cyan;
@@ -272,7 +278,7 @@ namespace NeonVeil
                 if (lastPerfect != parry.PerfectUntil)
                 {
                     lastPerfect = parry.PerfectUntil;
-                    Notify("PERFECT PARRY   /   DASH -0.6s");
+                    Notify("PERFECT PARRY   /   PHASE -0.6s");
                 }
                 abilityFills[0].color = new Color(1f, .8f, .24f);
             }
@@ -329,11 +335,25 @@ namespace NeonVeil
         {
             if (healthSegments != null && healthSegments.Length > 0)
             {
+                // Reinforced Plating adds health cells; the suit display spaces them evenly.
+                int extra = SuitUpgrades.Level(SuitUpgrades.Kind.Armor);
+                if (extra > 0)
+                {
+                    var grown = new Image[healthSegments.Length + extra];
+                    healthSegments.CopyTo(grown, 0);
+                    var template = healthSegments[healthSegments.Length - 1];
+                    for (int i = healthSegments.Length; i < grown.Length; i++)
+                    {
+                        grown[i] = Instantiate(template, template.transform.parent);
+                        grown[i].name = "Health segment " + (i + 1);
+                    }
+                    healthSegments = grown;
+                }
                 suitHealth = new SuitHealthDisplay(vitalsCard, healthSegments);
                 healthCount.alignment = TextAnchor.MiddleRight;
                 healthCount.rectTransform.anchoredPosition = new Vector2(1f, 17f);
                 var heading = vitalsCard.Find("Health heading");
-                if (heading != null) ((RectTransform)heading).anchoredPosition = new Vector2(-99f,17f);
+                if (heading != null) ((RectTransform)heading).anchoredPosition = new Vector2(-94f,17f); // clear of the frame border
             }
             // A darker inset keeps white type legible over both the sky and the vault.
             foreach (var card in new[] { vitalsCard, abilityCard, objectiveCard, notificationCard, bossCard, railWarningCard })
@@ -359,6 +379,53 @@ namespace NeonVeil
                 }
             }
             if (bossStatus != null) bossStatus.fontSize = 13;
+            Restyle();
+        }
+
+        // ---- Visual skin -------------------------------------------------------
+        // Glass panels replace the riveted metal frames; ability names match the
+        // game's own terms; key hints follow the device the player is using.
+        private static readonly string[] PadKeys = { "RT", "LB", "HOLD Y", "RB" };
+        private string[] keyboardKeys;
+        private Text[] keyLabels;
+        private Text pauseLabel;
+        private bool shownPad;
+
+        private void Restyle()
+        {
+            foreach (var card in new[] { vitalsCard, abilityCard, objectiveCard, notificationCard, bossCard, railWarningCard })
+                if (card != null) HudSkin.Style(card.GetComponent<Image>());
+            foreach (var text in GetComponentsInChildren<Text>(true)) HudSkin.Shade(text);
+            if (section != null) { section.color = Cyan; section.fontStyle = FontStyle.Bold; }
+            if (objective != null) objective.fontStyle = FontStyle.Bold;
+
+            keyLabels = new Text[abilitySlots.Length];
+            keyboardKeys = new string[abilitySlots.Length];
+            for (int i = 0; i < abilitySlots.Length; i++)
+                foreach (var text in abilitySlots[i].GetComponentsInChildren<Text>(true))
+                {
+                    if (text.name == "Key") { keyLabels[i] = text; keyboardKeys[i] = text.text; text.color = new Color(.62f, .74f, .82f); }
+                    if (text.name == "Ability name") { if (text.text == "DASH") text.text = "PHASE"; text.color = Cyan; }
+                }
+
+            // The music and pause chips become quiet text buttons.
+            foreach (var chipName in new[] { "Music only mute", "Pause" })
+            {
+                var chip = objectiveCard.Find(chipName);
+                if (chip == null) continue;
+                if (chip.TryGetComponent<Image>(out var plate)) plate.color = new Color(.3f, .9f, 1f, .08f);
+                var label = chip.GetComponentInChildren<Text>(true);
+                if (label != null) { label.fontSize = 9; if (chipName == "Pause") pauseLabel = label; }
+            }
+            ApplyInputHints(false);
+        }
+
+        private void ApplyInputHints(bool pad)
+        {
+            shownPad = pad;
+            for (int i = 0; i < keyLabels.Length; i++)
+                if (keyLabels[i] != null) keyLabels[i].text = pad && i < PadKeys.Length ? PadKeys[i] : keyboardKeys[i];
+            if (pauseLabel != null) pauseLabel.text = pad ? "II START" : "II ESC";
         }
 
         private bool builtTrack;
@@ -502,6 +569,16 @@ namespace NeonVeil
             }
             notificationCard.gameObject.SetActive(!string.IsNullOrEmpty(message));
             if (string.IsNullOrEmpty(message)) return;
+            // Long messages (data logs) get a taller card instead of being clipped.
+            int lines = 0;
+            foreach (var part in message.Split('\n')) lines += Mathf.Max(1, Mathf.CeilToInt(part.Length / 80f));
+            float labelHeight = lines > 2 ? 70f : 46f;
+            if (!Mathf.Approximately(notificationLabel.rectTransform.sizeDelta.y, labelHeight))
+            {
+                notificationLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+                notificationLabel.rectTransform.sizeDelta = new Vector2(notificationLabel.rectTransform.sizeDelta.x, labelHeight);
+                notificationCard.sizeDelta = new Vector2(notificationCard.sizeDelta.x, labelHeight + 22f);
+            }
             int split = message.IndexOf('\n');
             if (notificationLabel.supportRichText && split > 0 && split < 46)
             {
